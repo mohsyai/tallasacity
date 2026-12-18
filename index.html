@@ -761,7 +761,12 @@ function renderAnorganik(mc) {
                   <button onclick="viewStockOut('${s.id}')" title="Lihat" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>
                   <button onclick="openThermalModal('stockOut','${s.id}')" title="Cetak Struk" class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800">🖨</button>
                   ${canModifyOrDelete() && st !== 'LOCKED' ? `<button onclick="editStockOutModal('${s.id}')" title="Edit" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800">✏️</button>` : ''}
-                  ${canModifyOrDelete() && st !== 'LOCKED' ? `<button onclick="lockStockOut('${s.id}')" title="Verifikasi & Lock Data" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-semibold">Setujui & Lock</button>` : ''}
+                  ${canModifyOrDelete() && st !== 'LOCKED' ? (
+                    (s.type === 'KELUAR' && valRp > 0 && paySt !== 'LUNAS')
+                      ? `<span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Belum Lunas</span>
+                         <button onclick="markStockOutPaid('${s.id}')" title="Tandai Sudah Lunas" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-semibold">✓ Tandai Lunas</button>`
+                      : `<button onclick="lockStockOut('${s.id}')" title="Verifikasi & Lock Data" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-semibold">Setujui & Lock</button>`
+                  ) : ''}
                   ${currentRole === 'ADMIN' && st === 'LOCKED' ? `<button onclick="unlockStockOut('${s.id}')" title="Buka Lock (Admin)" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-semibold">🔓 Buka Lock</button>` : ''}
                   ${canModifyOrDelete() && st !== 'LOCKED' ? `<button onclick="confirmDelete('stockOut','${s.id}')" title="Hapus" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}
                 </td>
@@ -923,12 +928,25 @@ function saveEditStockOut(e, id) {
 function lockStockOut(id) {
   const s = state.stockOut.find(x => x.id === id);
   if (s) {
+    const valRp = Number(s.totalPrice) || (Number(s.qty) * Number(s.unitPrice || 0));
+    if (s.type === 'KELUAR' && valRp > 0 && (s.paymentStatus || 'LUNAS') !== 'LUNAS') {
+      return toast('Transaksi masih Belum Lunas! Tandai Lunas terlebih dahulu.');
+    }
     s.status = 'LOCKED';
     addAuditLog('VERIFY_LOCK_STOCK_OUT', `${id} diverifikasi & dikunci oleh ${currentRole}`);
     saveState();
     toast(`${id} diverifikasi & otomatis terkunci (LOCKED)`);
     renderCurrentTab();
   }
+}
+function markStockOutPaid(id) {
+  const s = state.stockOut.find(x => x.id === id);
+  if (!s) return;
+  s.paymentStatus = 'LUNAS';
+  addAuditLog('MARK_PAID_STOCK_OUT', `${id} ditandai LUNAS oleh ${currentRole}`);
+  saveState();
+  toast(`${id} ditandai LUNAS. Sekarang dapat disetujui & dikunci.`);
+  renderCurrentTab();
 }
 function unlockStockOut(id) {
   if (currentRole !== 'ADMIN') return toast('Hanya Admin yang dapat membuka lock data');
