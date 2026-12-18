@@ -77,42 +77,73 @@
 <body class="bg-slate-50 text-slate-800 antialiased">
 
   <!-- ==================== BERANDA PUBLIK (SEBELUM LOGIN) ==================== -->
-  <div id="public-screen" class="min-h-screen flex flex-col">
-    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+  <div id="public-screen" class="min-h-screen flex flex-col bg-slate-50">
+    <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div id="public-logo-slot" class="shrink-0"></div>
           <div class="min-w-0">
-            <h1 id="public-brand-name" class="text-sm sm:text-base font-extrabold text-emerald-900 truncate">TALLASA CITY</h1>
-            <p id="public-facility-name" class="text-[11px] text-slate-500 truncate">TWMS • TPS 3R Mojong</p>
+            <h1 id="public-brand-name" class="text-sm sm:text-base font-extrabold tracking-tight text-emerald-950 truncate">TALLASA CITY</h1>
+            <p id="public-facility-name" class="text-[11px] font-medium text-slate-500 truncate">TWMS • TPS 3R Mojong</p>
           </div>
         </div>
-        <button onclick="openLoginScreen()" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5 shrink-0">
-          <span>Masuk Sistem</span>
-          <span>→</span>
-        </button>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-[11px] font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Data Terverifikasi
+          </span>
+          <button onclick="openLoginScreen()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+            <span>Masuk Sistem</span>
+            <span>→</span>
+          </button>
+        </div>
       </div>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 animate-in">
-      <!-- Hero -->
-      <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-800 text-white p-6 sm:p-8 shadow-lg">
-        <div class="relative z-10 max-w-2xl space-y-2">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[11px] font-semibold uppercase tracking-wider">
-            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span> Portal Transparansi Publik
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">Monitoring Timbulan Sampah Terverifikasi</h2>
-          <p id="public-tagline" class="text-emerald-100 text-xs sm:text-sm">Heart of the East — Data di bawah ini dihimpun dari transaksi timbang TPS 3R yang telah diverifikasi (Verified & Locked).</p>
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 sm:space-y-8 animate-in">
+      <!-- Hero Modern -->
+      <section class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-950 via-emerald-950 to-teal-900 text-white p-6 sm:p-10 shadow-xl">
+        <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-emerald-400/20 blur-3xl"></div>
+        <div class="absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-teal-400/15 blur-3xl"></div>
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-8 space-y-3">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur text-[11px] font-semibold uppercase tracking-wider text-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Portal Transparansi Publik
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              Monitoring Timbulan Sampah <span class="text-emerald-300">Terverifikasi</span>
+            </h2>
+            <p id="public-tagline" class="text-slate-200/90 text-xs sm:text-sm max-w-2xl leading-relaxed">
+              Heart of the East — Transparansi pengelolaan sampah kawasan Tallasa City berbasis data timbang TPS 3R yang telah diverifikasi dan dikunci.
+            </p>
+          </div>
+          <div class="lg:col-span-4">
+            <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md p-5 space-y-3">
+              <div class="flex items-center justify-between text-xs text-emerald-100 font-medium">
+                <span>Tingkat Pengalihan dari TPA</span>
+                <span id="public-diversion-badge" class="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 font-bold">0%</span>
+              </div>
+              <div id="public-diversion-value" class="text-3xl sm:text-4xl font-extrabold tracking-tight">0%</div>
+              <div class="w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
+                <div id="public-diversion-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-500" style="width:0%"></div>
+              </div>
+              <p class="text-[11px] text-slate-300">Proporsi sampah <b>Organik &amp; Anorganik</b> yang berhasil dipilah agar tidak masuk ke TPA.</p>
+            </div>
+          </div>
         </div>
-        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-white/10 blur-2xl"></div>
       </section>
 
       <!-- Filter Periode -->
-      <section class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="text-sm font-bold text-slate-700">Filter Periode Laporan</div>
+      <section class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-base font-bold">📅</div>
+          <div>
+            <div class="text-sm font-bold text-slate-800">Periode Laporan</div>
+            <div id="public-period-label" class="text-[11px] text-slate-500">Menampilkan seluruh bulan terverifikasi</div>
+          </div>
+        </div>
         <div class="flex flex-wrap items-center gap-2">
-          <select id="pub-year" onchange="renderPublicPortal()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none"></select>
-          <select id="pub-month" onchange="renderPublicPortal()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none">
+          <select id="pub-year" onchange="renderPublicPortal()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold bg-slate-50 hover:bg-white focus:ring-2 focus:ring-emerald-600 outline-none transition"></select>
+          <select id="pub-month" onchange="renderPublicPortal()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold bg-slate-50 hover:bg-white focus:ring-2 focus:ring-emerald-600 outline-none transition">
             <option value="ALL">Semua Bulan</option>
             <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
             <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
@@ -127,35 +158,46 @@
 
       <!-- Grafik & Tabel Bulanan -->
       <section class="grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-6">
-        <div class="lg:col-span-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm card-elevated">
-          <h3 class="text-sm sm:text-base font-bold text-slate-800 mb-3">Grafik Timbulan Sampah per Bulan (kg)</h3>
+        <div class="lg:col-span-3 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-sm card-elevated">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Tren Timbulan Sampah</h3>
+              <p class="text-[11px] text-slate-500">Perbandingan Organik, Anorganik, dan Residu (kg)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wide">kg / bulan</span>
+          </div>
           <div class="h-64 sm:h-72 relative">
             <canvas id="publicChart"></canvas>
           </div>
         </div>
-        <div class="lg:col-span-2 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm card-elevated">
-          <h3 class="text-sm sm:text-base font-bold text-slate-800 mb-3">Rekap per Periode Bulan</h3>
+        <div class="lg:col-span-2 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-sm card-elevated">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Rekap per Bulan</h3>
+              <p class="text-[11px] text-slate-500">Ringkasan angka terverifikasi</p>
+            </div>
+          </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-xs sm:text-sm">
-              <thead class="bg-slate-50 text-slate-600">
+            <table class="w-full text-xs">
+              <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider text-[10px]">
                 <tr>
-                  <th class="text-left p-2.5 rounded-l-lg">Bulan</th>
+                  <th class="text-left p-2.5 rounded-l-xl">Bulan</th>
                   <th class="text-right p-2.5">Org</th>
                   <th class="text-right p-2.5">Anorg</th>
                   <th class="text-right p-2.5">Residu</th>
-                  <th class="text-right p-2.5 rounded-r-lg">Total</th>
+                  <th class="text-right p-2.5 rounded-r-xl">Total</th>
                 </tr>
               </thead>
               <tbody id="public-monthly-tbody" class="divide-y divide-slate-100"></tbody>
-              <tfoot id="public-monthly-tfoot" class="bg-emerald-50 font-extrabold text-emerald-900 border-t-2 border-emerald-200"></tfoot>
+              <tfoot id="public-monthly-tfoot" class="bg-emerald-50/80 font-extrabold text-emerald-950 border-t border-emerald-200"></tfoot>
             </table>
           </div>
         </div>
       </section>
     </main>
 
-    <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
-      © 2026 Tallasa Waste Management System (TWMS) • TPS 3R Mojong
+    <footer class="border-t border-slate-200/80 bg-white py-5 text-center text-xs text-slate-500">
+      © 2026 <span class="font-semibold text-slate-700">Tallasa Waste Management System (TWMS)</span> • TPS 3R Mojong
     </footer>
   </div>
 
@@ -519,15 +561,38 @@ function renderPublicPortal() {
   const totAnorg = filtered.reduce((a, b) => a + b.plastik + b.kertas + b.logam + b.kaca, 0);
   const totRes = filtered.reduce((a, b) => a + b.residu, 0);
   const totAll = totOrg + totAnorg + totRes;
-
-  document.getElementById('public-kpi-grid').innerHTML = [
-    ['Total Terverifikasi', `${fmt(totAll)} kg`, 'bg-emerald-800 text-white'],
-    ['Organik', `${fmt(totOrg)} kg`, 'bg-white border border-slate-200 text-emerald-700'],
-    ['Anorganik', `${fmt(totAnorg)} kg`, 'bg-white border border-slate-200 text-sky-700'],
-    ['Residu TPA', `${fmt(totRes)} kg`, 'bg-white border border-slate-200 text-amber-700'],
-  ].map(([l, v, c]) => `<div class="p-4 sm:p-5 rounded-2xl shadow-sm ${c}"><div class="text-xs opacity-80">${l}</div><div class="text-xl sm:text-2xl font-extrabold mt-1">${v}</div></div>`).join('');
+  const pct = (v) => totAll ? Math.round((v / totAll) * 100) : 0;
+  const diversionPct = pct(totOrg + totAnorg);
 
   const mNames = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const mFull = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const periodLabel = document.getElementById('public-period-label');
+  if (periodLabel) {
+    periodLabel.textContent = month === 'ALL' ? `Menampilkan seluruh bulan tahun ${year}` : `Menampilkan periode ${mFull[parseInt(month, 10) - 1]} ${year}`;
+  }
+
+  const divVal = document.getElementById('public-diversion-value');
+  const divBadge = document.getElementById('public-diversion-badge');
+  const divBar = document.getElementById('public-diversion-bar');
+  if (divVal) divVal.textContent = `${diversionPct}%`;
+  if (divBadge) divBadge.textContent = `${fmt(totOrg + totAnorg)} kg dipilah`;
+  if (divBar) divBar.style.width = `${diversionPct}%`;
+
+  document.getElementById('public-kpi-grid').innerHTML = [
+    ['Total Terverifikasi', `${fmt(totAll)} kg`, '⚖️', `${filtered.length} transaksi`, 'bg-emerald-900 text-white border-emerald-800', 'bg-white/15 text-white', 'text-emerald-200'],
+    ['Sampah Organik', `${fmt(totOrg)} kg`, '🌿', `${pct(totOrg)}% dari total`, 'bg-white text-slate-900 border-slate-200/90', 'bg-emerald-50 text-emerald-700', 'text-emerald-700'],
+    ['Anorganik Bernilai', `${fmt(totAnorg)} kg`, '♻️', `${pct(totAnorg)}% dari total`, 'bg-white text-slate-900 border-slate-200/90', 'bg-sky-50 text-sky-700', 'text-sky-700'],
+    ['Residu ke TPA', `${fmt(totRes)} kg`, '🚛', `${pct(totRes)}% dari total`, 'bg-white text-slate-900 border-slate-200/90', 'bg-amber-50 text-amber-700', 'text-amber-700'],
+  ].map(([l, v, icon, sub, cardCls, iconCls, subCls]) => `
+    <div class="p-4 sm:p-5 rounded-3xl border shadow-sm card-elevated ${cardCls}">
+      <div class="flex items-center justify-between gap-2">
+        <div class="text-xs font-semibold opacity-80">${l}</div>
+        <div class="w-8 h-8 rounded-xl flex items-center justify-center text-sm ${iconCls}">${icon}</div>
+      </div>
+      <div class="text-xl sm:text-2xl font-extrabold tracking-tight mt-2">${v}</div>
+      <div class="text-[11px] font-semibold mt-1 ${subCls}">${sub}</div>
+    </div>`).join('');
+
   const mOrg = Array(12).fill(0), mAnorg = Array(12).fill(0), mRes = Array(12).fill(0);
   verified.forEach(i => {
     const idx = parseInt(i.date.slice(5, 7), 10) - 1;
@@ -540,10 +605,10 @@ function renderPublicPortal() {
   document.getElementById('public-monthly-tbody').innerHTML = mNames.map((m, idx) => {
     const t = mOrg[idx] + mAnorg[idx] + mRes[idx];
     if (!t && month !== 'ALL' && String(idx + 1).padStart(2, '0') !== month) return '';
-    return `<tr><td class="p-2.5 font-semibold">${m}</td><td class="p-2.5 text-right text-emerald-700">${fmt(mOrg[idx])}</td><td class="p-2.5 text-right text-sky-700">${fmt(mAnorg[idx])}</td><td class="p-2.5 text-right text-amber-700">${fmt(mRes[idx])}</td><td class="p-2.5 text-right font-bold">${fmt(t)}</td></tr>`;
-  }).join('') || `<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada data verified.</td></tr>`;
+    return `<tr class="hover:bg-slate-50/80 transition"><td class="p-2.5 font-bold text-slate-700">${m}</td><td class="p-2.5 text-right text-emerald-700 font-medium">${fmt(mOrg[idx])}</td><td class="p-2.5 text-right text-sky-700 font-medium">${fmt(mAnorg[idx])}</td><td class="p-2.5 text-right text-amber-700 font-medium">${fmt(mRes[idx])}</td><td class="p-2.5 text-right font-extrabold text-slate-900">${fmt(t)}</td></tr>`;
+  }).join('') || `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data verified.</td></tr>`;
 
-  document.getElementById('public-monthly-tfoot').innerHTML = `<tr><td class="p-2.5">TOTAL (${year})</td><td class="p-2.5 text-right">${fmt(mOrg.reduce((a,b)=>a+b,0))}</td><td class="p-2.5 text-right">${fmt(mAnorg.reduce((a,b)=>a+b,0))}</td><td class="p-2.5 text-right">${fmt(mRes.reduce((a,b)=>a+b,0))}</td><td class="p-2.5 text-right">${fmt(mOrg.reduce((a,b)=>a+b,0)+mAnorg.reduce((a,b)=>a+b,0)+mRes.reduce((a,b)=>a+b,0))}</td></tr>`;
+  document.getElementById('public-monthly-tfoot').innerHTML = `<tr><td class="p-2.5 rounded-bl-xl">TOTAL (${year})</td><td class="p-2.5 text-right">${fmt(mOrg.reduce((a,b)=>a+b,0))}</td><td class="p-2.5 text-right">${fmt(mAnorg.reduce((a,b)=>a+b,0))}</td><td class="p-2.5 text-right">${fmt(mRes.reduce((a,b)=>a+b,0))}</td><td class="p-2.5 text-right rounded-br-xl">${fmt(mOrg.reduce((a,b)=>a+b,0)+mAnorg.reduce((a,b)=>a+b,0)+mRes.reduce((a,b)=>a+b,0))}</td></tr>`;
 
   const canvas = document.getElementById('publicChart');
   if (canvas && typeof Chart !== 'undefined') {
@@ -553,12 +618,20 @@ function renderPublicPortal() {
       data: {
         labels: mNames,
         datasets: [
-          { label: 'Organik', data: mOrg, backgroundColor: '#166534' },
-          { label: 'Anorganik', data: mAnorg, backgroundColor: '#0284c7' },
-          { label: 'Residu', data: mRes, backgroundColor: '#d97706' }
+          { label: 'Organik', data: mOrg, backgroundColor: '#059669', borderRadius: 6 },
+          { label: 'Anorganik', data: mAnorg, backgroundColor: '#0284c7', borderRadius: 6 },
+          { label: 'Residu', data: mRes, backgroundColor: '#f59e0b', borderRadius: 6 }
         ]
       },
-      options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } },
+        scales: {
+          x: { stacked: true, grid: { display: false } },
+          y: { stacked: true, grid: { color: 'rgba(148,163,184,0.18)' } }
+        }
+      }
     });
   }
 }
