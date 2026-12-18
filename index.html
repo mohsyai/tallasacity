@@ -46,6 +46,12 @@
     }
     .animate-in { animation: fadeSlideUp 0.22s ease-out; }
     #main-content { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+    @media (max-width: 1023px) {
+      #main-content { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
+    }
+    .bottom-nav-safe {
+      padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+    }
     @media print {
       body * { visibility: hidden; }
       #thermal-print-area, #thermal-print-area * { visibility: visible; }
@@ -231,6 +237,11 @@
 
       <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6"></main>
     </div>
+
+    <!-- Bottom Navigation Bar (Khusus Mobile / Tablet) -->
+    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_20px_-4px_rgba(15,23,42,0.08)] bottom-nav-safe">
+      <div id="mobile-bottom-nav-items" class="grid grid-cols-5 h-16 max-w-lg mx-auto"></div>
+    </nav>
   </div>
 
   <!-- ==================== MODAL CONTAINER ==================== -->
@@ -500,6 +511,28 @@ function renderAppShell() {
     </button>`).join('');
   document.getElementById('desktop-nav').innerHTML = navHtml;
   document.getElementById('mobile-nav').innerHTML = navHtml;
+
+  // Render Bottom Navigation Bar khusus Mobile
+  const bottomNavContainer = document.getElementById('mobile-bottom-nav-items');
+  if (bottomNavContainer) {
+    const priorityIds = ['dashboard', 'operasional', 'organik', 'residu'];
+    const quickTabs = priorityIds
+      .map(id => allowed.find(n => n.id === id))
+      .filter(Boolean);
+    const bottomItemsHtml = quickTabs.map(n => `
+      <button type="button" onclick="switchTab('${n.id}')" class="flex flex-col items-center justify-center gap-0.5 px-1 transition ${currentTab === n.id ? 'text-emerald-800' : 'text-slate-400 hover:text-slate-700'}">
+        <span class="text-lg leading-none ${currentTab === n.id ? 'scale-110' : ''} transition-transform">${n.icon}</span>
+        <span class="text-[10px] font-semibold truncate max-w-full">${n.id === 'operasional' ? 'Harian' : n.id === 'organik' ? 'Organik' : n.id === 'residu' ? 'Residu' : n.label}</span>
+        ${currentTab === n.id ? `<span class="w-4 h-0.5 rounded-full bg-emerald-700 mt-0.5"></span>` : `<span class="w-4 h-0.5 mt-0.5"></span>`}
+      </button>`).join('');
+    const menuBtnHtml = `
+      <button type="button" onclick="toggleMobileDrawer(true)" class="flex flex-col items-center justify-center gap-0.5 px-1 text-slate-500 hover:text-emerald-800 transition">
+        <span class="text-lg leading-none">☰</span>
+        <span class="text-[10px] font-semibold">Menu</span>
+        <span class="w-4 h-0.5 mt-0.5"></span>
+      </button>`;
+    bottomNavContainer.innerHTML = bottomItemsHtml + menuBtnHtml;
+  }
   renderCurrentTab();
 }
 function switchTab(id) {
