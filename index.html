@@ -562,18 +562,53 @@ function renderOperasional(mc) {
     <div class="animate-in space-y-5">
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
         <h3 class="text-sm sm:text-base font-bold text-slate-800">Input Timbang Harian Baru</h3>
-        <form onsubmit="submitIntake(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <input type="date" id="in-date" value="${new Date().toISOString().slice(0,10)}" required class="px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
-          <select id="in-source" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">${WASTE_SOURCES.map(s => `<option>${s}</option>`).join('')}</select>
-          <select id="in-operator" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">${ops.map(s => `<option>${s.name}</option>`).join('')}</select>
-          <select id="in-supervisor" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">${sups.map(s => `<option>${s.name}</option>`).join('')}</select>
-          <input type="number" id="in-org" min="0" value="0" placeholder="Organik (kg)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
-          <input type="number" id="in-pla" min="0" value="0" placeholder="Plastik (kg)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
-          <input type="number" id="in-ker" min="0" value="0" placeholder="Kertas (kg)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
-          <input type="number" id="in-log" min="0" value="0" placeholder="Logam (kg)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
-          <input type="number" id="in-kac" min="0" value="0" placeholder="Kaca (kg)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
-          <input type="number" id="in-res" min="0" value="0" placeholder="Residu (kg)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm"/>
-          <input type="text" id="in-note" placeholder="Catatan lapangan" class="px-3 py-2 rounded-xl border border-slate-300 text-sm sm:col-span-2"/>
+        <form onsubmit="submitIntake(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-semibold text-slate-700">
+          <label class="space-y-1">
+            <span>Tanggal Timbang</span>
+            <input type="date" id="in-date" value="${new Date().toISOString().slice(0,10)}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
+          </label>
+          <label class="space-y-1">
+            <span>Sumber / Cluster</span>
+            <select id="in-source" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">${WASTE_SOURCES.map(s => `<option>${s}</option>`).join('')}</select>
+          </label>
+          <label class="space-y-1">
+            <span>Petugas Operator</span>
+            <select id="in-operator" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">${ops.map(s => `<option>${s.name}</option>`).join('')}</select>
+          </label>
+          <label class="space-y-1">
+            <span>Supervisor Penanggung Jawab</span>
+            <select id="in-supervisor" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">${sups.map(s => `<option>${s.name}</option>`).join('')}</select>
+          </label>
+
+          <label class="space-y-1">
+            <span class="text-emerald-700">Sampah Organik (kg)</span>
+            <input type="number" id="in-org" min="0" value="0" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/40 text-sm font-normal"/>
+          </label>
+          <label class="space-y-1">
+            <span class="text-sky-700">Plastik (kg)</span>
+            <input type="number" id="in-pla" min="0" value="0" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-sky-50/40 text-sm font-normal"/>
+          </label>
+          <label class="space-y-1">
+            <span class="text-sky-700">Kertas / Kardus (kg)</span>
+            <input type="number" id="in-ker" min="0" value="0" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-sky-50/40 text-sm font-normal"/>
+          </label>
+          <label class="space-y-1">
+            <span class="text-sky-700">Logam / Kaleng (kg)</span>
+            <input type="number" id="in-log" min="0" value="0" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-sky-50/40 text-sm font-normal"/>
+          </label>
+          <label class="space-y-1">
+            <span class="text-sky-700">Botol Kaca (kg)</span>
+            <input type="number" id="in-kac" min="0" value="0" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-sky-50/40 text-sm font-normal"/>
+          </label>
+          <label class="space-y-1">
+            <span class="text-amber-700">Residu ke TPA (kg)</span>
+            <input type="number" id="in-res" min="0" value="0" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-amber-50/40 text-sm font-normal"/>
+          </label>
+          <label class="space-y-1 sm:col-span-2">
+            <span>Catatan Lapangan</span>
+            <input type="text" id="in-note" placeholder="Contoh: kondisi basah, volume akhir pekan, dll." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
+          </label>
+
           <button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm">
             ${offlineMode ? 'Simpan ke Antrean Offline (PENDING_SYNC)' : 'Kirim untuk Verifikasi (SUBMITTED)'}
           </button>
@@ -800,12 +835,27 @@ function renderOrganik(mc) {
     <div class="animate-in space-y-5">
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
         <h3 class="text-sm sm:text-base font-bold text-slate-800">Tambah Batch Pengolahan Organik</h3>
-        <form onsubmit="addOrganicBatch(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <input type="date" id="ob-date" value="${new Date().toISOString().slice(0,10)}" required class="px-3 py-2 rounded-xl border text-sm"/>
-          <select id="ob-method" class="px-3 py-2 rounded-xl border text-sm bg-white"><option>BSF/Maggot</option><option>Kompos</option></select>
-          <input id="ob-loc" placeholder="Lokasi (Biopond/Bak)" required class="px-3 py-2 rounded-xl border text-sm"/>
-          <input id="ob-input" type="number" min="1" placeholder="Berat Input (kg)" required class="px-3 py-2 rounded-xl border text-sm"/>
-          <button type="submit" class="py-2 rounded-xl bg-emerald-800 text-white font-bold text-sm">+ Buat Batch</button>
+        <form onsubmit="addOrganicBatch(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-semibold text-slate-700">
+          <label class="space-y-1">
+            <span>Tanggal Mulai</span>
+            <input type="date" id="ob-date" value="${new Date().toISOString().slice(0,10)}" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/>
+          </label>
+          <label class="space-y-1">
+            <span>Metode Pengolahan</span>
+            <select id="ob-method" class="w-full px-3 py-2 rounded-xl border text-sm font-normal bg-white"><option>BSF/Maggot</option><option>Kompos</option></select>
+          </label>
+          <label class="space-y-1">
+            <span>Lokasi (Biopond / Bak)</span>
+            <input id="ob-loc" placeholder="Contoh: Biopond A1" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/>
+          </label>
+          <label class="space-y-1">
+            <span>Berat Bahan Organik (kg)</span>
+            <input id="ob-input" type="number" min="1" placeholder="Berat Input (kg)" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/>
+          </label>
+          <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2 pt-1">
+            <button type="submit" class="flex-1 min-w-[140px] py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm">+ Buat Batch</button>
+            <button type="reset" onclick="toast('Input batch dibatalkan')" class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 font-semibold text-sm">Batal / Reset</button>
+          </div>
         </form>
       </div>
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
@@ -836,9 +886,15 @@ function addOrganicBatch(e) {
   addAuditLog('ADD_BATCH', id); toast(`Batch ${id} dibuat`); renderCurrentTab();
 }
 function harvestBatchModal(id) {
-  openModal(`<h3 class="font-bold text-sm">Timbang Panen ${id}</h3>
-    <input id="hv-kg" type="number" min="0" placeholder="Berat hasil panen (kg)" class="w-full px-3 py-2 border rounded-xl text-sm"/>
-    <button onclick="saveHarvest('${id}')" class="w-full py-2 rounded-xl bg-emerald-800 text-white font-semibold text-sm">Simpan Hasil Panen</button>`);
+  openModal(`<h3 class="font-bold text-sm text-slate-800">Timbang Panen ${id}</h3>
+    <label class="block text-xs font-semibold text-slate-700 space-y-1">
+      <span>Berat Hasil Panen Maggot / Kompos (kg)</span>
+      <input id="hv-kg" type="number" min="0" placeholder="Masukkan berat hasil panen (kg)" class="w-full px-3 py-2 border rounded-xl text-sm font-normal"/>
+    </label>
+    <div class="flex gap-2">
+      <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 font-semibold text-sm">Batal</button>
+      <button onclick="saveHarvest('${id}')" class="flex-1 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-sm">Simpan Panen</button>
+    </div>`);
 }
 function saveHarvest(id) {
   const b = state.organicBatches.find(x => x.id === id);
