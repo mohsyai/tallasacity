@@ -549,9 +549,18 @@ function renderDashboard(mc) {
         </div>
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <h3 class="text-sm font-bold text-slate-800">Ringkasan Antrean</h3>
-          <div class="p-3 rounded-xl bg-amber-50 flex justify-between text-xs"><span class="font-medium text-amber-900">Menunggu Verifikasi</span><span class="font-bold">${state.intakes.filter(i => i.status === 'SUBMITTED').length}</span></div>
-          <div class="p-3 rounded-xl bg-slate-50 flex justify-between text-xs"><span class="font-medium text-slate-700">Batch Organik Proses</span><span class="font-bold">${state.organicBatches.filter(b => b.status === 'PROSES').length}</span></div>
-          <div class="p-3 rounded-xl bg-rose-50 flex justify-between text-xs"><span class="font-medium text-rose-900">Tiket K3 Aktif</span><span class="font-bold">${openIssues.length}</span></div>
+          <button type="button" onclick="switchTab('operasional')" class="w-full p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-transparent hover:border-amber-200 flex justify-between items-center text-xs transition cursor-pointer text-left">
+            <span class="font-medium text-amber-900">Menunggu Verifikasi</span>
+            <span class="font-bold text-amber-900">${state.intakes.filter(i => i.status === 'SUBMITTED').length} →</span>
+          </button>
+          <button type="button" onclick="switchTab('organik')" class="w-full p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-transparent hover:border-slate-200 flex justify-between items-center text-xs transition cursor-pointer text-left">
+            <span class="font-medium text-slate-700">Batch Organik Proses</span>
+            <span class="font-bold text-slate-800">${state.organicBatches.filter(b => b.status === 'PROSES').length} →</span>
+          </button>
+          <button type="button" onclick="switchTab('kendala')" class="w-full p-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-transparent hover:border-rose-200 flex justify-between items-center text-xs transition cursor-pointer text-left">
+            <span class="font-medium text-rose-900">Tiket K3 Aktif</span>
+            <span class="font-bold text-rose-900">${openIssues.length} →</span>
+          </button>
         </div>
       </div>
     </div>`;
@@ -655,6 +664,7 @@ function renderOperasional(mc) {
                   <button onclick="openThermalModal('intake','${i.id}')" title="Cetak Struk" class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800">🖨</button>
                   ${canModifyOrDelete() && i.status === 'SUBMITTED' ? `<button onclick="verifyIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white">Setujui</button>` : ''}
                   ${canModifyOrDelete() && i.status === 'VERIFIED' ? `<button onclick="lockIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-slate-700 text-white">Lock</button>` : ''}
+                  ${currentRole === 'ADMIN' && i.status === 'LOCKED' ? `<button onclick="unlockIntake('${i.id}')" title="Buka Lock (Admin)" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-semibold">🔓 Buka Lock</button>` : ''}
                   ${canModifyOrDelete() && i.status !== 'LOCKED' ? `<button onclick="editIntakeModal('${i.id}')" title="Edit" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800">✏️</button>` : ''}
                   ${canModifyOrDelete() && i.status !== 'LOCKED' ? `<button onclick="confirmDelete('intakes','${i.id}')" title="Hapus" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}
                 </td>
@@ -695,6 +705,17 @@ function verifyIntake(id) {
 function lockIntake(id) {
   const i = state.intakes.find(x => x.id === id);
   if (i) { i.status = 'LOCKED'; addAuditLog('LOCK_INTAKE', id); saveState(); toast(`${id} dikunci`); renderCurrentTab(); }
+}
+function unlockIntake(id) {
+  if (currentRole !== 'ADMIN') return toast('Hanya Admin yang dapat membuka lock data');
+  const i = state.intakes.find(x => x.id === id);
+  if (i && i.status === 'LOCKED') {
+    i.status = 'VERIFIED';
+    addAuditLog('UNLOCK_INTAKE', `Admin membuka lock ${id}`);
+    saveState();
+    toast(`Lock ${id} dibuka (status: VERIFIED). Admin dapat mengedit atau mengunci kembali.`);
+    renderCurrentTab();
+  }
 }
 function viewIntake(id) {
   const i = state.intakes.find(x => x.id === id);
