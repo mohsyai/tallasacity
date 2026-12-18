@@ -273,6 +273,7 @@ const NAV_ITEMS = [
   { id: 'kendala', label: 'Kendala & K3', icon: '🦺', roles: ['ADMIN','SUPERVISOR','OPERATOR','MANAGEMENT'] },
   { id: 'petugas', label: 'Data Pengguna & Karyawan', icon: '👥', roles: ['ADMIN'] },
   { id: 'laporan', label: 'Laporan & Kontrak', icon: '📑', roles: ['ADMIN','SUPERVISOR','MANAGEMENT'] },
+  { id: 'audit', label: 'Audit Log Sistem', icon: '🛡️', roles: ['ADMIN'] },
   { id: 'pengaturan', label: 'Pengaturan Aplikasi', icon: '⚙️', roles: ['ADMIN'] },
 ];
 
@@ -580,9 +581,21 @@ function renderCurrentTab() {
   else if (currentTab === 'kendala') renderKendala(mc);
   else if (currentTab === 'petugas') renderPetugas(mc);
   else if (currentTab === 'laporan') renderLaporan(mc);
+  else if (currentTab === 'audit') renderAuditLog(mc);
   else if (currentTab === 'pengaturan') renderPengaturan(mc);
 }
 
+/* Helper konversi file foto ke Data URL (terkompresi ringan di memori/localStorage) */
+function readImageAsDataUrl(fileInputId, callback) {
+  const input = document.getElementById(fileInputId);
+  const file = input && input.files ? input.files[0] : null;
+  if (!file) return callback('');
+  const reader = new FileReader();
+  reader.onload = ev => callback(ev.target.result || '');
+  reader.onerror = () => callback('');
+  reader.readAsDataURL(file);
+}
+function fmtRp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
 /* ==================== 1. DASHBOARD ==================== */
 function renderDashboard(mc) {
   const verified = state.intakes.filter(i => ['VERIFIED', 'LOCKED'].includes(i.status));
@@ -689,6 +702,24 @@ function renderOperasional(mc) {
             <input type="text" id="in-note" placeholder="Contoh: kondisi basah, volume akhir pekan, dll." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
           </label>
 
+          <div class="sm:col-span-2 lg:col-span-4 space-y-2">
+            <span class="block text-xs font-semibold text-slate-700">Bukti Foto Timbangan (Opsional)</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+                <span>📷 Buka Kamera</span>
+                <input type="file" accept="image/*" capture="environment" onchange="handleIntakePhoto(event)" class="hidden" />
+              </label>
+              <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+                <span>🖼 Pilih dari Galeri</span>
+                <input type="file" accept="image/*" onchange="handleIntakePhoto(event)" class="hidden" />
+              </label>
+              <button type="button" id="in-photo-clear" onclick="clearIntakePhoto()" class="hidden px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold">Hapus Foto</button>
+            </div>
+            <div id="in-photo-preview" class="hidden pt-1">
+              <img id="in-photo-img" alt="Preview bukti timbangan" class="h-28 rounded-xl border border-slate-200 object-cover shadow-sm" />
+            </div>
+          </div>
+
           <button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm">
             ${offlineMode ? 'Simpan ke Antrean Offline (PENDING_SYNC)' : 'Kirim untuk Verifikasi (SUBMITTED)'}
           </button>
@@ -757,10 +788,35 @@ function submitIntake(e) {
     operator: document.getElementById('in-operator').value,
     supervisor: document.getElementById('in-supervisor').value,
     note: document.getElementById('in-note').value,
+    photoDataUrl: window._tempIntakePhoto || '',
     correctionReason: ''
   });
+  window._tempIntakePhoto = '';
   addAuditLog('ADD_INTAKE', `${id} (${status})`);
   saveState(); toast(`Transaksi ${id} tersimpan (${status})`); renderCurrentTab();
+}
+function handleIntakePhoto(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    window._tempIntakePhoto = ev.target.result;
+    const img = document.getElementById('in-photo-img');
+    const wrap = document.getElementById('in-photo-preview');
+    const clr = document.getElementById('in-photo-clear');
+    if (img) img.src = ev.target.result;
+    if (wrap) wrap.classList.remove('hidden');
+    if (clr) clr.classList.remove('hidden');
+    toast('Foto timbangan siap disimpan');
+  };
+  reader.readAsDataURL(file);
+}
+function clearIntakePhoto() {
+  window._tempIntakePhoto = '';
+  const wrap = document.getElementById('in-photo-preview');
+  const clr = document.getElementById('in-photo-clear');
+  if (wrap) wrap.classList.add('hidden');
+  if (clr) clr.classList.add('hidden');
 }
 function verifyIntake(id) {
   const i = state.intakes.find(x => x.id === id);
@@ -793,6 +849,7 @@ function viewIntake(id) {
       <div>Organik: <b>${fmt(i.organik)} kg</b> | Plastik: <b>${fmt(i.plastik)} kg</b> | Kertas: <b>${fmt(i.kertas)} kg</b></div>
       <div>Logam: <b>${fmt(i.logam)} kg</b> | Kaca: <b>${fmt(i.kaca)} kg</b> | Residu: <b>${fmt(i.residu)} kg</b></div>
       <div>Total: <b>${fmt(i.total)} kg</b></div>
+      ${i.photoDataUrl ? `<div class="pt-2"><div class="text-[11px] text-slate-500 mb-1">Bukti Foto Timbangan:</div><img src="${i.photoDataUrl}" alt="Bukti timbangan ${i.id}" class="max-h-56 rounded-xl border border-slate-200 object-contain bg-white" /></div>` : ''}
       ${i.correctionReason ? `<div class="text-amber-700">Alasan Koreksi: <b>${i.correctionReason}</b></div>` : ''}
     </div>
     <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
@@ -1019,9 +1076,21 @@ function renderAnorganik(mc) {
   const calcOut = (name) => state.stockOut.filter(s => s.category === name && s.type !== 'PENYESUAIAN_PLUS' && s.type !== 'PENYESUAIAN_MIN').reduce((a, b) => a + b.qty, 0);
   const calcAdjPlus = (name) => state.stockOut.filter(s => s.category === name && s.type === 'PENYESUAIAN_PLUS').reduce((a, b) => a + b.qty, 0);
   const calcAdjMin = (name) => state.stockOut.filter(s => s.category === name && s.type === 'PENYESUAIAN_MIN').reduce((a, b) => a + b.qty, 0);
+  const totalPendapatan = state.stockOut.filter(s => s.type === 'KELUAR').reduce((a, b) => a + (Number(b.totalPrice) || (Number(b.qty) * Number(b.unitPrice || 0))), 0);
+  const totalLunas = state.stockOut.filter(s => s.type === 'KELUAR' && (s.paymentStatus || 'LUNAS') === 'LUNAS').reduce((a, b) => a + (Number(b.totalPrice) || (Number(b.qty) * Number(b.unitPrice || 0))), 0);
 
   mc.innerHTML = `
     <div class="animate-in space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <div class="bg-emerald-800 text-white p-4 rounded-2xl shadow-sm">
+          <div class="text-xs opacity-80 font-medium">Total Pendapatan Penjualan Anorganik</div>
+          <div class="text-2xl font-extrabold mt-1">${fmtRp(totalPendapatan)}</div>
+        </div>
+        <div class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Sudah Lunas (Kas Masuk)</div>
+          <div class="text-2xl font-extrabold text-emerald-700 mt-1">${fmtRp(totalLunas)}</div>
+        </div>
+      </div>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         ${state.inorganicCategories.map(name => {
           const meta = baseCats[name] || { fn: () => 0, txtCls: 'text-purple-800', bgCls: 'bg-purple-50 border-purple-200' };
@@ -1067,7 +1136,18 @@ function renderAnorganik(mc) {
           </label>
           <label class="space-y-1 sm:col-span-2 lg:col-span-3">
             <span>Catatan Tambahan</span>
-            <input id="so-note" placeholder="Opsional (harga, kondisi, dll.)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
+            <input id="so-note" placeholder="Opsional (kondisi barang, no. nota, dll.)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
+          </label>
+          <label class="space-y-1">
+            <span>Status Pembayaran</span>
+            <select id="so-pay-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
+              <option value="LUNAS">LUNAS (Kas Masuk)</option>
+              <option value="TEMPO">TEMPO / Belum Lunas</option>
+            </select>
+          </label>
+          <label class="space-y-1 sm:col-span-1 lg:col-span-2">
+            <span>Bukti Foto Nota / Timbangan Pengepul (Opsional)</span>
+            <input type="file" id="so-photo" accept="image/*" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-normal bg-slate-50"/>
           </label>
 
           <!-- Multi-Item Daftar Jenis Anorganik -->
@@ -1078,16 +1158,23 @@ function renderAnorganik(mc) {
             </div>
             <div id="so-items-container" class="space-y-2">
               <div class="so-item-row flex flex-wrap sm:flex-nowrap items-center gap-2">
-                <select class="so-item-cat flex-1 min-w-[140px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
+                <select class="so-item-cat flex-1 min-w-[130px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
                   ${state.inorganicCategories.map(c => `<option value="${c}">${c}</option>`).join('')}
                 </select>
-                <input type="number" min="1" placeholder="Berat (kg)" required oninput="updateStockOutTotal()" class="so-item-qty w-32 sm:w-40 px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white"/>
+                <input type="number" min="1" placeholder="Berat (kg)" required oninput="updateStockOutTotal()" class="so-item-qty w-28 sm:w-32 px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white"/>
+                <input type="number" min="0" placeholder="Harga/kg (Rp)" oninput="updateStockOutTotal()" class="so-item-price w-32 sm:w-36 px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white"/>
                 <button type="button" onclick="removeStockOutRow(this)" title="Hapus baris" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">✕</button>
               </div>
             </div>
-            <div class="flex items-center justify-between pt-2 border-t border-slate-200 text-xs">
-              <span class="text-slate-600 font-semibold">Total Berat Transaksi:</span>
-              <span id="so-total-preview" class="text-sm font-extrabold text-sky-800">0 kg</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs">
+              <div>
+                <span class="text-slate-600 font-semibold">Total Berat:</span>
+                <span id="so-total-preview" class="text-sm font-extrabold text-sky-800 ml-1">0 kg</span>
+              </div>
+              <div>
+                <span class="text-slate-600 font-semibold">Total Nilai:</span>
+                <span id="so-total-rp-preview" class="text-sm font-extrabold text-emerald-700 ml-1">Rp 0</span>
+              </div>
             </div>
           </div>
 
@@ -1110,6 +1197,7 @@ function renderAnorganik(mc) {
               <th class="p-2.5 text-left">Jenis</th>
               <th class="p-2.5 text-left">Kategori</th>
               <th class="p-2.5 text-right">Qty (kg)</th>
+              <th class="p-2.5 text-right">Nilai (Rp)</th>
               <th class="p-2.5 text-left">Pengepul / Tujuan</th>
               <th class="p-2.5 text-center">Status</th>
               <th class="p-2.5 text-right">Aksi</th>
@@ -1118,6 +1206,8 @@ function renderAnorganik(mc) {
           <tbody class="divide-y divide-slate-100">
             ${state.stockOut.map(s => {
               const st = s.status || 'OPEN';
+              const valRp = Number(s.totalPrice) || (Number(s.qty) * Number(s.unitPrice || 0));
+              const paySt = s.paymentStatus || (valRp > 0 ? 'LUNAS' : '-');
               const badgeCls = s.type === 'PENYESUAIAN_PLUS'
                 ? 'bg-emerald-100 text-emerald-800'
                 : s.type === 'PENYESUAIAN_MIN'
@@ -1129,6 +1219,7 @@ function renderAnorganik(mc) {
                 <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${typeLbl}</span></td>
                 <td class="p-2.5 font-semibold text-slate-700">${s.category}</td>
                 <td class="p-2.5 text-right font-bold">${fmt(s.qty)} kg</td>
+                <td class="p-2.5 text-right font-bold text-emerald-700">${valRp > 0 ? fmtRp(valRp) : '-'}<div class="text-[10px] font-normal text-slate-500">${s.type==='KELUAR' && valRp>0 ? paySt : ''}</div></td>
                 <td class="p-2.5">${s.buyer || '-'}<div class="text-[11px] text-slate-400">${s.note || ''}</div></td>
                 <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st==='LOCKED'?'bg-slate-200 text-slate-700':'bg-emerald-50 text-emerald-700'}">${st}</span></td>
                 <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
@@ -1140,7 +1231,7 @@ function renderAnorganik(mc) {
                   ${canModifyOrDelete() && st !== 'LOCKED' ? `<button onclick="confirmDelete('stockOut','${s.id}')" title="Hapus" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}
                 </td>
               </tr>`;
-            }).join('') || `<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada riwayat pengeluaran atau penyesuaian stok.</td></tr>`}
+            }).join('') || `<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada riwayat pengeluaran atau penyesuaian stok.</td></tr>`}
           </tbody>
         </table>
       </div>
@@ -1152,10 +1243,11 @@ function addStockOutRow() {
   const row = document.createElement('div');
   row.className = 'so-item-row flex flex-wrap sm:flex-nowrap items-center gap-2';
   row.innerHTML = `
-    <select class="so-item-cat flex-1 min-w-[140px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
+    <select class="so-item-cat flex-1 min-w-[130px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
       ${state.inorganicCategories.map(c => `<option value="${c}">${c}</option>`).join('')}
     </select>
-    <input type="number" min="1" placeholder="Berat (kg)" required oninput="updateStockOutTotal()" class="so-item-qty w-32 sm:w-40 px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white"/>
+    <input type="number" min="1" placeholder="Berat (kg)" required oninput="updateStockOutTotal()" class="so-item-qty w-28 sm:w-32 px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white"/>
+    <input type="number" min="0" placeholder="Harga/kg (Rp)" oninput="updateStockOutTotal()" class="so-item-price w-32 sm:w-36 px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white"/>
     <button type="button" onclick="removeStockOutRow(this)" title="Hapus baris" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">✕</button>`;
   container.appendChild(row);
   updateStockOutTotal();
@@ -1170,9 +1262,20 @@ function removeStockOutRow(btn) {
   updateStockOutTotal();
 }
 function updateStockOutTotal() {
-  const total = [...document.querySelectorAll('.so-item-qty')].reduce((a, el) => a + (+el.value || 0), 0);
+  const rows = [...document.querySelectorAll('.so-item-row')];
+  let totalKg = 0;
+  let totalRp = 0;
+  rows.forEach(r => {
+    const q = +r.querySelector('.so-item-qty').value || 0;
+    const pEl = r.querySelector('.so-item-price');
+    const p = pEl ? (+pEl.value || 0) : 0;
+    totalKg += q;
+    totalRp += q * p;
+  });
   const preview = document.getElementById('so-total-preview');
-  if (preview) preview.textContent = `${fmt(total)} kg`;
+  const rpPreview = document.getElementById('so-total-rp-preview');
+  if (preview) preview.textContent = `${fmt(totalKg)} kg`;
+  if (rpPreview) rpPreview.textContent = fmtRp(totalRp);
 }
 function resetStockOutForm() {
   setTimeout(() => {
@@ -1191,25 +1294,32 @@ function addStockOut(e) {
   const type = document.getElementById('so-type').value;
   const buyer = document.getElementById('so-buyer').value.trim();
   const note = document.getElementById('so-note').value.trim();
+  const paymentStatus = (document.getElementById('so-pay-status') || {}).value || 'LUNAS';
   const rows = [...document.querySelectorAll('.so-item-row')];
-  const items = rows.map(r => ({
-    category: r.querySelector('.so-item-cat').value,
-    qty: +r.querySelector('.so-item-qty').value || 0
-  })).filter(it => it.qty > 0);
+  const items = rows.map(r => {
+    const qty = +r.querySelector('.so-item-qty').value || 0;
+    const priceEl = r.querySelector('.so-item-price');
+    const unitPrice = priceEl ? (+priceEl.value || 0) : 0;
+    return { category: r.querySelector('.so-item-cat').value, qty, unitPrice, totalPrice: qty * unitPrice };
+  }).filter(it => it.qty > 0);
   if (!items.length) return toast('Masukkan minimal 1 jenis anorganik dengan berat > 0 kg');
 
-  const batchId = `OUT-${date.replaceAll('-','')}-${String(state.stockOut.length+1).padStart(2,'0')}`;
-  items.forEach((it, idx) => {
-    const id = items.length > 1 ? `${batchId}-${idx+1}` : batchId;
-    state.stockOut.unshift({
-      id, date, category: it.category, qty: it.qty, type,
-      buyer, note: items.length > 1 ? `${note ? note + ' • ' : ''}Batch ${batchId}` : note,
-      status: 'OPEN'
+  readImageAsDataUrl('so-photo', (photoDataUrl) => {
+    const batchId = `OUT-${date.replaceAll('-','')}-${String(state.stockOut.length+1).padStart(2,'0')}`;
+    items.forEach((it, idx) => {
+      const id = items.length > 1 ? `${batchId}-${idx+1}` : batchId;
+      state.stockOut.unshift({
+        id, date, category: it.category, qty: it.qty, unitPrice: it.unitPrice, totalPrice: it.totalPrice,
+        paymentStatus, type, buyer,
+        note: items.length > 1 ? `${note ? note + ' • ' : ''}Batch ${batchId}` : note,
+        status: 'OPEN', photoDataUrl
+      });
     });
+    const totalKg = items.reduce((a, b) => a + b.qty, 0);
+    const totalRp = items.reduce((a, b) => a + b.totalPrice, 0);
+    addAuditLog('STOCK_OUT', `${batchId} (${type} ${items.length} jenis, ${totalKg} kg, ${fmtRp(totalRp)})`);
+    saveState(); toast(`Tersimpan ${items.length} jenis (${fmt(totalKg)} kg • ${fmtRp(totalRp)})`); renderCurrentTab();
   });
-  const totalKg = items.reduce((a, b) => a + b.qty, 0);
-  addAuditLog('STOCK_OUT', `${batchId} (${type} ${items.length} jenis, total ${totalKg} kg)`);
-  saveState(); toast(`Tersimpan ${items.length} jenis (Total ${fmt(totalKg)} kg)`); renderCurrentTab();
 }
 function addInorganicCategoryModal() {
   openModal(`
@@ -1297,6 +1407,7 @@ function unlockStockOut(id) {
 function viewStockOut(id) {
   const s = state.stockOut.find(x => x.id === id);
   if (!s) return;
+  const valRp = Number(s.totalPrice) || (Number(s.qty) * Number(s.unitPrice || 0));
   openModal(`
     <h3 class="text-base font-bold text-slate-800">Detail Stok Anorganik ${s.id}</h3>
     <div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
@@ -1304,8 +1415,99 @@ function viewStockOut(id) {
       <div>Jenis Transaksi: <b>${s.type}</b></div>
       <div>Kategori: <b>${s.category}</b></div>
       <div>Berat / Qty: <b>${fmt(s.qty)} kg</b></div>
+      <div>Harga Satuan: <b>${fmtRp(s.unitPrice || 0)}/kg</b> • Total: <b>${fmtRp(valRp)}</b></div>
+      <div>Status Pembayaran: <b>${s.paymentStatus || 'LUNAS'}</b></div>
       <div>Pengepul / Tujuan: <b>${s.buyer || '-'}</b></div>
       <div>Catatan: <b>${s.note || '-'}</b></div>
+      ${s.photoDataUrl ? `<div class="pt-2"><div class="font-semibold mb-1">Bukti Foto Nota:</div><img src="${s.photoDataUrl}" alt="Foto Nota" class="max-h-56 w-auto rounded-xl border border-slate-300 object-contain bg-white"/></div>` : ''}
+    </div>
+    <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
+}
+
+/* ==================== 5. RESIDU & RITASI TPA ==================== */
+function renderResidu(mc) {
+  const terbentuk = state.intakes.filter(i => ['VERIFIED','LOCKED'].includes(i.status)).reduce((a, b) => a + b.residu, 0);
+  const keluar = state.residueShipments.filter(r => r.status === 'SELESAI').reduce((a, b) => a + b.weightKg, 0);
+  const totalBiaya = state.residueShipments.reduce((a, r) => a + (Number(r.costRetribusi||0) + Number(r.costBbm||0) + Number(r.costSewa||0)), 0);
+  mc.innerHTML = `
+    <div class="animate-in space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl border shadow-sm"><div class="text-xs text-slate-500">Residu Terbentuk</div><div class="text-xl sm:text-2xl font-extrabold text-amber-700">${fmt(terbentuk)} kg</div></div>
+        <div class="bg-white p-4 rounded-2xl border shadow-sm"><div class="text-xs text-slate-500">Sudah Diangkut TPA</div><div class="text-xl sm:text-2xl font-extrabold text-emerald-700">${fmt(keluar)} kg</div></div>
+        <div class="bg-white p-4 rounded-2xl border shadow-sm"><div class="text-xs text-slate-500">Pending di Container</div><div class="text-xl sm:text-2xl font-extrabold text-rose-700">${fmt(Math.max(0, terbentuk - keluar))} kg</div></div>
+        <div class="bg-slate-800 text-white p-4 rounded-2xl shadow-sm"><div class="text-xs opacity-80">Total Biaya Ritasi</div><div class="text-xl sm:text-2xl font-extrabold">${fmtRp(totalBiaya)}</div></div>
+      </div>
+      <form onsubmit="addResidue(event)" class="bg-white p-4 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-semibold text-slate-700">
+        <label class="space-y-1"><span>Tanggal Ritasi</span><input type="date" id="rs-date" value="${new Date().toISOString().slice(0,10)}" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+        <label class="space-y-1"><span>Berat Residu (kg)</span><input id="rs-kg" type="number" min="1" placeholder="Berat (kg)" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+        <label class="space-y-1"><span>No. Polisi Armada</span><input id="rs-veh" placeholder="Contoh: DD 8123 XY" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+        <label class="space-y-1"><span>Nama Driver</span><input id="rs-drv" placeholder="Nama Driver" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+        <label class="space-y-1"><span>Biaya Retribusi TPA (Rp)</span><input id="rs-retribusi" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+        <label class="space-y-1"><span>Biaya BBM (Rp)</span><input id="rs-bbm" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+        <label class="space-y-1"><span>Sewa Armada (Rp)</span><input id="rs-sewa" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+        <label class="space-y-1"><span>Foto Armada / Surat Jalan</span><input type="file" id="rs-photo" accept="image/*" class="w-full px-3 py-2 rounded-xl border text-xs font-normal bg-slate-50"/></label>
+        <button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm">+ Catat Ritasi & Biaya TPA</button>
+      </form>
+      <div class="bg-white p-4 rounded-2xl border shadow-sm overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h4 class="text-sm font-bold text-slate-800">Riwayat Ritasi Residu TPA</h4>
+          <input type="search" oninput="filterTableRows(this,'tbl-residu')" placeholder="🔍 Cari ID, tgl, nopol, driver, status..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-amber-600 outline-none"/>
+        </div>
+        <table id="tbl-residu" class="w-full text-xs">
+          <thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / Tgl</th><th class="p-2.5 text-left">Armada</th><th class="p-2.5 text-right">Berat</th><th class="p-2.5 text-right">Biaya (Rp)</th><th class="p-2.5 text-center">Status</th>${canModifyOrDelete() ? `<th class="p-2.5 text-right">Aksi</th>` : ''}</tr></thead>
+          <tbody class="divide-y">
+            ${state.residueShipments.map(r => {
+              const costTot = Number(r.costRetribusi||0) + Number(r.costBbm||0) + Number(r.costSewa||0);
+              return `<tr>
+              <td class="p-2.5 font-bold">${r.id}<div class="font-normal text-slate-500">${r.date}</div></td>
+              <td class="p-2.5">${r.vehicle} • ${r.driver}</td>
+              <td class="p-2.5 text-right font-bold">${fmt(r.weightKg)} kg</td>
+              <td class="p-2.5 text-right font-semibold text-slate-700">${costTot > 0 ? fmtRp(costTot) : '-'}</td>
+              <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status==='SELESAI'?'bg-emerald-100 text-emerald-800':r.status==='DIANGKUT'?'bg-sky-100 text-sky-800':'bg-amber-100 text-amber-800'}">${r.status}</span></td>
+              ${canModifyOrDelete() ? `<td class="p-2.5 text-right space-x-1 whitespace-nowrap">
+                <button onclick="viewResidue('${r.id}')" title="Lihat Detail & Foto" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>
+                ${r.status === 'MENUNGGU_APPROVAL' ? `<button onclick="approveResidue('${r.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white">Setujui</button>` : ''}
+                ${r.status !== 'MENUNGGU_APPROVAL' ? `<button onclick="openThermalModal('residue','${r.id}')" class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800">🖨 Surat Jalan</button>` : ''}
+                ${r.status === 'DIANGKUT' ? `<button onclick="completeResidue('${r.id}')" class="px-2 py-1 rounded-lg bg-slate-700 text-white">Selesai</button>` : ''}
+                <button onclick="confirmDelete('residueShipments','${r.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>
+              </td>` : ''}</tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+function addResidue(e) {
+  e.preventDefault();
+  const id = `TPA-${new Date().toISOString().slice(0,10).replaceAll('-','')}-${String(state.residueShipments.length+1).padStart(2,'0')}`;
+  const status = currentRole === 'OPERATOR' ? 'MENUNGGU_APPROVAL' : 'DIANGKUT';
+  const date = document.getElementById('rs-date').value;
+  const weightKg = +document.getElementById('rs-kg').value;
+  const vehicle = document.getElementById('rs-veh').value;
+  const driver = document.getElementById('rs-drv').value;
+  const costRetribusi = +document.getElementById('rs-retribusi').value || 0;
+  const costBbm = +document.getElementById('rs-bbm').value || 0;
+  const costSewa = +document.getElementById('rs-sewa').value || 0;
+
+  readImageAsDataUrl('rs-photo', (photoDataUrl) => {
+    state.residueShipments.unshift({ id, date, weightKg, vehicle, driver, destination: 'TPA Tamangapa', status, costRetribusi, costBbm, costSewa, photoDataUrl });
+    addAuditLog('ADD_RESIDUE', `${id} (${status}, biaya ${fmtRp(costRetribusi+costBbm+costSewa)})`);
+    saveState(); toast(`Ritasi ${id} dicatat (${status})`); renderCurrentTab();
+  });
+}
+function viewResidue(id) {
+  const r = state.residueShipments.find(x => x.id === id);
+  if (!r) return;
+  const costTot = Number(r.costRetribusi||0) + Number(r.costBbm||0) + Number(r.costSewa||0);
+  openModal(`
+    <h3 class="text-base font-bold text-slate-800">Detail Ritasi TPA ${r.id}</h3>
+    <div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+      <div>Tanggal: <b>${r.date}</b> • Status: <b>${r.status}</b></div>
+      <div>Armada: <b>${r.vehicle}</b> • Driver: <b>${r.driver}</b></div>
+      <div>Berat: <b>${fmt(r.weightKg)} kg</b> • Tujuan: <b>${r.destination}</b></div>
+      <div>Retribusi TPA: <b>${fmtRp(r.costRetribusi||0)}</b> • BBM: <b>${fmtRp(r.costBbm||0)}</b> • Sewa: <b>${fmtRp(r.costSewa||0)}</b></div>
+      <div>Total Biaya Operasional: <b>${fmtRp(costTot)}</b></div>
+      ${r.photoDataUrl ? `<div class="pt-2"><div class="font-semibold mb-1">Foto Armada / Surat Jalan:</div><img src="${r.photoDataUrl}" alt="Foto Ritasi" class="max-h-56 w-auto rounded-xl border border-slate-300 object-contain bg-white"/></div>` : ''}
     </div>
     <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
 }
@@ -1539,52 +1741,58 @@ function renderLaporan(mc) {
           </table>
         </div>
       </div>
-    </div>`;
-}
-function exportExcel() {
-  const verified = state.intakes.filter(i => ['VERIFIED','LOCKED'].includes(i.status));
-  const totOrg = verified.reduce((a, b) => a + b.organik, 0);
-  const totAnorg = verified.reduce((a, b) => a + b.plastik + b.kertas + b.logam + b.kaca, 0);
-  const totRes = verified.reduce((a, b) => a + b.residu, 0);
-  const totAll = totOrg + totAnorg + totRes;
-  const rows = verified.map(i => `<tr><td>${i.id}</td><td>${i.date}</td><td>${i.source}</td><td align="right">${i.organik}</td><td align="right">${i.plastik+i.kertas+i.logam+i.kaca}</td><td align="right">${i.residu}</td><td align="right"><b>${i.total}</b></td><td align="center">${i.status}</td></tr>`).join('');
-  const html = `<html><head><meta charset="utf-8"/></head><body><table border="1" cellspacing="0" cellpadding="5" style="font-family:Arial,sans-serif;font-size:12px;"><tr><th colspan="8" style="background:#166534;color:#fff;font-size:14px;">LAPORAN OPERASIONAL TWMS - ${state.settings.brandName} (${state.settings.facilityName})</th></tr><tr style="background:#eaf4ee;"><th>ID</th><th>Tanggal</th><th>Sumber</th><th>Organik (kg)</th><th>Anorganik (kg)</th><th>Residu (kg)</th><th>Total (kg)</th><th>Status</th></tr>${rows}<tr style="background:#f1f5f9;font-weight:bold;"><td colspan="3">TOTAL KESELURUHAN</td><td align="right">${totOrg}</td><td align="right">${totAnorg}</td><td align="right">${totRes}</td><td align="right">${totAll}</td><td></td></tr></table></body></html>`;
-  const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Laporan-TWMS-Tallasa.xls'; a.click();
-  toast('File Excel (.xls) berhasil diunduh');
-}
-function exportCsv() {
-  const verified = state.intakes.filter(i => ['VERIFIED','LOCKED'].includes(i.status));
-  const lines = ['ID,Tanggal,Sumber,Organik,Anorganik,Residu,Total,Status'];
-  verified.forEach(i => lines.push(`${i.id},${i.date},"${i.source}",${i.organik},${i.plastik+i.kertas+i.logam+i.kaca},${i.residu},${i.total},${i.status}`));
-  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Laporan-TWMS-Tallasa.csv'; a.click();
-  toast('File CSV berhasil diunduh');
-}
-function exportJsonBackup() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Backup-TWMS.json'; a.click();
-}
 
-/* ==================== 9. PENGATURAN APLIKASI (LOGO) ==================== */
-function renderPengaturan(mc) {
-  mc.innerHTML = `
-    <div class="animate-in max-w-2xl space-y-5">
-      <div class="bg-white p-5 rounded-2xl border shadow-sm space-y-4">
-        <h3 class="text-base font-bold text-slate-800">Pengaturan Identitas & Logo Aplikasi</h3>
-        <div class="flex items-center gap-4">
-          <div class="p-3 border rounded-2xl bg-slate-50">${getLogoHtml('h-16 max-w-[160px]', 'w-16 h-16')}</div>
-          <div class="space-y-2">
-            <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="text-xs block"/>
-            <button onclick="resetLogo()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold">Reset Logo Bawaan</button>
+      <!-- Blok Tanda Tangan Pengesahan Laporan -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-xs text-slate-500 mb-4 text-right">Makassar, ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center text-xs">
+          <div class="space-y-14">
+            <div class="font-semibold text-slate-700">Dibuat Oleh,<br/>Operator TPS 3R Mojong</div>
+            <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-800">( ______________________ )</div>
+          </div>
+          <div class="space-y-14">
+            <div class="font-semibold text-slate-700">Diperiksa Oleh,<br/>Supervisor YPN</div>
+            <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-800">( ______________________ )</div>
+          </div>
+          <div class="space-y-14">
+            <div class="font-semibold text-slate-700">Disetujui Oleh,<br/>Admin ${state.settings.brandName}</div>
+            <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-800">( ______________________ )</div>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-          <label>Nama Kawasan<input id="set-brand" value="${state.settings.brandName}" class="w-full mt-1 px-3 py-2 border rounded-xl"/></label>
-          <label>Fasilitas TPS 3R<input id="set-fac" value="${state.settings.facilityName}" class="w-full mt-1 px-3 py-2 border rounded-xl"/></label>
-          <label class="sm:col-span-2">Tagline<input id="set-tag" value="${state.settings.tagline}" class="w-full mt-1 px-3 py-2 border rounded-xl"/></label>
+      </div>
+    </div>`;
+}
+/* ==================== 9. AUDIT LOG SISTEM (ADMIN ONLY) ==================== */
+function renderAuditLog(mc) {
+  mc.innerHTML = `
+    <div class="animate-in space-y-5">
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="inline-flex px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 text-[10px] font-bold uppercase">Khusus Admin</span>
+            <h3 class="text-sm sm:text-base font-bold text-slate-800 mt-1">Riwayat Audit Log Sistem (${state.auditLogs.length} aktivitas)</h3>
+          </div>
+          <input type="search" oninput="filterTableRows(this,'tbl-audit')" placeholder="🔍 Cari waktu, role, aksi, detail..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-indigo-600 outline-none"/>
         </div>
-        <button onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-800 text-white font-bold text-sm">Simpan Pengaturan</button>
+        <table id="tbl-audit" class="w-full text-xs">
+          <thead class="bg-slate-50 text-slate-600">
+            <tr>
+              <th class="p-2.5 text-left">Waktu</th>
+              <th class="p-2.5 text-left">Role</th>
+              <th class="p-2.5 text-left">Aksi</th>
+              <th class="p-2.5 text-left">Detail Aktivitas</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${state.auditLogs.map(log => `
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-mono text-slate-600 whitespace-nowrap">${log.time}</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold text-[10px]">${log.role}</span></td>
+                <td class="p-2.5 font-bold text-emerald-800 whitespace-nowrap">${log.action}</td>
+                <td class="p-2.5 text-slate-700">${log.detail}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
       </div>
     </div>`;
 }
