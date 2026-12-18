@@ -7,2546 +7,819 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
-            'tallasa-green': '#2D5A3D',
-            'tallasa-green-dark': '#1F412B',
-            'tallasa-green-light': '#E9F2EC',
-            'tallasa-orange': '#C85A2E',
-            'tallasa-orange-light': '#FAEDE7',
-            'tallasa-blue': '#0D6E9E',
-            'tallasa-blue-light': '#E6F2F8',
-            'tallasa-gold': '#7A6B32',
-            'tallasa-gold-light': '#F4F1E4'
-          },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif']
+            'tallasa-green': '#4A6B53',
+            'tallasa-green-dark': '#38523F',
+            'tallasa-green-light': '#EEF3EF',
+            'tallasa-orange': '#D25E32',
+            'tallasa-blue': '#0A689A',
+            'tallasa-blue-light': '#EAF3F8',
+            'tallasa-gold': '#8A7945',
+            'tallasa-gold-light': '#F7F4EA',
           }
         }
       }
     };
   </script>
-
-  <!-- Chart.js for crisp responsive stacked bar charts -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
-  <!-- Custom Styles for Smooth UX, Mobile-First, Print PDF & Thermal 58mm/80mm -->
   <style>
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background-color: #F4F6F5;
-      color: #1F2937;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Print stylesheet for clean PDF export & Thermal 58mm/80mm */
+    body { font-family: 'Inter', sans-serif; background: #F4F6F5; color: #1F2937; }
+    .card-soft { transition: transform .15s ease, box-shadow .15s ease; }
+    .card-soft:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -10px rgba(0,0,0,0.12); }
     @media print {
-      .no-print {
-        display: none !important;
+      body * { visibility: hidden !important; }
+      #thermal-print-area, #thermal-print-area * { visibility: visible !important; }
+      #thermal-print-area {
+        position: fixed !important; left: 0 !important; top: 0 !important;
+        width: 58mm !important; padding: 3mm !important; background: #fff !important;
+        color: #000 !important; font-family: 'Courier New', monospace !important;
+        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
       }
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-      }
-      .print-full {
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-      }
-      .print-card {
-        border: 1px solid #d1d5db !important;
-        box-shadow: none !important;
-        break-inside: avoid;
-      }
-      body.thermal-printing #app-shell,
-      body.thermal-printing #login-screen,
-      body.thermal-printing #toast-container {
-        display: none !important;
-      }
-      body.thermal-printing #modal-root {
-        position: static !important;
-        background: transparent !important;
-        padding: 0 !important;
-        display: block !important;
-        inset: auto !important;
-      }
-      body.thermal-printing #modal-box {
-        box-shadow: none !important;
-        padding: 0 !important;
-        max-height: none !important;
-        max-width: none !important;
-        border-radius: 0 !important;
-        margin: 0 !important;
-        overflow: visible !important;
-      }
-      body.thermal-printing #thermal-preview {
-        border: none !important;
-        margin: 0 auto !important;
-        padding: 2mm !important;
-      }
-    }
-
-    /* Thermal receipt preview widths */
-    .thermal-58 {
-      width: 58mm;
-      max-width: 100%;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
-      line-height: 1.35;
-    }
-    .thermal-80 {
-      width: 80mm;
-      max-width: 100%;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12px;
-      line-height: 1.4;
-    }
-
-    /* Subtle animations */
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade-in {
-      animation: fadeIn 0.25s ease-out;
     }
   </style>
 </head>
 <body class="min-h-screen antialiased">
 
-  <!-- Toast Notification Container (Replaces alert()) -->
-  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
-
   <!-- =========================================================
-       LOGIN SCREEN (Visible when not logged in)
+       1. BERANDA PUBLIK (SEBELUM LOGIN)
   ========================================================== -->
-  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-tallasa-green-light via-[#F4F6F5] to-tallasa-blue-light">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-gray-100 p-6 sm:p-8 animate-fade-in">
-      <!-- Custom Tallasa City 4-Color Knot Logo SVG / Custom Image -->
-      <div class="flex flex-col items-center text-center mb-6">
-        <div id="login-logo-slot" class="mb-3 flex items-center justify-center">
-          <svg class="w-24 h-24" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Tallasa City">
-            <!-- Top-Left Orange Terracotta Knot -->
-            <path d="M52 24C42 12 22 14 20 26C18 38 30 42 42 36C54 30 62 38 56 50C50 62 32 62 28 48" stroke="#C85A2E" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M52 24C58 32 58 46 46 58" stroke="#9A3F1C" stroke-width="5.5" stroke-linecap="round"/>
-            <!-- Top-Right Forest Green Knot -->
-            <path d="M68 24C78 12 98 14 100 26C102 38 90 42 78 36C66 30 58 38 64 50C70 62 88 62 92 48" stroke="#2D5A3D" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M68 24C62 32 62 46 74 58" stroke="#1F412B" stroke-width="5.5" stroke-linecap="round"/>
-            <!-- Bottom-Left Gold/Olive Knot -->
-            <path d="M52 96C42 108 22 106 20 94C18 82 30 78 42 84C54 90 62 82 56 70C50 58 32 58 28 72" stroke="#7A6B32" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M52 96C58 88 58 74 46 62" stroke="#5B4F23" stroke-width="5.5" stroke-linecap="round"/>
-            <!-- Bottom-Right Ocean Blue Knot -->
-            <path d="M68 96C78 108 98 106 100 94C102 82 90 78 78 84C66 90 58 82 64 70C70 58 88 58 92 72" stroke="#0D6E9E" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M68 96C62 88 62 74 74 62" stroke="#084E72" stroke-width="5.5" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <h1 id="login-brand-name" class="text-2xl font-extrabold tracking-widest text-gray-800">TALLASA CITY</h1>
-        <p id="login-brand-tagline" class="text-[11px] font-semibold tracking-[0.25em] text-tallasa-gold uppercase mt-0.5">Heart of the East</p>
-        <div id="login-brand-facility" class="mt-3 px-3 py-1 rounded-full bg-tallasa-green-light text-tallasa-green text-xs font-semibold">
-          TWMS • TPS 3R Mojong
-        </div>
-        <p class="text-xs text-gray-500 mt-1">Tallasa Waste Management System</p>
-      </div>
-
-      <!-- Login Form -->
-      <form id="login-form" class="space-y-4">
-        <div>
-          <label for="login-email" class="block text-xs font-semibold text-gray-700 mb-1.5">Email / Username</label>
-          <input id="login-email" type="text" required placeholder="contoh: supervisor@tallasacity.id"
-            class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-tallasa-green text-sm transition" />
-        </div>
-        <div>
-          <label for="login-password" class="block text-xs font-semibold text-gray-700 mb-1.5">Password</label>
-          <input id="login-password" type="password" required placeholder="••••••••"
-            class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-tallasa-green text-sm transition" />
-        </div>
-        <button type="submit"
-          class="w-full py-3.5 rounded-xl bg-tallasa-green hover:bg-tallasa-green-dark text-white font-bold text-sm shadow-lg shadow-tallasa-green/25 transition active:scale-[0.98]">
-          MASUK KE SISTEM
-        </button>
-      </form>
-
-      <!-- Quick Demo Role Selection -->
-      <div class="mt-6 pt-5 border-t border-gray-100">
-        <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider text-center mb-3">
-          Akses Cepat Demo (Role-Based Access)
-        </p>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="quickLogin('operator')"
-            class="flex flex-col items-start p-2.5 rounded-xl border border-gray-200 hover:border-tallasa-orange hover:bg-tallasa-orange-light/40 transition text-left">
-            <span class="text-xs font-bold text-gray-800">Operator TPS 3R</span>
-            <span class="text-[10px] text-gray-500">Input harian & draft</span>
-          </button>
-          <button type="button" onclick="quickLogin('supervisor')"
-            class="flex flex-col items-start p-2.5 rounded-xl border border-gray-200 hover:border-tallasa-green hover:bg-tallasa-green-light/50 transition text-left">
-            <span class="text-xs font-bold text-gray-800">Supervisor YPN</span>
-            <span class="text-[10px] text-gray-500">Verifikasi, stok, K3</span>
-          </button>
-          <button type="button" onclick="quickLogin('admin')"
-            class="flex flex-col items-start p-2.5 rounded-xl border border-gray-200 hover:border-tallasa-blue hover:bg-tallasa-blue-light/50 transition text-left">
-            <span class="text-xs font-bold text-gray-800">Admin Tallasa</span>
-            <span class="text-[10px] text-gray-500">Full akses & kontrak</span>
-          </button>
-          <button type="button" onclick="quickLogin('management')"
-            class="flex flex-col items-start p-2.5 rounded-xl border border-gray-200 hover:border-tallasa-gold hover:bg-tallasa-gold-light/50 transition text-left">
-            <span class="text-xs font-bold text-gray-800">Management</span>
-            <span class="text-[10px] text-gray-500">Read-only laporan</span>
-          </button>
-        </div>
-      </div>
-
-      <p class="text-[10px] text-center text-gray-400 mt-5">
-        Prototype Interaktif • Data tersimpan lokal di perangkat (localStorage)
-      </p>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       MAIN APP SHELL (Desktop Sidebar + Mobile Bottom Nav)
-  ========================================================== -->
-  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
-
-    <!-- DESKTOP SIDEBAR -->
-    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-gray-200 z-30 no-print">
-      <!-- Brand Header -->
-      <div class="p-5 border-b border-gray-100 flex items-center gap-3">
-        <div id="sidebar-logo-slot" class="w-10 h-10 shrink-0 flex items-center justify-center">
-          <svg class="w-10 h-10 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M52 24C42 12 22 14 20 26C18 38 30 42 42 36C54 30 62 38 56 50C50 62 32 62 28 48" stroke="#C85A2E" stroke-width="8" stroke-linecap="round"/>
-            <path d="M68 24C78 12 98 14 100 26C102 38 90 42 78 36C66 30 58 38 64 50C70 62 88 62 92 48" stroke="#2D5A3D" stroke-width="8" stroke-linecap="round"/>
-            <path d="M52 96C42 108 22 106 20 94C18 82 30 78 42 84C54 90 62 82 56 70C50 58 32 58 28 72" stroke="#7A6B32" stroke-width="8" stroke-linecap="round"/>
-            <path d="M68 96C78 108 98 106 100 94C102 82 90 78 78 84C66 90 58 82 64 70C70 58 88 58 92 72" stroke="#0D6E9E" stroke-width="8" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h2 id="sidebar-brand-name" class="text-sm font-extrabold tracking-wider text-gray-900 truncate">TALLASA CITY</h2>
-          <p id="sidebar-brand-facility" class="text-[10px] font-semibold text-tallasa-green truncate">TWMS • TPS 3R Mojong</p>
-        </div>
-      </div>
-
-      <!-- Navigation Links -->
-      <nav id="desktop-nav" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
-
-      <!-- User Profile / Role Switcher Footer -->
-      <div class="p-4 border-t border-gray-100 bg-gray-50/70">
-        <div class="flex items-center gap-3 mb-3">
-          <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-tallasa-green text-white font-bold text-xs flex items-center justify-center">
-            SV
-          </div>
-          <div class="min-w-0 flex-1">
-            <p id="sidebar-user-name" class="text-xs font-bold text-gray-900 truncate">Supervisor YPN</p>
-            <span id="sidebar-role-badge" class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-tallasa-green-light text-tallasa-green">
-              Supervisor
-            </span>
+  <div id="public-screen" class="min-h-screen bg-gradient-to-br from-tallasa-green-light via-[#F4F6F5] to-tallasa-blue-light">
+    <header class="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-gray-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="public-logo-slot" class="w-10 h-10 shrink-0 flex items-center justify-center"></div>
+          <div class="min-w-0">
+            <h1 id="public-brand-name" class="text-sm sm:text-base font-extrabold tracking-wider text-gray-900 truncate">TALLASA CITY</h1>
+            <p id="public-brand-facility" class="text-[11px] font-semibold text-tallasa-green truncate">TWMS • TPS 3R Mojong</p>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button onclick="resetDemoData()" class="px-2 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 text-[11px] font-medium text-gray-600 transition">
-            Reset Demo
-          </button>
-          <button onclick="logout()" class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[11px] font-semibold text-red-600 transition">
-            Keluar
-          </button>
-        </div>
-      </div>
-    </aside>
-
-    <!-- MOBILE HEADER -->
-    <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-200 px-4 py-3 flex items-center justify-between no-print">
-      <div class="flex items-center gap-2.5">
-        <button onclick="toggleMobileDrawer(true)" class="p-2 -ml-2 rounded-xl hover:bg-gray-100 text-gray-700" aria-label="Buka Menu">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-          </svg>
-        </button>
-        <div class="flex items-center gap-2">
-          <div id="mobile-header-logo-slot" class="w-7 h-7 shrink-0 flex items-center justify-center">
-            <svg class="w-7 h-7" viewBox="0 0 120 120" fill="none">
-              <path d="M52 24C42 12 22 14 20 26C18 38 30 42 42 36C54 30 62 38 56 50C50 62 32 62 28 48" stroke="#C85A2E" stroke-width="10" stroke-linecap="round"/>
-              <path d="M68 24C78 12 98 14 100 26C102 38 90 42 78 36C66 30 58 38 64 50C70 62 88 62 92 48" stroke="#2D5A3D" stroke-width="10" stroke-linecap="round"/>
-              <path d="M52 96C42 108 22 106 20 94C18 82 30 78 42 84C54 90 62 82 56 70C50 58 32 58 28 72" stroke="#7A6B32" stroke-width="10" stroke-linecap="round"/>
-              <path d="M68 96C78 108 98 106 100 94C102 82 90 78 78 84C66 90 58 82 64 70C70 58 88 58 92 72" stroke="#0D6E9E" stroke-width="10" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div>
-            <p class="text-xs font-extrabold tracking-wide text-gray-900 leading-none">TWMS</p>
-            <p id="mobile-header-facility" class="text-[10px] text-gray-500 leading-tight">TPS 3R Mojong</p>
-          </div>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <span id="mobile-role-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-tallasa-green-light text-tallasa-green">
-          Supervisor
-        </span>
-        <button onclick="logout()" class="p-1.5 rounded-lg bg-gray-100 text-gray-600 text-xs" title="Keluar / Ganti Role">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1"/>
-          </svg>
+        <button type="button" onclick="openLoginScreen()" class="px-4 py-2 rounded-xl bg-tallasa-green hover:bg-tallasa-green-dark text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0">
+          Masuk Sistem →
         </button>
       </div>
     </header>
 
-    <!-- MOBILE SLIDE-OVER DRAWER -->
-    <div id="mobile-drawer" class="fixed inset-0 z-50 hidden lg:hidden no-print">
-      <div class="absolute inset-0 bg-black/40 backdrop-blur-[1px]" onclick="toggleMobileDrawer(false)"></div>
-      <div class="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-white shadow-2xl flex flex-col">
-        <div class="p-4 border-b border-gray-100 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <div id="drawer-logo-slot" class="w-8 h-8 shrink-0 flex items-center justify-center">
-              <svg class="w-8 h-8" viewBox="0 0 120 120" fill="none">
-                <path d="M52 24C42 12 22 14 20 26C18 38 30 42 42 36C54 30 62 38 56 50C50 62 32 62 28 48" stroke="#C85A2E" stroke-width="9" stroke-linecap="round"/>
-                <path d="M68 24C78 12 98 14 100 26C102 38 90 42 78 36C66 30 58 38 64 50C70 62 88 62 92 48" stroke="#2D5A3D" stroke-width="9" stroke-linecap="round"/>
-                <path d="M52 96C42 108 22 106 20 94C18 82 30 78 42 84C54 90 62 82 56 70C50 58 32 58 28 72" stroke="#7A6B32" stroke-width="9" stroke-linecap="round"/>
-                <path d="M68 96C78 108 98 106 100 94C102 82 90 78 78 84C66 90 58 82 64 70C70 58 88 58 92 72" stroke="#0D6E9E" stroke-width="9" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <div>
-              <h2 id="drawer-brand-name" class="text-sm font-extrabold text-gray-900">TALLASA CITY</h2>
-              <p id="drawer-brand-facility" class="text-[10px] text-tallasa-green font-semibold">TWMS • TPS 3R Mojong</p>
-            </div>
-          </div>
-          <button onclick="toggleMobileDrawer(false)" class="p-2 rounded-xl hover:bg-gray-100 text-gray-500">✕</button>
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- Hero & Filter -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-tallasa-green-light text-tallasa-green text-xs font-bold mb-2">Transparansi Data Publik (Verified Only)</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900">Timbulan Sampah TPS 3R Mojong</h2>
+          <p class="text-sm text-gray-500 mt-1">Ringkasan total sampah tertimbang dan komposisi bulanan kawasan Tallasa City.</p>
         </div>
-        <nav id="mobile-drawer-nav" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
-        <div class="p-4 border-t border-gray-100 bg-gray-50 space-y-2">
-          <button onclick="resetDemoData(); toggleMobileDrawer(false);" class="w-full py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-700">
-            Reset Data Demo
-          </button>
-          <button onclick="logout()" class="w-full py-2.5 rounded-xl bg-red-50 text-xs font-bold text-red-600">
-            Keluar / Ganti Role
-          </button>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <select id="pub-filter-year" onchange="renderPublicHome()" class="px-3 py-2 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold">
+            <option value="2026">Tahun 2026</option>
+            <option value="ALL">Semua Tahun</option>
+          </select>
+          <select id="pub-filter-month" onchange="renderPublicHome()" class="px-3 py-2 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold">
+            <option value="ALL">Semua Bulan</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
         </div>
       </div>
-    </div>
 
-    <!-- MAIN CONTENT AREA -->
-    <main class="flex-1 lg:pl-64 pb-24 lg:pb-10 print-full">
-      <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 print-full">
-        <!-- Page Title Header (Desktop) -->
-        <div class="hidden lg:flex items-center justify-between mb-6 no-print">
-          <div>
-            <h1 id="page-title" class="text-2xl font-extrabold text-gray-900">Dashboard TPS 3R Mojong</h1>
-            <p id="page-subtitle" class="text-xs text-gray-500 mt-0.5">Kawasan Tallasa City • Heart of the East</p>
-          </div>
-          <div class="flex items-center gap-3">
-            <!-- Connection Status Toggle (Online / Simulasi Offline) -->
-            <button onclick="toggleOfflineMode()" id="desktop-conn-btn"
-              class="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border transition">
-              <span class="w-2 h-2 rounded-full"></span>
-              <span>Online</span>
-            </button>
-            <span class="text-xs text-gray-500 bg-white border border-gray-200 px-3 py-1.5 rounded-full font-medium">
-              📅 Desember 2026
-            </span>
+      <!-- KPI Cards -->
+      <div id="pub-kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+      <!-- Grafik & Tabel Bulanan -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <div class="lg:col-span-3 bg-white rounded-3xl p-5 shadow-sm border border-gray-100">
+          <h3 class="text-sm font-bold text-gray-900 mb-4">Grafik Timbulan Sampah per Bulan (kg)</h3>
+          <div id="pub-chart-bars" class="space-y-4"></div>
+          <div class="flex flex-wrap gap-4 mt-5 text-xs font-semibold text-gray-600">
+            <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-tallasa-green inline-block"></i> Organik</span>
+            <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-tallasa-blue inline-block"></i> Anorganik</span>
+            <span class="flex items-center gap-1.5"><i class="w-3 h-3 rounded bg-tallasa-orange inline-block"></i> Residu</span>
           </div>
         </div>
-
-        <!-- DYNAMIC VIEW CONTAINER -->
-        <div id="view-container" class="animate-fade-in"></div>
+        <div class="lg:col-span-2 bg-white rounded-3xl p-5 shadow-sm border border-gray-100 overflow-x-auto">
+          <h3 class="text-sm font-bold text-gray-900 mb-3">Rekap Periode Bulan</h3>
+          <table class="w-full text-xs text-left">
+            <thead>
+              <tr class="border-b border-gray-200 text-gray-500">
+                <th class="py-2 pr-2">Periode</th>
+                <th class="py-2 px-1 text-right">Org</th>
+                <th class="py-2 px-1 text-right">Anorg</th>
+                <th class="py-2 px-1 text-right">Res</th>
+                <th class="py-2 pl-2 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody id="pub-table-body" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
       </div>
+
+      <footer class="text-center text-xs text-gray-500 pt-2 pb-6">
+        © 2026 <strong class="text-gray-700">Tallasa City</strong> — Tallasa Waste Management System (TWMS) • Disusun untuk TPS 3R Mojong
+      </footer>
     </main>
-
-    <!-- MOBILE BOTTOM NAVIGATION BAR -->
-    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 z-30 flex items-center justify-around px-1 py-1.5 no-print shadow-[0_-2px_10px_rgba(0,0,0,0.04)]"></nav>
-  </div>
-
-  <!-- MODAL CONTAINER (For Corrections, Details, etc.) -->
-  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-[1px] no-print">
-    <div id="modal-box" class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 sm:p-6 animate-fade-in"></div>
   </div>
 
   <!-- =========================================================
-       APPLICATION LOGIC & STATE (Single File, localStorage)
+       2. HALAMAN LOGIN
+  ========================================================== -->
+  <div id="login-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-tallasa-green-light via-[#F4F6F5] to-tallasa-blue-light">
+    <div class="w-full max-w-md bg-white/95 backdrop-blur rounded-3xl shadow-xl border border-gray-100 p-6 sm:p-8">
+      <button type="button" onclick="backToPublicHome()" class="mb-4 inline-flex items-center gap-1 text-xs font-bold text-tallasa-green hover:underline">
+        ← Kembali ke Beranda Publik
+      </button>
+      <div class="text-center mb-6">
+        <div id="login-logo-slot" class="mx-auto mb-3 flex items-center justify-center h-20"></div>
+        <h1 id="login-brand-name" class="text-xl font-extrabold tracking-wider text-gray-900">TALLASA CITY</h1>
+        <p id="login-brand-tagline" class="text-[11px] font-semibold tracking-widest text-gray-400">HEART OF THE EAST</p>
+        <p id="login-brand-facility" class="text-xs font-bold text-tallasa-green mt-1">TWMS • TPS 3R Mojong</p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 mb-1">Pilih Peran (Simulasi Login Cepat)</label>
+          <select id="login-role" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold">
+            <option value="ADMIN">Admin Tallasa (Akses Penuh & Pengaturan)</option>
+            <option value="SUPERVISOR">Supervisor YPN (Verifikasi & Kunci Periode)</option>
+            <option value="OPERATOR">Operator TPS 3R (Input Harian & Foto)</option>
+            <option value="MANAGEMENT">Management (Read-Only Dashboard & Laporan)</option>
+          </select>
+        </div>
+        <button type="button" onclick="doLogin()" class="w-full py-3 rounded-xl bg-tallasa-green hover:bg-tallasa-green-dark text-white font-bold text-sm shadow-sm transition">
+          MASUK KE TWMS
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 mt-4">
+        <button type="button" onclick="quickLogin('OPERATOR')" class="px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold hover:bg-gray-50">Demo Operator</button>
+        <button type="button" onclick="quickLogin('SUPERVISOR')" class="px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold hover:bg-gray-50">Demo Supervisor</button>
+        <button type="button" onclick="quickLogin('ADMIN')" class="px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold hover:bg-gray-50">Demo Admin</button>
+        <button type="button" onclick="quickLogin('MANAGEMENT')" class="px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold hover:bg-gray-50">Demo Management</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       3. APLIKASI UTAMA (SETELAH LOGIN)
+  ========================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Sidebar Desktop -->
+    <aside class="hidden lg:flex lg:flex-col w-64 bg-white border-r border-gray-200 shrink-0 sticky top-0 h-screen">
+      <div class="p-4 border-b border-gray-100 flex items-center gap-3">
+        <div id="sidebar-logo-slot" class="w-10 h-10 shrink-0 flex items-center justify-center"></div>
+        <div class="min-w-0">
+          <p id="sidebar-brand-name" class="text-sm font-extrabold text-gray-900 truncate">TALLASA CITY</p>
+          <p id="sidebar-brand-facility" class="text-[11px] font-semibold text-tallasa-green truncate">TPS 3R Mojong</p>
+        </div>
+      </div>
+      <nav id="desktop-nav" class="flex-1 overflow-y-auto p-3 space-y-1"></nav>
+      <div class="p-3 border-t border-gray-100 space-y-2">
+        <div class="px-3 py-2 rounded-xl bg-gray-50">
+          <p id="user-name-label" class="text-xs font-bold text-gray-900 truncate">Admin Tallasa</p>
+          <p id="user-role-badge" class="text-[11px] font-semibold text-tallasa-green">ADMIN</p>
+        </div>
+        <button type="button" onclick="doLogout()" class="w-full py-2 rounded-xl border border-red-200 text-red-600 text-xs font-bold hover:bg-red-50">
+          Keluar / Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Konten Kanan -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Header Mobile & Status Bar -->
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-gray-200 px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button type="button" onclick="toggleMobileDrawer()" class="lg:hidden p-2 rounded-xl border border-gray-200 text-gray-700 font-bold text-sm">☰</button>
+          <div id="mobile-logo-slot" class="lg:hidden w-8 h-8 shrink-0 flex items-center justify-center"></div>
+          <h2 id="page-title" class="text-sm sm:text-base font-extrabold text-gray-900 truncate">Dashboard</h2>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-offline-toggle" onclick="toggleOfflineMode()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-tallasa-green-light text-tallasa-green">
+            ● Online
+          </button>
+          <button type="button" onclick="doLogout()" class="lg:hidden px-2.5 py-1.5 rounded-xl border border-red-200 text-red-600 text-[11px] font-bold">
+            Keluar
+          </button>
+        </div>
+      </header>
+
+      <!-- Drawer Navigasi Mobile -->
+      <div id="mobile-drawer" class="hidden fixed inset-0 z-40 lg:hidden">
+        <div class="absolute inset-0 bg-black/40" onclick="toggleMobileDrawer()"></div>
+        <div class="relative w-64 max-w-[80%] h-full bg-white shadow-xl p-4 flex flex-col">
+          <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+            <span class="font-extrabold text-sm text-gray-900">Menu TWMS</span>
+            <button type="button" onclick="toggleMobileDrawer()" class="p-1 text-gray-500 font-bold">✕</button>
+          </div>
+          <nav id="mobile-nav" class="flex-1 overflow-y-auto py-3 space-y-1"></nav>
+        </div>
+      </div>
+
+      <!-- Area Konten Dinamis -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-5"></main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       4. MODAL THERMAL STRUK (58mm / 80mm) & TOAST
+  ========================================================== -->
+  <div id="thermal-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-extrabold text-gray-900">Pratinjau Struk Thermal</h3>
+        <button type="button" onclick="closeThermalModal()" class="text-gray-400 hover:text-gray-700 font-bold">✕</button>
+      </div>
+      <div class="flex gap-2 mb-3">
+        <button type="button" onclick="setPaperWidth('58mm')" id="btn-58mm" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-tallasa-green text-white">58mm</button>
+        <button type="button" onclick="setPaperWidth('80mm')" id="btn-80mm" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-700">80mm</button>
+      </div>
+      <div id="thermal-print-area" class="border border-dashed border-gray-300 rounded-xl p-3 bg-white text-black font-mono text-[11px] leading-snug mx-auto" style="max-width:58mm"></div>
+      <div class="grid grid-cols-2 gap-2 mt-4">
+        <button type="button" onclick="window.print()" class="py-2 rounded-xl bg-tallasa-green text-white text-xs font-bold">🖨 Cetak Browser</button>
+        <button type="button" onclick="sendToRawBT()" class="py-2 rounded-xl bg-tallasa-orange text-white text-xs font-bold">⚡ Kirim RawBT</button>
+        <button type="button" onclick="printViaBluetooth()" class="py-2 rounded-xl bg-tallasa-blue text-white text-xs font-bold">🔵 Web Bluetooth</button>
+        <button type="button" onclick="copyThermalText()" class="py-2 rounded-xl border border-gray-200 text-gray-700 text-xs font-bold">📋 Salin Teks</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-2xl bg-gray-900 text-white text-xs font-bold shadow-xl"></div>
+
+  <!-- =========================================================
+       5. JAVASCRIPT LOGIKA UTAMA
   ========================================================== -->
   <script>
-    /***********************************************************
-     * 1. CONSTANTS, ROLES & NAVIGATION
-     ***********************************************************/
-    const STORAGE_KEY = 'twms_tallasa_city_v1';
-
-    const ROLES = {
-      operator: {
-        id: 'operator',
-        label: 'Operator TPS 3R',
-        short: 'Operator',
-        initials: 'OP',
-        colorClass: 'bg-tallasa-orange-light text-tallasa-orange',
-        avatarBg: 'bg-tallasa-orange',
-        email: 'operator@tallasacity.id',
-        canInput: true,
-        canVerify: false,
-        canManageStock: false,
-        canManageIssues: true,
-        readOnly: false
-      },
-      supervisor: {
-        id: 'supervisor',
-        label: 'Supervisor YPN',
-        short: 'Supervisor',
-        initials: 'SV',
-        colorClass: 'bg-tallasa-green-light text-tallasa-green',
-        avatarBg: 'bg-tallasa-green',
-        email: 'supervisor@tallasacity.id',
-        canInput: true,
-        canVerify: true,
-        canManageStock: true,
-        canManageIssues: true,
-        readOnly: false
-      },
-      admin: {
-        id: 'admin',
-        label: 'Admin Tallasa',
-        short: 'Admin',
-        initials: 'AD',
-        colorClass: 'bg-tallasa-blue-light text-tallasa-blue',
-        avatarBg: 'bg-tallasa-blue',
-        email: 'admin@tallasacity.id',
-        canInput: true,
-        canVerify: true,
-        canManageStock: true,
-        canManageIssues: true,
-        readOnly: false
-      },
-      management: {
-        id: 'management',
-        label: 'Management (Read-Only)',
-        short: 'Management',
-        initials: 'MG',
-        colorClass: 'bg-tallasa-gold-light text-tallasa-gold',
-        avatarBg: 'bg-tallasa-gold',
-        email: 'management@tallasacity.id',
-        canInput: false,
-        canVerify: false,
-        canManageStock: false,
-        canManageIssues: false,
-        readOnly: true
-      }
-    };
-
+    const STORAGE_KEY = 'twms_tallasa_clean_v1';
+    const SOURCES = ['Cluster Akasia', 'Cluster Alstonia', 'Cluster Boulevard', 'Area Komersial', 'Rute Pasar Mojong'];
     const NAV_ITEMS = [
-      { id: 'dashboard', label: 'Dashboard', short: 'Home', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6', bottom: true },
-      { id: 'operasional', label: 'Operasional Harian', short: 'Input', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01', bottom: true },
-      { id: 'organik', label: 'Pengolahan Organik', short: 'Organik', icon: 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15', bottom: true },
-      { id: 'stok', label: 'Stok & Pengeluaran', short: 'Stok', icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4', bottom: false },
-      { id: 'residu', label: 'Residu & Ritasi TPA', short: 'Residu', icon: 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4', bottom: false },
-      { id: 'kendala', label: 'Kendala & K3', short: 'K3', icon: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z', bottom: true },
-      { id: 'laporan', label: 'Laporan & Kontrak', short: 'Laporan', icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', bottom: true },
-      { id: 'pengaturan', label: 'Pengaturan Aplikasi', short: 'Setting', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z', bottom: false }
+      { id: 'dashboard', label: 'Dashboard', icon: '📊', roles: ['ADMIN','SUPERVISOR','OPERATOR','MANAGEMENT'] },
+      { id: 'operasional', label: 'Operasional Harian', icon: '📝', roles: ['ADMIN','SUPERVISOR','OPERATOR'] },
+      { id: 'organik', label: 'Pengolahan Organik', icon: '🌱', roles: ['ADMIN','SUPERVISOR','OPERATOR'] },
+      { id: 'stok', label: 'Stok Anorganik', icon: '♻️', roles: ['ADMIN','SUPERVISOR','MANAGEMENT'] },
+      { id: 'residu', label: 'Residu & Ritasi TPA', icon: '🚚', roles: ['ADMIN','SUPERVISOR','MANAGEMENT'] },
+      { id: 'kendala', label: 'Kendala & K3', icon: '⚠️', roles: ['ADMIN','SUPERVISOR','OPERATOR'] },
+      { id: 'laporan', label: 'Laporan & Kontrak', icon: '📄', roles: ['ADMIN','SUPERVISOR','MANAGEMENT'] },
+      { id: 'pengaturan', label: 'Pengaturan Aplikasi', icon: '⚙️', roles: ['ADMIN'] },
     ];
 
-    const WASTE_SOURCES = [
-      'Cluster Akasia',
-      'Cluster Alstonia',
-      'Cluster Palmyra',
-      'Cluster Utopia',
-      'Komersial & Ruko',
-      'Area Publik / Taman'
-    ];
-
-    const ISSUE_CATEGORIES = [
-      'Lalat', 'Lindi', 'Air', 'Listrik', 'Mesin', 'APD', 'SDM', 'Armada', 'Kebersihan', 'Lainnya'
-    ];
-
-    let weeklyChartInstance = null;
-
-    function getDefaultState() {
-      return {
-        currentUser: null,
-        activeTab: 'dashboard',
-        operasionalSubTab: 'input',
-        isOffline: false,
-        pendingSyncQueue: [],
-        contractPeriod: 2,
-        filters: { year: '2026', month: '12', source: 'ALL' },
-        appSettings: {
-          brandName: 'TALLASA CITY',
-          tagline: 'Heart of the East',
-          facilityName: 'TPS 3R Mojong',
-          logoDataUrl: null
-        },
-        openingStock: { plastik: 500, kertas: 200, logam: 80, kaca: 45 },
-        intakes: [
-          { id: 'INT-001', date: '2026-12-03', source: 'Cluster Akasia', organik: 950, plastik: 140, kertas: 75, logam: 20, kaca: 15, residu: 3200, status: 'VERIFIED', note: 'Operasional normal M1', operator: 'Operator TPS 3R', verifiedBy: 'Supervisor YPN', verifiedAt: '2026-12-03 16:00', photo: null },
-          { id: 'INT-002', date: '2026-12-10', source: 'Cluster Alstonia', organik: 1120, plastik: 165, kertas: 90, logam: 25, kaca: 10, residu: 3400, status: 'VERIFIED', note: 'Operasional normal M2', operator: 'Operator TPS 3R', verifiedBy: 'Supervisor YPN', verifiedAt: '2026-12-10 15:40', photo: null },
-          { id: 'INT-003', date: '2026-12-16', source: 'Cluster Akasia', organik: 336, plastik: 75.5, kertas: 43, logam: 10, kaca: 0, residu: 31, status: 'VERIFIED', note: 'Sampel UAT dokumen blueprint', operator: 'Operator TPS 3R', verifiedBy: 'Supervisor YPN', verifiedAt: '2026-12-16 14:20', photo: null },
-          { id: 'INT-004', date: '2026-12-17', source: 'Komersial & Ruko', organik: 395, plastik: 50, kertas: 30, logam: 8, kaca: 5, residu: 2975, status: 'VERIFIED', note: 'Rekap M3 verified', operator: 'Operator TPS 3R', verifiedBy: 'Supervisor YPN', verifiedAt: '2026-12-17 17:10', photo: null },
-          { id: 'INT-005', date: '2026-12-18', source: 'Cluster Palmyra', organik: 210, plastik: 42, kertas: 18, logam: 5, kaca: 2, residu: 140, status: 'SUBMITTED', note: 'Menunggu verifikasi Supervisor', operator: 'Operator TPS 3R', verifiedBy: null, verifiedAt: null, photo: null }
-        ],
-        organicBatches: [
-          { id: 'BSF-20261216-01', startDate: '2026-12-16', method: 'BSF/Maggot', location: 'Biopond 01', inputKg: 100, status: 'Proses', outputType: 'Maggot panen', outputKg: 0 },
-          { id: 'KMP-20261210-01', startDate: '2026-12-10', method: 'Kompos', location: 'Bak Kompos A', inputKg: 236, status: 'Selesai', outputType: 'Kompos matang', outputKg: 68 }
-        ],
-        stockTransactions: [
-          { id: 'STK-001', date: '2026-12-12', category: 'plastik', type: 'KELUAR_JUAL', qty: 100, note: 'Penjualan pengepul CV Maju', by: 'Supervisor YPN' }
-        ],
-        residueShipments: [
-          { id: 'RST-001', date: '2026-12-14', weightKg: 4200, fleet: 'Dump Truck DD-8821-XX', driver: 'Pak Hendra', destination: 'TPA Tamangapa', status: 'Selesai' }
-        ],
-        issues: [
-          { id: 'ISS-001', date: '2026-12-14', category: 'Lalat', location: 'Bak Kompos A', finding: 'Populasi lalat meningkat setelah hujan', action: 'Tabur sekam/bahan kering dan sanitasi area', pic: 'Supervisor YPN', status: 'Open' }
-        ],
-        auditLogs: [
-          { time: '2026-12-16 14:20', user: 'Supervisor YPN', action: 'VERIFY', detail: 'Menyetujui INT-003 (Cluster Akasia, 495,5 kg)' }
-        ]
-      };
+    function defaultLogoSvg(cls = 'w-10 h-10') {
+      return `<svg class="${cls}" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M28 45 C14 28, 30 10, 45 25 C55 35, 42 52, 28 45Z" stroke="#D25E32" stroke-width="7" stroke-linecap="round"/>
+        <path d="M72 45 C86 28, 70 10, 55 25 C45 35, 58 52, 72 45Z" stroke="#4A6B53" stroke-width="7" stroke-linecap="round"/>
+        <path d="M28 55 C14 72, 30 90, 45 75 C55 65, 42 48, 28 55Z" stroke="#8A7945" stroke-width="7" stroke-linecap="round"/>
+        <path d="M72 55 C86 72, 70 90, 55 75 C45 65, 58 48, 72 55Z" stroke="#0A689A" stroke-width="7" stroke-linecap="round"/>
+      </svg>`;
     }
 
+    const defaultState = {
+      user: null,
+      showLoginView: false,
+      currentTab: 'dashboard',
+      isOffline: false,
+      contractPeriod: 2,
+      settings: {
+        brandName: 'TALLASA CITY',
+        tagline: 'HEART OF THE EAST',
+        facility: 'TWMS • TPS 3R Mojong',
+        logoDataUrl: null
+      },
+      intakes: [
+        { id: 'IN-20261112-01', date: '2026-11-12', source: 'Cluster Akasia', organik: 920, plastik: 140, kertas: 85, logam: 25, kaca: 10, residu: 3100, total: 4280, status: 'VERIFIED', operator: 'Budi' },
+        { id: 'IN-20261124-02', date: '2026-11-24', source: 'Area Komersial', organik: 640, plastik: 110, kertas: 65, logam: 15, kaca: 5, residu: 2450, total: 3285, status: 'VERIFIED', operator: 'Budi' },
+        { id: 'IN-20261205-01', date: '2026-12-05', source: 'Cluster Akasia', organik: 336, plastik: 75.5, kertas: 43, logam: 10, kaca: 0, residu: 31, total: 495.5, status: 'SUBMITTED', operator: 'Budi' },
+        { id: 'IN-20261208-02', date: '2026-12-08', source: 'Cluster Alstonia', organik: 1241, plastik: 210, kertas: 110, logam: 30, kaca: 10, residu: 4056, total: 5657, status: 'VERIFIED', operator: 'Budi' },
+      ],
+      batches: [
+        { id: 'BSF-20261210-01', date: '2026-12-10', method: 'BSF/Maggot', location: 'Biopond 1', inputKg: 236, productKg: 0, status: 'PROSES' }
+      ],
+      stockOut: [
+        { id: 'OUT-001', date: '2026-12-09', category: 'Plastik', qty: 100, note: 'Dijual ke pengepul mitra' }
+      ],
+      shipments: [
+        { id: 'RIT-20261210-01', date: '2026-12-10', weight: 3200, truck: 'DD 8821 XX', driver: 'Hendra', destination: 'TPA Antang', status: 'SELESAI' }
+      ],
+      issues: [
+        { id: 'K3-001', date: '2026-12-12', category: 'Lalat', location: 'Bak Kompos', desc: 'Populasi lalat meningkat', status: 'OPEN' }
+      ],
+      auditLogs: []
+    };
+
     let state = loadState();
+    let currentThermalText = '';
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getDefaultState();
-        const parsed = JSON.parse(raw);
-        return { ...getDefaultState(), ...parsed };
-      } catch (e) {
-        return getDefaultState();
-      }
+        if (raw) return { ...defaultState, ...JSON.parse(raw) };
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('Gagal menyimpan state:', e);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function logoHtml(cls) {
+      if (state.settings.logoDataUrl) {
+        return `<img src="${state.settings.logoDataUrl}" alt="Logo" class="${cls} object-contain rounded-lg" />`;
       }
+      return defaultLogoSvg(cls);
     }
 
-    function getThermalLogoHtml() {
-      const s = state.appSettings || {};
-      if (s.logoDataUrl) {
-        return `<div class="flex justify-center mb-1.5"><img src="${s.logoDataUrl}" alt="Logo" style="display:block; margin:0 auto; max-height:52px; max-width:150px; object-fit:contain; filter:grayscale(100%) contrast(180%); print-color-adjust:exact; -webkit-print-color-adjust:exact;" /></div>`;
-      }
-      return `<div class="flex justify-center mb-1.5">${getDefaultLogoSvg('w-12 h-12')}</div>`;
+    function applyBrandSettings() {
+      const s = state.settings;
+      const setHtml = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+      const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setHtml('public-logo-slot', logoHtml('w-10 h-10'));
+      setHtml('login-logo-slot', logoHtml('h-20 max-w-[200px]'));
+      setHtml('sidebar-logo-slot', logoHtml('w-10 h-10'));
+      setHtml('mobile-logo-slot', logoHtml('w-8 h-8'));
+      setText('public-brand-name', s.brandName);
+      setText('public-brand-facility', s.facility);
+      setText('login-brand-name', s.brandName);
+      setText('login-brand-tagline', s.tagline);
+      setText('login-brand-facility', s.facility);
+      setText('sidebar-brand-name', s.brandName);
+      setText('sidebar-brand-facility', s.facility);
     }
 
-    // Konversi logo (PNG/JPG/SVG) ke byte ESC/POS raster (GS v 0) agar ikut tercetak di Web Bluetooth
-    async function buildEscPosLogoBytes(maxWidth = 192) {
-      try {
-        const s = state.appSettings || {};
-        let src = s.logoDataUrl;
-        if (!src) {
-          const svgEl = getDefaultLogoSvg('w-24 h-24');
-          src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgEl);
-        }
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        await new Promise((resolve, reject) => {
-          img.onload = resolve;
-          img.onerror = reject;
-          img.src = src;
-        });
-
-        const width = Math.min(maxWidth, 256);
-        const alignedWidth = Math.ceil(width / 8) * 8;
-        const height = Math.max(16, Math.round((img.height / (img.width || 1)) * alignedWidth));
-
-        const canvas = document.createElement('canvas');
-        canvas.width = alignedWidth;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, alignedWidth, height);
-        ctx.drawImage(img, 0, 0, alignedWidth, height);
-
-        const imgData = ctx.getImageData(0, 0, alignedWidth, height).data;
-        const bytesPerRow = alignedWidth / 8;
-        const header = [0x1B, 0x61, 0x01, 0x1D, 0x76, 0x30, 0x00, bytesPerRow & 0xFF, (bytesPerRow >> 8) & 0xFF, height & 0xFF, (height >> 8) & 0xFF];
-        const bitmap = new Uint8Array(bytesPerRow * height);
-
-        for (let y = 0; y < height; y++) {
-          for (let x = 0; x < alignedWidth; x++) {
-            const idx = (y * alignedWidth + x) * 4;
-            const lum = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
-            if (imgData[idx + 3] > 60 && lum < 175) {
-              bitmap[y * bytesPerRow + (x >> 3)] |= (0x80 >> (x & 7));
-            }
-          }
-        }
-
-        const out = new Uint8Array(header.length + bitmap.length + 4);
-        out.set(header, 0);
-        out.set(bitmap, header.length);
-        out.set([0x0A, 0x1B, 0x61, 0x00], header.length + bitmap.length); // newline + rata kiri kembali
-        return out;
-      } catch (e) {
-        console.warn('Logo gagal dikonversi ke ESC/POS:', e);
-        return new Uint8Array(0);
-      }
-    }
-
-    async function printViaBluetooth(text) {
-      if (!navigator.bluetooth) {
-        showToast('Browser ini belum mendukung Web Bluetooth. Gunakan Chrome Android atau RawBT.', 'warning');
-        return;
-      }
-      try {
-        showToast('Mencari printer thermal Bluetooth...', 'info');
-        const knownServices = [
-          '000018f0-0000-1000-8000-00805f9b34fb',
-          'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
-          '0000ff00-0000-1000-8000-00805f9b34fb',
-          '49535343-fe7d-4ae5-8fa9-9fafd205e455'
-        ];
-        const device = await navigator.bluetooth.requestDevice({
-          acceptAllDevices: true,
-          optionalServices: knownServices
-        });
-        const server = await device.gatt.connect();
-
-        let characteristic = null;
-        for (const svcUuid of knownServices) {
-          try {
-            const service = await server.getPrimaryService(svcUuid);
-            const chars = await service.getCharacteristics();
-            const writable = chars.find(c => c.properties.write || c.properties.writeWithoutResponse);
-            if (writable) {
-              characteristic = writable;
-              break;
-            }
-          } catch (_) {
-            // Lanjutkan mencari service lain yang didukung printer
-          }
-        }
-
-        if (!characteristic) {
-          throw new Error('Karakteristik cetak tidak ditemukan pada printer ini. Gunakan RawBT.');
-        }
-
-        const encoder = new TextEncoder();
-        const escInit = new Uint8Array([0x1B, 0x40]);
-        const logoBytes = await buildEscPosLogoBytes(192);
-        const bodyBytes = encoder.encode(text + '\n\n\n\n');
-        const payload = new Uint8Array(escInit.length + logoBytes.length + bodyBytes.length);
-        payload.set(escInit, 0);
-        payload.set(logoBytes, escInit.length);
-        payload.set(bodyBytes, escInit.length + logoBytes.length);
-
-        const chunkSize = 100;
-        for (let i = 0; i < payload.length; i += chunkSize) {
-          const chunk = payload.slice(i, i + chunkSize);
-          if (characteristic.properties.writeWithoutResponse && characteristic.writeValueWithoutResponse) {
-            await characteristic.writeValueWithoutResponse(chunk);
-          } else {
-            await characteristic.writeValue(chunk);
-          }
-        }
-        showToast('Struk berhasil dikirim ke printer Bluetooth!', 'success');
-      } catch (err) {
-        showToast('Koneksi Bluetooth gagal: ' + (err.message || err), 'error');
-      }
-    }
-
-    function resetDemoData() {
-      const currentUser = state.currentUser;
-      state = getDefaultState();
-      state.currentUser = currentUser;
-      saveState();
-      showToast('Data demo berhasil direset ke kondisi awal blueprint.', 'success');
-      renderApp();
-    }
-
-    /***********************************************************
-     * 3. HELPER UTILITIES
-     ***********************************************************/
-    function fmtKg(val) {
-      const num = Number(val) || 0;
-      return num.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' kg';
-    }
-
-    function fmtNum(val) {
-      const num = Number(val) || 0;
-      return num.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-    }
-
-    function getIntakeTotal(item) {
-      return (
-        Number(item.organik || 0) +
-        Number(item.plastik || 0) +
-        Number(item.kertas || 0) +
-        Number(item.logam || 0) +
-        Number(item.kaca || 0) +
-        Number(item.residu || 0)
-      );
-    }
-
-    function getIntakeAnorganik(item) {
-      return (
-        Number(item.plastik || 0) +
-        Number(item.kertas || 0) +
-        Number(item.logam || 0) +
-        Number(item.kaca || 0)
-      );
-    }
-
-    function nowTimestamp() {
-      const d = new Date();
-      return d.toISOString().slice(0, 16).replace('T', ' ');
-    }
-
-    function todayISO() {
-      return '2026-12-18';
-    }
-
-    function calcDaysAgo(dateStr) {
-      if (!dateStr) return 0;
-      const now = new Date(todayISO() + 'T00:00:00');
-      const d = new Date(dateStr + 'T00:00:00');
-      const diff = Math.floor((now - d) / (1000 * 60 * 60 * 24));
-      return Math.max(0, diff);
-    }
-
-    function toggleOfflineMode() {
-      state.isOffline = !state.isOffline;
-      saveState();
-      updateConnButtons();
-      showToast(
-        state.isOffline
-          ? 'Mode Simulasi OFFLINE aktif. Transaksi baru akan masuk antrean Pending Sync.'
-          : 'Kembali ONLINE. Anda dapat menyinkronkan antrean Pending Sync.',
-        state.isOffline ? 'warning' : 'success'
-      );
-      if (state.activeTab === 'operasional' || state.activeTab === 'dashboard') {
-        renderApp();
-      }
-    }
-
-    function updateConnButtons() {
-      const btn = document.getElementById('desktop-conn-btn');
-      if (!btn) return;
-      if (state.isOffline) {
-        btn.className = 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border border-tallasa-orange/40 bg-tallasa-orange-light text-tallasa-orange transition';
-        btn.innerHTML = '<span class="w-2 h-2 rounded-full bg-tallasa-orange animate-pulse"></span><span>Offline (Simulasi)</span>';
-      } else {
-        btn.className = 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border border-tallasa-green/30 bg-tallasa-green-light text-tallasa-green transition';
-        btn.innerHTML = '<span class="w-2 h-2 rounded-full bg-tallasa-green"></span><span>Online</span>';
-      }
-    }
-
-    function syncPendingQueue() {
-      if (state.isOffline) {
-        showToast('Tidak dapat sinkronisasi saat mode Offline aktif.', 'warning');
-        return;
-      }
-      const pending = state.intakes.filter(i => i.status === 'PENDING_SYNC');
-      if (pending.length === 0) {
-        showToast('Tidak ada antrean Pending Sync.', 'info');
-        return;
-      }
-      pending.forEach(item => {
-        item.status = 'SUBMITTED';
-      });
-      state.pendingSyncQueue = [];
-      addAuditLog('SYNC', `Sinkronisasi ${pending.length} transaksi Pending Sync menjadi SUBMITTED`);
-      saveState();
-      showToast(`${pending.length} transaksi berhasil disinkronkan ke Submitted!`, 'success');
-      renderApp();
-    }
-
-    function copyTextFallback(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Teks struk disalin! Siap ditempel ke RawBT.', 'success');
-      } catch (e) {
-        showToast('Gagal menyalin teks.', 'error');
-      }
-      ta.remove();
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const colors = {
-        success: 'bg-tallasa-green text-white',
-        error: 'bg-red-600 text-white',
-        warning: 'bg-tallasa-orange text-white',
-        info: 'bg-gray-900 text-white'
-      };
-      const el = document.createElement('div');
-      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 pointer-events-auto animate-fade-in`;
-      el.innerHTML = `<span>${message}</span><button class="opacity-80 hover:opacity-100 font-bold" onclick="this.parentElement.remove()">✕</button>`;
-      container.appendChild(el);
-      setTimeout(() => { el.remove(); }, 3500);
-    }
-
-    function openModal(html) {
-      const root = document.getElementById('modal-root');
-      const box = document.getElementById('modal-box');
-      box.innerHTML = html;
-      root.classList.remove('hidden');
-      root.classList.add('flex');
-    }
-
-    function closeModal() {
-      const root = document.getElementById('modal-root');
-      root.classList.add('hidden');
-      root.classList.remove('flex');
-    }
-
-    function getCurrentRole() {
-      return ROLES[state.currentUser] || ROLES.supervisor;
-    }
-
-    /***********************************************************
-     * 4. CONTRACT PROGRESS CALCULATOR (Period 1–12)
-     *    IT & Dashboard 100% in P1 (~7.86%), OPEX 1/12 per period (~7.68%)
-     *    -> P1: 15.54%, P2: prev 15.54% + cur 7.68% = 23.21%
-     ***********************************************************/
-    function calcContractProgress(period) {
-      const p = Math.min(12, Math.max(1, Number(period) || 1));
-      const itMilestone = 7.86; // Completed 100% in period 1
-      const opexTotalWeight = 92.14; // Remaining weight over 12 months
-      const opexPerPeriod = opexTotalWeight / 12; // ~7.6783%
-
-      const prevOpex = (p - 1) * opexPerPeriod;
-      const prev = p === 1 ? 0 : itMilestone + prevOpex;
-      const current = p === 1 ? itMilestone + opexPerPeriod : opexPerPeriod;
-      const cumulative = Math.min(100, prev + current);
-
-      return {
-        period: p,
-        prev: Number(prev.toFixed(2)),
-        current: Number(current.toFixed(2)),
-        cumulative: Number(cumulative.toFixed(2))
-      };
-    }
-
-    /***********************************************************
-     * 5. AUTHENTICATION FLOW
-     ***********************************************************/
-    function quickLogin(roleId) {
-      state.currentUser = roleId;
-      state.activeTab = 'dashboard';
-      saveState();
-      showToast(`Berhasil masuk sebagai ${ROLES[roleId].label}`, 'success');
-      renderApp();
-    }
-
-    document.getElementById('login-form').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const email = (document.getElementById('login-email').value || '').toLowerCase();
-      let role = 'supervisor';
-      if (email.includes('op')) role = 'operator';
-      else if (email.includes('adm')) role = 'admin';
-      else if (email.includes('mg') || email.includes('man')) role = 'management';
-      quickLogin(role);
-    });
-
-    function logout() {
-      state.currentUser = null;
-      saveState();
-      renderApp();
-    }
-
-    function toggleMobileDrawer(open) {
-      const drawer = document.getElementById('mobile-drawer');
-      if (open) drawer.classList.remove('hidden');
-      else drawer.classList.add('hidden');
-    }
-
-    function navigate(tabId) {
-      state.activeTab = tabId;
-      saveState();
-      toggleMobileDrawer(false);
+    function openLoginScreen() {
+      state.showLoginView = true;
       renderApp();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    /***********************************************************
-     * 6. COMPUTED METRICS (Verified Only!)
-     ***********************************************************/
-    function getFilteredVerifiedIntakes() {
-      return state.intakes.filter(item => {
-        if (item.status !== 'VERIFIED' && item.status !== 'LOCKED') return false;
-        const [y, m] = item.date.split('-');
-        if (state.filters.year !== 'ALL' && y !== state.filters.year) return false;
-        if (state.filters.month !== 'ALL' && m !== state.filters.month) return false;
-        if (state.filters.source !== 'ALL' && item.source !== state.filters.source) return false;
-        return true;
+    function backToPublicHome() {
+      state.showLoginView = false;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function doLogin() {
+      const role = document.getElementById('login-role').value;
+      quickLogin(role);
+    }
+
+    function quickLogin(role) {
+      const names = { ADMIN: 'Admin Tallasa', SUPERVISOR: 'Supervisor YPN', OPERATOR: 'Operator TPS 3R', MANAGEMENT: 'Management' };
+      state.user = { role, name: names[role] || role };
+      state.currentTab = 'dashboard';
+      saveState();
+      renderApp();
+      showToast('Selamat datang, ' + state.user.name);
+    }
+
+    function doLogout() {
+      state.user = null;
+      state.showLoginView = false;
+      saveState();
+      renderApp();
+    }
+
+    function toggleMobileDrawer() {
+      document.getElementById('mobile-drawer').classList.toggle('hidden');
+    }
+
+    function toggleOfflineMode() {
+      state.isOffline = !state.isOffline;
+      const btn = document.getElementById('btn-offline-toggle');
+      if (state.isOffline) {
+        btn.textContent = '● Offline (Simulasi)';
+        btn.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-100 text-amber-800';
+      } else {
+        btn.textContent = '● Online';
+        btn.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-tallasa-green-light text-tallasa-green';
+      }
+      saveState();
+    }
+
+    function renderPublicHome() {
+      const yr = document.getElementById('pub-filter-year').value;
+      const mo = document.getElementById('pub-filter-month').value;
+      const verified = state.intakes.filter(r => r.status === 'VERIFIED' || r.status === 'LOCKED')
+        .filter(r => yr === 'ALL' || r.date.startsWith(yr))
+        .filter(r => mo === 'ALL' || r.date.slice(5,7) === mo);
+
+      const sumOrg = verified.reduce((a,b) => a + b.organik, 0);
+      const sumAnorg = verified.reduce((a,b) => a + b.plastik + b.kertas + b.logam + b.kaca, 0);
+      const sumRes = verified.reduce((a,b) => a + b.residu, 0);
+      const sumTotal = verified.reduce((a,b) => a + b.total, 0);
+
+      document.getElementById('pub-kpi-grid').innerHTML = [
+        ['Total Tertimbang', `${fmt(sumTotal)} kg`, 'text-gray-900', 'bg-white'],
+        ['Organik', `${fmt(sumOrg)} kg`, 'text-tallasa-green', 'bg-tallasa-green-light/60'],
+        ['Anorganik', `${fmt(sumAnorg)} kg`, 'text-tallasa-blue', 'bg-tallasa-blue-light/60'],
+        ['Residu', `${fmt(sumRes)} kg`, 'text-tallasa-orange', 'bg-orange-50'],
+      ].map(([l,v,c,bg]) => `
+        <div class="${bg} card-soft rounded-2xl p-4 border border-gray-100 shadow-sm">
+          <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wide">${l}</p>
+          <p class="text-xl sm:text-2xl font-extrabold ${c} mt-1">${v}</p>
+        </div>
+      `).join('');
+
+      const byMonth = {};
+      verified.forEach(r => {
+        const key = r.date.slice(0,7);
+        if (!byMonth[key]) byMonth[key] = { org: 0, anorg: 0, res: 0, total: 0 };
+        byMonth[key].org += r.organik;
+        byMonth[key].anorg += r.plastik + r.kertas + r.logam + r.kaca;
+        byMonth[key].res += r.residu;
+        byMonth[key].total += r.total;
       });
+      const keys = Object.keys(byMonth).sort();
+      const maxVal = Math.max(1, ...keys.map(k => byMonth[k].total));
+      const monthNames = {'01':'Jan','02':'Feb','03':'Mar','04':'Apr','05':'Mei','06':'Jun','07':'Jul','08':'Agu','09':'Sep','10':'Okt','11':'Nov','12':'Des'};
+
+      document.getElementById('pub-chart-bars').innerHTML = keys.length ? keys.map(k => {
+        const d = byMonth[k];
+        const pOrg = (d.org / maxVal * 100).toFixed(1);
+        const pAnorg = (d.anorg / maxVal * 100).toFixed(1);
+        const pRes = (d.res / maxVal * 100).toFixed(1);
+        const label = `${monthNames[k.slice(5,7)]} ${k.slice(0,4)}`;
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-bold text-gray-700 mb-1"><span>${label}</span><span>${fmt(d.total)} kg</span></div>
+            <div class="w-full h-6 rounded-lg bg-gray-100 overflow-hidden flex">
+              <div style="width:${pOrg}%" class="bg-tallasa-green h-full"></div>
+              <div style="width:${pAnorg}%" class="bg-tallasa-blue h-full"></div>
+              <div style="width:${pRes}%" class="bg-tallasa-orange h-full"></div>
+            </div>
+          </div>`;
+      }).join('') : '<p class="text-xs text-gray-400">Belum ada data verified pada periode ini.</p>';
+
+      document.getElementById('pub-table-body').innerHTML = keys.length ? keys.map(k => {
+        const d = byMonth[k];
+        return `<tr>
+          <td class="py-2 pr-2 font-semibold">${monthNames[k.slice(5,7)]} ${k.slice(0,4)}</td>
+          <td class="py-2 px-1 text-right">${fmt(d.org)}</td>
+          <td class="py-2 px-1 text-right">${fmt(d.anorg)}</td>
+          <td class="py-2 px-1 text-right">${fmt(d.res)}</td>
+          <td class="py-2 pl-2 text-right font-bold">${fmt(d.total)}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="5" class="py-3 text-center text-gray-400">Tidak ada data</td></tr>';
     }
 
-    function computeAnorganikStock() {
-      const verified = state.intakes.filter(i => i.status === 'VERIFIED' || i.status === 'LOCKED');
-      const categories = ['plastik', 'kertas', 'logam', 'kaca'];
-      const result = {};
-
-      categories.forEach(cat => {
-        const awal = Number(state.openingStock[cat] || 0);
-        const masuk = verified.reduce((acc, i) => acc + Number(i[cat] || 0), 0);
-        let keluar = 0;
-        let penyesuaian = 0;
-
-        state.stockTransactions.filter(t => t.category === cat).forEach(t => {
-          if (t.type === 'KELUAR_JUAL' || t.type === 'KELUAR_MANFAAT') keluar += Number(t.qty || 0);
-          else if (t.type === 'ADJUST_PLUS') penyesuaian += Number(t.qty || 0);
-          else if (t.type === 'ADJUST_MINUS') penyesuaian -= Number(t.qty || 0);
-        });
-
-        result[cat] = {
-          awal,
-          masuk,
-          keluar,
-          penyesuaian,
-          akhir: awal + masuk - keluar + penyesuaian
-        };
-      });
-
-      return result;
+    function renderNav() {
+      const items = NAV_ITEMS.filter(n => n.roles.includes(state.user.role));
+      const html = items.map(n => `
+        <button type="button" onclick="switchTab('${n.id}')"
+          class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition ${state.currentTab===n.id ? 'bg-tallasa-green text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100'}">
+          <span>${n.icon}</span><span>${n.label}</span>
+        </button>`).join('');
+      document.getElementById('desktop-nav').innerHTML = html;
+      document.getElementById('mobile-nav').innerHTML = html;
     }
 
-    function computeResiduMetrics() {
-      const verified = state.intakes.filter(i => i.status === 'VERIFIED' || i.status === 'LOCKED');
-      const terbentuk = verified.reduce((acc, i) => acc + Number(i.residu || 0), 0);
-      const keluarTPA = state.residueShipments
-        .filter(r => r.status === 'Diangkut' || r.status === 'Selesai')
-        .reduce((acc, r) => acc + Number(r.weightKg || 0), 0);
-      const pendingContainer = Math.max(0, terbentuk - keluarTPA);
-      return { terbentuk, keluarTPA, pendingContainer };
+    function switchTab(id) {
+      state.currentTab = id;
+      document.getElementById('mobile-drawer').classList.add('hidden');
+      renderNav();
+      renderCurrentTab();
     }
 
-    /***********************************************************
-     * 7. RENDER SHELL & NAVIGATION
-     ***********************************************************/
     function renderApp() {
-      applyBranding();
-      const loginEl = document.getElementById('login-screen');
-      const shellEl = document.getElementById('app-shell');
+      applyBrandSettings();
+      const pub = document.getElementById('public-screen');
+      const login = document.getElementById('login-screen');
+      const app = document.getElementById('app-shell');
 
-      if (!state.currentUser) {
-        loginEl.classList.remove('hidden');
-        shellEl.classList.add('hidden');
-        return;
-      }
-
-      loginEl.classList.add('hidden');
-      shellEl.classList.remove('hidden');
-
-      const role = getCurrentRole();
-
-      // Update profile badges
-      document.getElementById('sidebar-avatar').textContent = role.initials;
-      document.getElementById('sidebar-avatar').className = `w-9 h-9 rounded-full ${role.avatarBg} text-white font-bold text-xs flex items-center justify-center`;
-      document.getElementById('sidebar-user-name').textContent = role.label;
-      document.getElementById('sidebar-role-badge').textContent = role.short;
-      document.getElementById('sidebar-role-badge').className = `inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full ${role.colorClass}`;
-      document.getElementById('mobile-role-badge').textContent = role.short;
-      document.getElementById('mobile-role-badge').className = `text-[10px] font-bold px-2.5 py-1 rounded-full ${role.colorClass}`;
-
-      // Render Desktop Sidebar & Mobile Drawer Nav
-      const navHtml = NAV_ITEMS.map(item => {
-        const active = state.activeTab === item.id;
-        return `
-          <button onclick="navigate('${item.id}')"
-            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
-              active
-                ? 'bg-tallasa-green text-white shadow-sm'
-                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-            }">
-            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}"/>
-            </svg>
-            <span class="truncate">${item.label}</span>
-          </button>
-        `;
-      }).join('');
-
-      document.getElementById('desktop-nav').innerHTML = navHtml;
-      document.getElementById('mobile-drawer-nav').innerHTML = navHtml;
-
-      // Render Mobile Bottom Nav (5 core tabs)
-      document.getElementById('mobile-bottom-nav').innerHTML = NAV_ITEMS.filter(i => i.bottom).map(item => {
-        const active = state.activeTab === item.id;
-        return `
-          <button onclick="navigate('${item.id}')"
-            class="flex flex-col items-center justify-center flex-1 py-1.5 rounded-xl transition ${
-              active ? 'text-tallasa-green' : 'text-gray-400'
-            }">
-            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="${active ? '2.5' : '2'}" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}"/>
-            </svg>
-            <span class="text-[10px] font-semibold">${item.short}</span>
-          </button>
-        `;
-      }).join('');
-
-      // Titles
-      const currentNav = NAV_ITEMS.find(n => n.id === state.activeTab) || NAV_ITEMS[0];
-      document.getElementById('page-title').textContent = currentNav.id === 'dashboard' ? 'Dashboard TPS 3R Mojong' : currentNav.label;
-      updateConnButtons();
-
-      // Render View
-      const container = document.getElementById('view-container');
-      switch (state.activeTab) {
-        case 'dashboard': renderDashboard(container); break;
-        case 'operasional': renderOperasional(container); break;
-        case 'organik': renderOrganik(container); break;
-        case 'stok': renderStok(container); break;
-        case 'residu': renderResidu(container); break;
-        case 'kendala': renderKendala(container); break;
-        case 'laporan': renderLaporan(container); break;
-        case 'pengaturan': renderPengaturan(container); break;
-        default: renderDashboard(container);
-      }
-    }
-
-    /***********************************************************
-     * 7B. BRANDING & LOGO SETTINGS (Admin Tallasa)
-     ***********************************************************/
-    function getDefaultLogoSvg(sizeClass = 'w-10 h-10') {
-      return `<svg class="${sizeClass}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Tallasa City">
-        <path d="M52 24C42 12 22 14 20 26C18 38 30 42 42 36C54 30 62 38 56 50C50 62 32 62 28 48" stroke="#C85A2E" stroke-width="7.5" stroke-linecap="round"/>
-        <path d="M68 24C78 12 98 14 100 26C102 38 90 42 78 36C66 30 58 38 64 50C70 62 88 62 92 48" stroke="#2D5A3D" stroke-width="7.5" stroke-linecap="round"/>
-        <path d="M52 96C42 108 22 106 20 94C18 82 30 78 42 84C54 90 62 82 56 70C50 58 32 58 28 72" stroke="#7A6B32" stroke-width="7.5" stroke-linecap="round"/>
-        <path d="M68 96C78 108 98 106 100 94C102 82 90 78 78 84C66 90 58 82 64 70C70 58 88 58 92 72" stroke="#0D6E9E" stroke-width="7.5" stroke-linecap="round"/>
-      </svg>`;
-    }
-
-    function applyBranding() {
-      const s = state.appSettings || { brandName: 'TALLASA CITY', tagline: 'Heart of the East', facilityName: 'TPS 3R Mojong', logoDataUrl: null };
-      const setSlot = (id, imgClass, svgClass) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        if (s.logoDataUrl) {
-          el.innerHTML = `<img src="${s.logoDataUrl}" alt="${s.brandName}" class="${imgClass} object-contain" />`;
+      if (!state.user) {
+        app.classList.add('hidden');
+        if (state.showLoginView) {
+          pub.classList.add('hidden');
+          login.classList.remove('hidden');
         } else {
-          el.innerHTML = getDefaultLogoSvg(svgClass);
+          login.classList.add('hidden');
+          pub.classList.remove('hidden');
+          renderPublicHome();
         }
-      };
-
-      setSlot('login-logo-slot', 'h-24 max-w-[220px]', 'w-24 h-24');
-      setSlot('sidebar-logo-slot', 'w-10 h-10 rounded-lg', 'w-10 h-10');
-      setSlot('mobile-header-logo-slot', 'w-7 h-7 rounded-md', 'w-7 h-7');
-      setSlot('drawer-logo-slot', 'w-8 h-8 rounded-md', 'w-8 h-8');
-
-      const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-      setText('login-brand-name', s.brandName);
-      setText('login-brand-tagline', s.tagline);
-      setText('login-brand-facility', `TWMS • ${s.facilityName}`);
-      setText('sidebar-brand-name', s.brandName);
-      setText('sidebar-brand-facility', `TWMS • ${s.facilityName}`);
-      setText('mobile-header-facility', s.facilityName);
-      setText('drawer-brand-name', s.brandName);
-      setText('drawer-brand-facility', `TWMS • ${s.facilityName}`);
-    }
-
-    function renderPengaturan(container) {
-      const role = getCurrentRole();
-      const isAdmin = role.id === 'admin';
-      const s = state.appSettings || { brandName: 'TALLASA CITY', tagline: 'Heart of the East', facilityName: 'TPS 3R Mojong', logoDataUrl: null };
-
-      if (!isAdmin) {
-        container.innerHTML = `
-          <div class="bg-tallasa-blue-light border border-tallasa-blue/25 rounded-2xl p-6 text-center max-w-xl mx-auto">
-            <p class="text-sm font-extrabold text-tallasa-blue">Akses Khusus Admin Tallasa</p>
-            <p class="text-xs text-gray-600 mt-1.5">Saat ini Anda masuk sebagai <b>${role.label}</b>. Silakan keluar dan masuk menggunakan akun <b>Admin Tallasa</b> untuk mengganti logo dan pengaturan aplikasi.</p>
-          </div>
-        `;
         return;
       }
 
-      container.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 max-w-5xl">
-          <!-- Upload Logo Card -->
-          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100">
-            <h3 class="text-sm sm:text-base font-extrabold text-gray-900 mb-1">Logo Resmi Aplikasi</h3>
-            <p class="text-xs text-gray-500 mb-4">Unggah file gambar <b>logo-lg.png</b> (PNG/JPG). Logo otomatis tersimpan di perangkat dan langsung diterapkan ke halaman Login, Sidebar, dan Header Mobile.</p>
-
-            <div class="p-5 rounded-2xl bg-gray-50 border border-dashed border-gray-300 flex flex-col items-center justify-center mb-4">
-              <div id="settings-logo-preview" class="flex items-center justify-center mb-3 min-h-[110px]">
-                ${s.logoDataUrl
-                  ? `<img src="${s.logoDataUrl}" alt="Preview Logo" class="max-h-28 max-w-[240px] object-contain" />`
-                  : getDefaultLogoSvg('w-24 h-24')}
-              </div>
-              <span class="text-[11px] font-semibold ${s.logoDataUrl ? 'text-tallasa-green' : 'text-gray-400'}">
-                ${s.logoDataUrl ? '✓ Menggunakan Logo Kustom' : 'Menggunakan Logo SVG Bawaan'}
-              </span>
-            </div>
-
-            <div class="flex flex-wrap gap-2">
-              <label class="flex-1 text-center py-2.5 px-4 rounded-xl bg-tallasa-blue hover:bg-[#09567D] text-white text-xs font-bold cursor-pointer transition">
-                ↑ Pilih & Simpan Logo (PNG/JPG)
-                <input type="file" accept="image/png,image/jpeg,image/webp" onchange="handleLogoUpload(this)" class="hidden" />
-              </label>
-              ${s.logoDataUrl ? `
-                <button type="button" onclick="resetLogoDefault()" class="py-2.5 px-4 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition">
-                  Reset Bawaan
-                </button>
-              ` : ''}
-            </div>
-          </div>
-
-          <!-- Identitas Aplikasi Card -->
-          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100">
-            <h3 class="text-sm sm:text-base font-extrabold text-gray-900 mb-1">Identitas Aplikasi</h3>
-            <p class="text-xs text-gray-500 mb-4">Sesuaikan nama kawasan, tagline, dan nama fasilitas operasional TPS 3R.</p>
-            <form onsubmit="saveAppBranding(event)" class="space-y-3.5">
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Nama Kawasan / Brand</label>
-                <input id="set-brand-name" type="text" value="${s.brandName}" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold focus:bg-white focus:ring-2 focus:ring-tallasa-green focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Tagline</label>
-                <input id="set-tagline" type="text" value="${s.tagline}" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:bg-white focus:ring-2 focus:ring-tallasa-green focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Nama Fasilitas</label>
-                <input id="set-facility" type="text" value="${s.facilityName}" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:bg-white focus:ring-2 focus:ring-tallasa-green focus:outline-none" />
-              </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-tallasa-green hover:bg-tallasa-green-dark text-white text-xs font-bold shadow-sm transition">
-                ✓ Simpan Pengaturan
-              </button>
-            </form>
-          </div>
-        </div>
-      `;
+      pub.classList.add('hidden');
+      login.classList.add('hidden');
+      app.classList.remove('hidden');
+      document.getElementById('user-name-label').textContent = state.user.name;
+      document.getElementById('user-role-badge').textContent = state.user.role;
+      renderNav();
+      renderCurrentTab();
     }
 
-    function handleLogoUpload(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          // Kompresi proporsional agar aman disimpan di localStorage
-          const canvas = document.createElement('canvas');
-          const maxDim = 420;
-          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          state.appSettings = {
-            ...(state.appSettings || {}),
-            logoDataUrl: canvas.toDataURL('image/png')
-          };
-          addAuditLog('SETTINGS', `Mengganti logo aplikasi (${file.name})`);
-          saveState();
-          applyBranding();
-          showToast('Logo baru berhasil disimpan dan diterapkan!', 'success');
-          renderApp();
-        };
-        img.src = e.target.result;
+    function renderCurrentTab() {
+      const titles = {
+        dashboard: 'Dashboard TPS 3R Mojong',
+        operasional: 'Operasional Harian & Verifikasi',
+        organik: 'Pengolahan Organik (BSF/Kompos)',
+        stok: 'Stok & Pengeluaran Anorganik',
+        residu: 'Residu & Ritasi TPA',
+        kendala: 'Kendala & K3 (Ticketing)',
+        laporan: 'Laporan & Progress Kontrak',
+        pengaturan: 'Pengaturan Aplikasi'
       };
-      reader.readAsDataURL(file);
+      document.getElementById('page-title').textContent = titles[state.currentTab] || 'TWMS';
+      const el = document.getElementById('main-content');
+      if (state.currentTab === 'dashboard') renderDashboard(el);
+      else if (state.currentTab === 'operasional') renderOperasional(el);
+      else if (state.currentTab === 'organik') renderOrganik(el);
+      else if (state.currentTab === 'stok') renderStok(el);
+      else if (state.currentTab === 'residu') renderResidu(el);
+      else if (state.currentTab === 'kendala') renderKendala(el);
+      else if (state.currentTab === 'laporan') renderLaporan(el);
+      else if (state.currentTab === 'pengaturan') renderPengaturan(el);
     }
 
-    function resetLogoDefault() {
-      state.appSettings.logoDataUrl = null;
-      addAuditLog('SETTINGS', 'Mengembalikan logo aplikasi ke ikon SVG bawaan');
-      saveState();
-      applyBranding();
-      showToast('Logo dikembalikan ke bawaan.', 'info');
-      renderApp();
-    }
-
-    function saveAppBranding(e) {
-      e.preventDefault();
-      state.appSettings = {
-        ...(state.appSettings || {}),
-        brandName: document.getElementById('set-brand-name').value.trim(),
-        tagline: document.getElementById('set-tagline').value.trim(),
-        facilityName: document.getElementById('set-facility').value.trim()
-      };
-      addAuditLog('SETTINGS', `Memperbarui identitas aplikasi (${state.appSettings.brandName})`);
-      saveState();
-      applyBranding();
-      showToast('Pengaturan identitas aplikasi berhasil disimpan.', 'success');
-      renderApp();
-    }
-
-    /***********************************************************
-     * 8. AUDIT LOG & DASHBOARD VIEW (Verified Only)
-     ***********************************************************/
-    function addAuditLog(action, detail) {
-      state.auditLogs.unshift({
-        time: nowTimestamp(),
-        user: getCurrentRole().label,
-        action,
-        detail
-      });
-    }
-
-    function renderDashboard(container) {
-      const verified = getFilteredVerifiedIntakes();
-      const totalOrg = verified.reduce((s, i) => s + Number(i.organik || 0), 0);
-      const totalAnorg = verified.reduce((s, i) => s + getIntakeAnorganik(i), 0);
-      const totalRes = verified.reduce((s, i) => s + Number(i.residu || 0), 0);
-      const totalMasuk = totalOrg + totalAnorg + totalRes;
-
-      const stock = computeAnorganikStock();
-      const totalStockAkhir = Object.values(stock).reduce((s, c) => s + c.akhir, 0);
-      const activeIssues = state.issues.filter(i => i.status !== 'Closed');
-      const overdueIssues = activeIssues.filter(i => calcDaysAgo(i.date) > 3);
-      const draftCount = state.intakes.filter(i => i.status === 'DRAFT' || i.status === 'PENDING_SYNC').length;
-      const reviewCount = state.intakes.filter(i => i.status === 'SUBMITTED').length;
-      const verifiedCount = state.intakes.filter(i => i.status === 'VERIFIED' || i.status === 'LOCKED').length;
-      const cp = calcContractProgress(state.contractPeriod);
-
-      // Hitung komposisi mingguan M1–M5
-      const weeks = [
-        { label: 'M1', org: 0, anorg: 0, res: 0 },
-        { label: 'M2', org: 0, anorg: 0, res: 0 },
-        { label: 'M3', org: 0, anorg: 0, res: 0 },
-        { label: 'M4', org: 0, anorg: 0, res: 0 },
-        { label: 'M5', org: 0, anorg: 0, res: 0 }
-      ];
-      verified.forEach(item => {
-        const day = Number((item.date || '2026-12-01').split('-')[2]) || 1;
-        const idx = day <= 7 ? 0 : day <= 14 ? 1 : day <= 21 ? 2 : day <= 28 ? 3 : 4;
-        weeks[idx].org += Number(item.organik || 0);
-        weeks[idx].anorg += getIntakeAnorganik(item);
-        weeks[idx].res += Number(item.residu || 0);
-      });
-
-      container.innerHTML = `
-        <!-- Filter Bar -->
-        <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-gray-100 mb-5 flex flex-wrap items-center gap-2.5">
-          <span class="text-xs font-bold text-gray-500 mr-1">Filter:</span>
-          <select onchange="state.filters.year=this.value; saveState(); renderApp();" class="px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-semibold">
-            <option value="2026" ${state.filters.year === '2026' ? 'selected' : ''}>Tahun 2026</option>
-            <option value="ALL" ${state.filters.year === 'ALL' ? 'selected' : ''}>Semua Tahun</option>
-          </select>
-          <select onchange="state.filters.month=this.value; saveState(); renderApp();" class="px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-semibold">
-            <option value="12" ${state.filters.month === '12' ? 'selected' : ''}>Desember</option>
-            <option value="ALL" ${state.filters.month === 'ALL' ? 'selected' : ''}>Semua Bulan</option>
-          </select>
-          <select onchange="state.filters.source=this.value; saveState(); renderApp();" class="px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-semibold">
-            <option value="ALL" ${state.filters.source === 'ALL' ? 'selected' : ''}>Semua Sumber/Cluster</option>
-            ${WASTE_SOURCES.map(src => `<option value="${src}" ${state.filters.source === src ? 'selected' : ''}>${src}</option>`).join('')}
-          </select>
-          <span class="ml-auto text-[11px] font-semibold text-tallasa-green bg-tallasa-green-light px-2.5 py-1 rounded-full">
-            ✓ Data Verified Only
-          </span>
-        </div>
-
-        ${overdueIssues.length > 0 ? `
-          <div class="mb-5 p-4 rounded-2xl bg-red-50 border border-red-200 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p class="text-xs font-extrabold text-red-700">⚠ Peringatan SLA K3: ${overdueIssues.length} tiket aktif berumur &gt; 3 hari</p>
-              <p class="text-[11px] text-red-600 mt-0.5">${overdueIssues.map(i => `${i.id} (${i.category})`).join(', ')}</p>
-            </div>
-            <button onclick="navigate('kendala')" class="px-3.5 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold hover:bg-red-700">
-              Tindak Lanjut
-            </button>
-          </div>
-        ` : ''}
-
-        <!-- 4 KPI Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
-          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100 border-t-4 border-t-gray-800">
-            <p class="text-[11px] font-bold uppercase text-gray-400">Total Sampah Masuk</p>
-            <p class="text-xl sm:text-2xl font-extrabold text-gray-900 mt-1">${fmtKg(totalMasuk)}</p>
-            <p class="text-[10px] text-gray-500 mt-1">${verified.length} transaksi verified</p>
-          </div>
-          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100 border-t-4 border-t-tallasa-green">
-            <p class="text-[11px] font-bold uppercase text-tallasa-green">Organik</p>
-            <p class="text-xl sm:text-2xl font-extrabold text-tallasa-green mt-1">${fmtKg(totalOrg)}</p>
-            <p class="text-[10px] text-gray-500 mt-1">BSF/Maggot & Kompos</p>
-          </div>
-          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100 border-t-4 border-t-tallasa-blue">
-            <p class="text-[11px] font-bold uppercase text-tallasa-blue">Anorganik</p>
-            <p class="text-xl sm:text-2xl font-extrabold text-tallasa-blue mt-1">${fmtKg(totalAnorg)}</p>
-            <p class="text-[10px] text-gray-500 mt-1">Plastik, kertas, logam, kaca</p>
-          </div>
-          <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100 border-t-4 border-t-tallasa-gold">
-            <p class="text-[11px] font-bold uppercase text-tallasa-gold">Residu</p>
-            <p class="text-xl sm:text-2xl font-extrabold text-tallasa-gold mt-1">${fmtKg(totalRes)}</p>
-            <p class="text-[10px] text-gray-500 mt-1">Container / TPA</p>
-          </div>
-        </div>
-
-        <!-- Chart & Operational Summary -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
-          <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-            <h3 class="text-sm font-extrabold text-gray-900 mb-3">Komposisi Sampah Mingguan (M1–M5)</h3>
-            <div class="h-64 relative">
-              <canvas id="weekly-chart"></canvas>
-            </div>
-          </div>
-          <div class="space-y-4">
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-              <h3 class="text-sm font-extrabold text-gray-900 mb-3">Ringkasan Operasional</h3>
-              <div class="space-y-2.5 text-xs">
-                <div class="flex justify-between"><span class="text-gray-500">Stok Anorganik</span><span class="font-extrabold text-tallasa-blue">${fmtKg(totalStockAkhir)}</span></div>
-                <div class="flex justify-between"><span class="text-gray-500">Ritasi Residu TPA</span><span class="font-extrabold text-gray-900">${state.residueShipments.length} rit</span></div>
-                <div class="flex justify-between"><span class="text-gray-500">Kendala K3 Aktif</span><span class="font-extrabold ${activeIssues.length > 0 ? 'text-tallasa-orange' : 'text-tallasa-green'}">${activeIssues.length} tiket</span></div>
-                <div class="flex justify-between"><span class="text-gray-500">Status Data</span><span class="font-semibold text-gray-700">Draft ${draftCount} • Review ${reviewCount} • Verif ${verifiedCount}</span></div>
-              </div>
-            </div>
-            <div class="bg-tallasa-gold-light rounded-2xl p-5 border border-tallasa-gold/30">
-              <p class="text-[11px] font-bold uppercase text-tallasa-gold">Progress Kontrak (Periode ${cp.period})</p>
-              <p class="text-3xl font-extrabold text-tallasa-gold mt-1">${cp.cumulative.toLocaleString('id-ID', { minimumFractionDigits: 2 })}%</p>
-              <div class="w-full h-2.5 bg-white/80 rounded-full overflow-hidden mt-3">
-                <div class="h-full bg-tallasa-gold rounded-full" style="width:${cp.cumulative}%"></div>
-              </div>
-              <button onclick="navigate('laporan')" class="mt-3 text-[11px] font-bold text-tallasa-gold hover:underline">
-                Lihat rincian periode 1–12 →
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-
-      // Render Chart.js stacked bar chart
-      const canvas = document.getElementById('weekly-chart');
-      if (canvas && typeof Chart !== 'undefined') {
-        if (weeklyChartInstance) weeklyChartInstance.destroy();
-        weeklyChartInstance = new Chart(canvas.getContext('2d'), {
-          type: 'bar',
-          data: {
-            labels: weeks.map(w => w.label),
-            datasets: [
-              { label: 'Organik (kg)', data: weeks.map(w => w.org), backgroundColor: '#2D5A3D', borderRadius: 4 },
-              { label: 'Anorganik (kg)', data: weeks.map(w => w.anorg), backgroundColor: '#0D6E9E', borderRadius: 4 },
-              { label: 'Residu (kg)', data: weeks.map(w => w.res), backgroundColor: '#9CA3AF', borderRadius: 4 }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              x: { stacked: true, grid: { display: false } },
-              y: { stacked: true, beginAtZero: true }
-            },
-            plugins: {
-              legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
-            }
-          }
-        });
-      }
-    }
-
-    /***********************************************************
-     * 9. VIEW: OPERASIONAL HARIAN (Input & Verifikasi)
-     ***********************************************************/
-    function renderOperasional(container) {
-      const role = getCurrentRole();
-      const pendingSyncCount = state.intakes.filter(i => i.status === 'PENDING_SYNC').length;
-
-      container.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <div class="inline-flex bg-white p-1 rounded-2xl border border-gray-200 shadow-sm">
-            <button onclick="state.operasionalSubTab='input'; renderApp();"
-              class="px-4 py-2 rounded-xl text-xs font-bold transition ${state.operasionalSubTab === 'input' ? 'bg-tallasa-green text-white' : 'text-gray-600 hover:bg-gray-100'}">
-              Input Harian
-            </button>
-            <button onclick="state.operasionalSubTab='verifikasi'; renderApp();"
-              class="px-4 py-2 rounded-xl text-xs font-bold transition ${state.operasionalSubTab === 'verifikasi' ? 'bg-tallasa-green text-white' : 'text-gray-600 hover:bg-gray-100'}">
-              Verifikasi Supervisor (${state.intakes.filter(i => i.status === 'SUBMITTED').length})
-            </button>
-          </div>
-          ${pendingSyncCount > 0 ? `
-            <button onclick="syncPendingQueue()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm">
-              ↻ Sinkronkan Antrean (${pendingSyncCount})
-            </button>
-          ` : ''}
-        </div>
-        <div id="operasional-body"></div>
-      `;
-
-      const body = document.getElementById('operasional-body');
-      if (state.operasionalSubTab === 'verifikasi') {
-        renderVerifikasiList(body, role);
-      } else {
-        renderInputHarianForm(body, role);
-      }
-    }
-
-    function renderInputHarianForm(el, role) {
-      el.innerHTML = `
-        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100 max-w-3xl">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-              <h3 class="text-sm sm:text-base font-extrabold text-gray-900">Input Sampah Harian</h3>
-              <p class="text-[11px] text-gray-500">Total dihitung otomatis oleh sistem • Satuan dalam kilogram (kg)</p>
-            </div>
-            <button type="button" onclick="openQRClusterModal()" class="px-3 py-1.5 rounded-xl bg-tallasa-blue-light text-tallasa-blue text-xs font-bold hover:bg-tallasa-blue hover:text-white transition">
-              ▦ QR Cluster
-            </button>
-          </div>
-          <form onsubmit="submitDailyIntake(event, 'SUBMITTED')" class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Tanggal</label>
-                <input id="in-date" type="date" value="${todayISO()}" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Sumber / Cluster</label>
-                <select id="in-source" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold">
-                  ${WASTE_SOURCES.map(src => `<option value="${src}">${src}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <div><label class="block text-xs font-bold text-tallasa-green mb-1">Organik (kg)</label><input id="in-org" type="number" step="0.1" min="0" value="0" oninput="recalcInputTotal()" class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm font-bold" /></div>
-              <div><label class="block text-xs font-bold text-tallasa-blue mb-1">Plastik (kg)</label><input id="in-pla" type="number" step="0.1" min="0" value="0" oninput="recalcInputTotal()" class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm font-bold" /></div>
-              <div><label class="block text-xs font-bold text-tallasa-blue mb-1">Kertas (kg)</label><input id="in-ker" type="number" step="0.1" min="0" value="0" oninput="recalcInputTotal()" class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm font-bold" /></div>
-              <div><label class="block text-xs font-bold text-tallasa-blue mb-1">Logam (kg)</label><input id="in-log" type="number" step="0.1" min="0" value="0" oninput="recalcInputTotal()" class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm font-bold" /></div>
-              <div><label class="block text-xs font-bold text-tallasa-blue mb-1">Botol Kaca (kg)</label><input id="in-kac" type="number" step="0.1" min="0" value="0" oninput="recalcInputTotal()" class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm font-bold" /></div>
-              <div><label class="block text-xs font-bold text-tallasa-gold mb-1">Residu (kg)</label><input id="in-res" type="number" step="0.1" min="0" value="0" oninput="recalcInputTotal()" class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm font-bold" /></div>
-            </div>
-
-            <div class="p-4 rounded-2xl bg-tallasa-green-light border border-tallasa-green/20 flex items-center justify-between">
-              <span class="text-xs font-bold text-tallasa-green uppercase">Total Berat Otomatis</span>
-              <span id="in-total-display" class="text-xl font-extrabold text-tallasa-green">0 kg</span>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-gray-700 mb-1">Foto Timbang (Opsional — Auto-Kompres & Watermark)</label>
-              <input id="in-photo" type="file" accept="image/*" class="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-gray-100 file:font-bold" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-gray-700 mb-1">Catatan Lapangan</label>
-              <textarea id="in-note" rows="2" placeholder="Catatan kondisi sampah atau operasional..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm"></textarea>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3 pt-2">
-              <button type="button" onclick="submitDailyIntake(event, 'DRAFT')" ${!role.canInput ? 'disabled' : ''} class="py-3 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 text-gray-700 text-xs font-bold">
-                SIMPAN DRAFT
-              </button>
-              <button type="submit" ${!role.canInput ? 'disabled' : ''} class="py-3 rounded-xl bg-tallasa-green hover:bg-tallasa-green-dark disabled:opacity-50 text-white text-xs font-bold shadow-sm">
-                ${state.isOffline ? 'SIMPAN OFFLINE (PENDING SYNC)' : 'KIRIM VERIFIKASI'}
-              </button>
-            </div>
-          </form>
-        </div>
-      `;
-    }
-
-    function recalcInputTotal() {
-      const ids = ['in-org', 'in-pla', 'in-ker', 'in-log', 'in-kac', 'in-res'];
-      const sum = ids.reduce((acc, id) => acc + Math.max(0, Number(document.getElementById(id)?.value || 0)), 0);
-      const disp = document.getElementById('in-total-display');
-      if (disp) disp.textContent = fmtKg(sum);
-    }
-
-    function openQRClusterModal() {
-      openModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-extrabold text-sm text-gray-900">Simulasi Scan QR Sumber / Cluster</h3>
-          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-gray-100">✕</button>
-        </div>
-        <p class="text-xs text-gray-500 mb-3">Pilih titik cluster untuk mengisi field sumber sampah secara cepat:</p>
-        <div class="grid grid-cols-1 gap-2">
-          ${WASTE_SOURCES.map(src => `
-            <button type="button" onclick="selectClusterFromQR('${src}')" class="w-full text-left px-4 py-2.5 rounded-xl border border-gray-200 hover:bg-tallasa-green-light hover:border-tallasa-green text-xs font-bold text-gray-800 transition">
-              ▦ ${src}
-            </button>
-          `).join('')}
-        </div>
-      `);
-    }
-
-    function selectClusterFromQR(source) {
-      const sel = document.getElementById('in-source');
-      if (sel) sel.value = source;
-      closeModal();
-      showToast(`Sumber dipilih via QR: ${source}`, 'success');
-    }
-
-    function submitDailyIntake(e, requestedStatus) {
-      if (e && e.preventDefault) e.preventDefault();
-      const date = document.getElementById('in-date').value;
-      const source = document.getElementById('in-source').value;
-      const organik = Math.max(0, Number(document.getElementById('in-org').value || 0));
-      const plastik = Math.max(0, Number(document.getElementById('in-pla').value || 0));
-      const kertas = Math.max(0, Number(document.getElementById('in-ker').value || 0));
-      const logam = Math.max(0, Number(document.getElementById('in-log').value || 0));
-      const kaca = Math.max(0, Number(document.getElementById('in-kac').value || 0));
-      const residu = Math.max(0, Number(document.getElementById('in-res').value || 0));
-      const note = document.getElementById('in-note').value || '-';
-
-      const finalStatus = (requestedStatus === 'SUBMITTED' && state.isOffline) ? 'PENDING_SYNC' : requestedStatus;
-      const id = 'INT-' + String(state.intakes.length + 1).padStart(3, '0');
-
-      const saveRecord = (photoDataUrl) => {
-        state.intakes.unshift({
-          id, date, source, organik, plastik, kertas, logam, kaca, residu,
-          status: finalStatus,
-          note,
-          operator: getCurrentRole().label,
-          verifiedBy: null,
-          verifiedAt: null,
-          photo: photoDataUrl || null
-        });
-        addAuditLog(finalStatus, `Input ${id} (${source}, ${fmtKg(organik + plastik + kertas + logam + kaca + residu)})`);
-        saveState();
-        showToast(
-          finalStatus === 'PENDING_SYNC'
-            ? `${id} disimpan di antrean Offline (Pending Sync).`
-            : `${id} berhasil disimpan dengan status ${finalStatus}.`,
-          finalStatus === 'PENDING_SYNC' ? 'warning' : 'success'
-        );
-        state.operasionalSubTab = 'verifikasi';
-        renderApp();
-      };
-
-      const photoInput = document.getElementById('in-photo');
-      const file = photoInput && photoInput.files && photoInput.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(ev) {
-          const img = new Image();
-          img.onload = function() {
-            const canvas = document.createElement('canvas');
-            const scale = Math.min(1, 800 / Math.max(img.width, img.height));
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = 'rgba(0,0,0,0.55)';
-            ctx.fillRect(0, canvas.height - 28, canvas.width, 28);
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 12px sans-serif';
-            ctx.fillText(`TWMS • ${id} • ${source} • ${nowTimestamp()}`, 8, canvas.height - 10);
-            saveRecord(canvas.toDataURL('image/jpeg', 0.72));
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      } else {
-        saveRecord(null);
-      }
-    }
-
-    function renderVerifikasiList(el, role) {
-      const items = state.intakes;
-      const statusBadge = (s) => {
-        if (s === 'VERIFIED') return 'bg-tallasa-green-light text-tallasa-green';
-        if (s === 'LOCKED') return 'bg-tallasa-blue-light text-tallasa-blue';
-        if (s === 'SUBMITTED') return 'bg-tallasa-orange-light text-tallasa-orange';
-        if (s === 'PENDING_SYNC') return 'bg-purple-100 text-purple-700';
-        return 'bg-gray-100 text-gray-600';
-      };
-
-      const canLock = role.canVerify && state.intakes.some(i => i.status === 'VERIFIED');
+    function renderDashboard(el) {
+      const verified = state.intakes.filter(r => r.status === 'VERIFIED' || r.status === 'LOCKED');
+      const sumOrg = verified.reduce((a,b) => a + b.organik, 0);
+      const sumAnorg = verified.reduce((a,b) => a + b.plastik + b.kertas + b.logam + b.kaca, 0);
+      const sumRes = verified.reduce((a,b) => a + b.residu, 0);
+      const sumTotal = verified.reduce((a,b) => a + b.total, 0);
+      const openIssues = state.issues.filter(i => i.status !== 'CLOSED').length;
+      const pct = Math.min(100, (15.54 + (state.contractPeriod - 1) * 7.67)).toFixed(2);
 
       el.innerHTML = `
-        ${canLock ? `
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-tallasa-blue-light border border-tallasa-blue/25">
-            <p class="text-xs font-semibold text-tallasa-blue">Kunci Periode: ubah semua transaksi <b>VERIFIED</b> bulan Desember 2026 menjadi <b>LOCKED</b> agar tidak bisa diubah.</p>
-            <button onclick="lockCurrentPeriod()" class="px-3.5 py-2 rounded-xl bg-tallasa-blue hover:bg-[#09567D] text-white text-xs font-bold shadow-sm transition">
-              🔒 Kunci Periode (LOCK)
-            </button>
-          </div>
-        ` : ''}
-        <div class="space-y-3">
-          ${items.map(item => {
-            const total = getIntakeTotal(item);
-            return `
-              <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="flex-1">
-                  <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                    <span class="text-xs font-extrabold text-gray-900">${item.id}</span>
-                    <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${statusBadge(item.status)}">${item.status}</span>
-                    <span class="text-xs text-gray-500">📅 ${item.date}</span>
-                    <span class="text-xs font-semibold text-tallasa-blue">• ${item.source}</span>
-                  </div>
-                  <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
-                    <span>Org: <b class="text-tallasa-green">${fmtNum(item.organik)}</b></span>
-                    <span>Pla: <b>${fmtNum(item.plastik)}</b></span>
-                    <span>Ker: <b>${fmtNum(item.kertas)}</b></span>
-                    <span>Log: <b>${fmtNum(item.logam)}</b></span>
-                    <span>Kaca: <b>${fmtNum(item.kaca)}</b></span>
-                    <span>Res: <b class="text-tallasa-gold">${fmtNum(item.residu)}</b></span>
-                    <span class="font-extrabold text-gray-900">Total: ${fmtKg(total)}</span>
-                  </div>
-                  <p class="text-[11px] text-gray-400 mt-1">Catatan: ${item.note} • Operator: ${item.operator}</p>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                  <button onclick="openThermalIntakeModal('${item.id}')" class="px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-xs font-semibold text-gray-700">
-                    🖨 Cetak Struk
-                  </button>
-                  ${item.photo ? `<button onclick="viewPhotoModal('${item.id}')" class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700">Lihat Foto</button>` : ''}
-                  ${(item.status === 'SUBMITTED' || item.status === 'DRAFT') && role.canVerify ? `
-                    <button onclick="openCorrectionModal('${item.id}')" class="px-3.5 py-2 rounded-xl border border-tallasa-orange text-tallasa-orange hover:bg-tallasa-orange-light text-xs font-bold transition">
-                      Koreksi
-                    </button>
-                    <button onclick="approveIntake('${item.id}')" class="px-4 py-2 rounded-xl bg-tallasa-green hover:bg-tallasa-green-dark text-white text-xs font-bold shadow-sm transition">
-                      ✓ Setujui
-                    </button>
-                  ` : ''}
-                  ${!role.canVerify && item.status !== 'VERIFIED' && item.status !== 'LOCKED' ? `<span class="text-[10px] text-gray-400 italic">Menunggu Supervisor</span>` : ''}
-                </div>
-              </div>
-            `;
-          }).join('')}
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="card-soft bg-white rounded-2xl p-4 border border-gray-100 shadow-sm"><p class="text-[11px] font-bold text-gray-500">TOTAL MASUK (VERIFIED)</p><p class="text-xl font-extrabold text-gray-900 mt-1">${fmt(sumTotal)} kg</p></div>
+          <div class="card-soft bg-tallasa-green-light rounded-2xl p-4 border border-gray-100"><p class="text-[11px] font-bold text-tallasa-green">ORGANIK</p><p class="text-xl font-extrabold text-tallasa-green mt-1">${fmt(sumOrg)} kg</p></div>
+          <div class="card-soft bg-tallasa-blue-light rounded-2xl p-4 border border-gray-100"><p class="text-[11px] font-bold text-tallasa-blue">ANORGANIK</p><p class="text-xl font-extrabold text-tallasa-blue mt-1">${fmt(sumAnorg)} kg</p></div>
+          <div class="card-soft bg-orange-50 rounded-2xl p-4 border border-gray-100"><p class="text-[11px] font-bold text-tallasa-orange">RESIDU</p><p class="text-xl font-extrabold text-tallasa-orange mt-1">${fmt(sumRes)} kg</p></div>
         </div>
-      `;
-    }
-
-    function lockCurrentPeriod() {
-      let count = 0;
-      state.intakes.forEach(i => {
-        if (i.status === 'VERIFIED') {
-          i.status = 'LOCKED';
-          count++;
-        }
-      });
-      if (count > 0) {
-        addAuditLog('LOCK_PERIOD', `Mengunci ${count} transaksi VERIFIED menjadi LOCKED`);
-        saveState();
-        showToast(`${count} transaksi berhasil dikunci (LOCKED).`, 'success');
-        renderApp();
-      }
-    }
-
-    function buildThermalIntakeText(item) {
-      return [
-        'TALLASA CITY - TPS 3R MOJONG',
-        'BUKTI TIMBANG SAMPAH HARIAN',
-        '--------------------------------',
-        `ID     : ${item.id}`,
-        `Tanggal: ${item.date}`,
-        `Sumber : ${item.source}`,
-        `Status : ${item.status}`,
-        '--------------------------------',
-        `Organik: ${fmtKg(item.organik)}`,
-        `Plastik: ${fmtKg(item.plastik)}`,
-        `Kertas : ${fmtKg(item.kertas)}`,
-        `Logam  : ${fmtKg(item.logam)}`,
-        `Kaca   : ${fmtKg(item.kaca)}`,
-        `Residu : ${fmtKg(item.residu)}`,
-        '--------------------------------',
-        `TOTAL  : ${fmtKg(getIntakeTotal(item))}`,
-        `Operator: ${item.operator}`,
-        'Terima kasih - Heart of the East'
-      ].join('\n');
-    }
-
-    function setThermalWidth(mm) {
-      const el = document.getElementById('thermal-preview');
-      if (!el) return;
-      el.classList.remove('thermal-58', 'thermal-80');
-      el.classList.add(mm === '80' ? 'thermal-80' : 'thermal-58');
-    }
-
-    function printThermalNow() {
-      document.body.classList.add('thermal-printing');
-      window.print();
-      setTimeout(() => document.body.classList.remove('thermal-printing'), 400);
-    }
-
-    function sendToRawBT(text) {
-      try {
-        const b64 = btoa(unescape(encodeURIComponent(text + '\n\n\n')));
-        window.location.href = 'rawbt:base64,' + b64;
-        showToast('Membuka aplikasi RawBT untuk mencetak...', 'info');
-      } catch (e) {
-        copyTextFallback(text);
-        showToast('Gagal membuka RawBT otomatis. Teks sudah disalin ke clipboard.', 'warning');
-      }
-    }
-
-    function openThermalIntakeModal(id) {
-      const item = state.intakes.find(i => i.id === id);
-      if (!item) return;
-      const rawText = buildThermalIntakeText(item);
-
-      openModal(`
-        <div class="flex items-center justify-between mb-3 no-print">
-          <h3 class="font-extrabold text-sm text-gray-900">Struk Bukti Timbang • ${item.id}</h3>
-          <div class="flex items-center gap-1.5">
-            <button onclick="setThermalWidth('58')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold bg-gray-100 hover:bg-gray-200">58mm</button>
-            <button onclick="setThermalWidth('80')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold bg-gray-100 hover:bg-gray-200">80mm</button>
-            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-gray-100">✕</button>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-tallasa-gold-light rounded-3xl p-5 border border-yellow-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-tallasa-gold uppercase">Progress Kontrak (Periode ${state.contractPeriod})</p>
+              <p class="text-3xl font-extrabold text-gray-900 mt-1">${pct}%</p>
+            </div>
+            <button type="button" onclick="switchTab('laporan')" class="px-3 py-2 rounded-xl bg-white text-xs font-bold text-tallasa-gold shadow-sm">Detail →</button>
           </div>
-        </div>
-        <div id="thermal-preview" class="thermal-58 mx-auto bg-white border border-dashed border-gray-400 p-3 text-gray-900">
-          ${getThermalLogoHtml()}
-          <div class="whitespace-pre-wrap">${rawText}</div>
-        </div>
-        <p class="text-[10px] text-gray-500 mt-2 text-center no-print">
-          Tips HP Android (RP002N): Gunakan <b>Cetak Browser</b> (pilih RawBT / printer Bluetooth sistem) atau <b>Web Bluetooth</b> agar logo ikut tercetak.
-        </p>
-        <div class="grid grid-cols-2 gap-2 mt-3 no-print">
-          <button onclick="printThermalNow()" class="py-2.5 rounded-xl bg-tallasa-green text-white text-xs font-bold">🖨 Cetak Browser</button>
-          <button onclick='sendToRawBT(${JSON.stringify(rawText)})' class="py-2.5 rounded-xl bg-tallasa-orange text-white text-xs font-bold">⚡ Kirim ke RawBT</button>
-          <button onclick='printViaBluetooth(${JSON.stringify(rawText)})' class="py-2.5 rounded-xl bg-gray-900 text-white text-xs font-bold">🔵 Web Bluetooth</button>
-          <button onclick='copyTextFallback(${JSON.stringify(rawText)})' class="py-2.5 rounded-xl bg-tallasa-blue text-white text-xs font-bold">📋 Salin Teks</button>
-        </div>
-      `);
-    }
-
-    function viewPhotoModal(id) {
-      const item = state.intakes.find(i => i.id === id);
-      if (!item || !item.photo) return;
-      openModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-bold text-sm text-gray-900">Foto Timbang • ${item.id}</h3>
-          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-gray-100">✕</button>
-        </div>
-        <img src="${item.photo}" class="w-full rounded-2xl border" alt="Bukti Timbang" />
-      `);
-    }
-
-    function approveIntake(id) {
-      const item = state.intakes.find(i => i.id === id);
-      if (!item) return;
-      item.status = 'VERIFIED';
-      item.verifiedBy = getCurrentRole().label;
-      item.verifiedAt = nowTimestamp();
-      addAuditLog('VERIFY', `Menyetujui ${id} (${item.source}, ${fmtKg(getIntakeTotal(item))})`);
-      saveState();
-      showToast(`${id} disetujui! Data otomatis mengalir ke Dashboard, Stok & Residu.`, 'success');
-      renderApp();
-    }
-
-    function openCorrectionModal(id) {
-      const item = state.intakes.find(i => i.id === id);
-      if (!item) return;
-      openModal(`
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="font-extrabold text-base text-gray-900">Koreksi Data • ${item.id}</h3>
-          <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-gray-100">✕</button>
-        </div>
-        <form onsubmit="saveCorrection(event, '${id}')" class="space-y-3">
-          <div class="grid grid-cols-2 gap-3">
-            <div><label class="text-xs font-bold text-gray-600">Organik (kg)</label><input id="cor-org" type="number" step="0.1" min="0" value="${item.organik}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
-            <div><label class="text-xs font-bold text-gray-600">Plastik (kg)</label><input id="cor-pla" type="number" step="0.1" min="0" value="${item.plastik}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
-            <div><label class="text-xs font-bold text-gray-600">Kertas (kg)</label><input id="cor-ker" type="number" step="0.1" min="0" value="${item.kertas}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
-            <div><label class="text-xs font-bold text-gray-600">Logam (kg)</label><input id="cor-log" type="number" step="0.1" min="0" value="${item.logam}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
-            <div><label class="text-xs font-bold text-gray-600">Kaca (kg)</label><input id="cor-kac" type="number" step="0.1" min="0" value="${item.kaca}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
-            <div><label class="text-xs font-bold text-gray-600">Residu (kg)</label><input id="cor-res" type="number" step="0.1" min="0" value="${item.residu}" class="w-full px-3 py-2 rounded-xl border text-sm" /></div>
-          </div>
-          <div>
-            <label class="text-xs font-bold text-tallasa-orange">Alasan Koreksi (Wajib untuk Audit Log) *</label>
-            <textarea id="cor-reason" required rows="2" placeholder="Contoh: Penyesuaian ulang timbangan basah" class="w-full px-3 py-2 rounded-xl border border-tallasa-orange/40 text-sm"></textarea>
-          </div>
-          <div class="flex gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border text-xs font-bold">Batal</button>
-            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-tallasa-orange text-white text-xs font-bold">Simpan Koreksi</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function saveCorrection(e, id) {
-      e.preventDefault();
-      const item = state.intakes.find(i => i.id === id);
-      if (!item) return;
-      const oldTotal = getIntakeTotal(item);
-      item.organik = Number(document.getElementById('cor-org').value || 0);
-      item.plastik = Number(document.getElementById('cor-pla').value || 0);
-      item.kertas = Number(document.getElementById('cor-ker').value || 0);
-      item.logam = Number(document.getElementById('cor-log').value || 0);
-      item.kaca = Number(document.getElementById('cor-kac').value || 0);
-      item.residu = Number(document.getElementById('cor-res').value || 0);
-      const reason = document.getElementById('cor-reason').value;
-      const newTotal = getIntakeTotal(item);
-
-      addAuditLog('KOREKSI', `${id}: ${fmtKg(oldTotal)} → ${fmtKg(newTotal)} (${reason})`);
-      saveState();
-      closeModal();
-      showToast(`Koreksi ${id} disimpan dan tercatat di Audit Log.`, 'warning');
-      renderApp();
-    }
-
-    /***********************************************************
-     * 10. VIEW: PENGOLAHAN ORGANIK (BSF/Maggot & Kompos)
-     ***********************************************************/
-    function renderOrganik(container) {
-      const role = getCurrentRole();
-      const totalOrgVerified = state.intakes.filter(i => i.status === 'VERIFIED').reduce((s, i) => s + Number(i.organik || 0), 0);
-      const totalOutput = state.organicBatches.reduce((s, b) => s + Number(b.outputKg || 0), 0);
-
-      container.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-            <p class="text-[11px] font-bold text-gray-400 uppercase">Organik Verified Tersedia</p>
-            <p class="text-2xl font-extrabold text-tallasa-green mt-1">${fmtKg(totalOrgVerified)}</p>
-          </div>
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-            <p class="text-[11px] font-bold text-gray-400 uppercase">Total Batch Aktif</p>
-            <p class="text-2xl font-extrabold text-gray-900 mt-1">${state.organicBatches.length} batch</p>
-          </div>
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-            <p class="text-[11px] font-bold text-gray-400 uppercase">Produk Ditimbang (Stok)</p>
-            <p class="text-2xl font-extrabold text-tallasa-gold mt-1">${fmtKg(totalOutput)}</p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <!-- New Batch Form -->
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-            <h3 class="text-sm font-extrabold text-gray-900 mb-3">Buat Batch Pengolahan Baru</h3>
-            <form onsubmit="addOrganicBatch(event)" class="space-y-3">
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Tanggal Mulai</label>
-                <input id="org-date" type="date" value="${todayISO()}" required class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Metode Pengolahan</label>
-                <select id="org-method" class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm">
-                  <option value="BSF/Maggot">BSF/Maggot</option>
-                  <option value="Kompos">Kompos</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Lokasi Proses</label>
-                <input id="org-loc" type="text" value="Biopond 03" required class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-gray-700 mb-1">Berat Input (kg)</label>
-                <input id="org-kg" type="number" step="0.1" min="1" value="150" required class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm font-semibold" />
-              </div>
-              <button type="submit" ${role.readOnly ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-tallasa-green hover:bg-tallasa-green-dark disabled:opacity-50 text-white text-xs font-bold">
-                + Buat Batch (ID Otomatis)
-              </button>
-              <p class="text-[10px] text-gray-400">Catatan: Berat input proses tidak dihitung sebagai produk sampai ditimbang ulang.</p>
-            </form>
-          </div>
-
-          <!-- Batch List -->
-          <div class="lg:col-span-2 space-y-3">
-            ${state.organicBatches.map(b => `
-              <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <div class="flex items-center gap-2 mb-1">
-                    <span class="text-xs font-extrabold text-gray-900">${b.id}</span>
-                    <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${b.status === 'Selesai' ? 'bg-tallasa-green-light text-tallasa-green' : b.status === 'Proses' ? 'bg-tallasa-blue-light text-tallasa-blue' : 'bg-gray-100 text-gray-600'}">${b.status}</span>
-                    <span class="text-[11px] text-gray-500">${b.method} • ${b.location}</span>
-                  </div>
-                  <p class="text-xs text-gray-600">Input: <b>${fmtKg(b.inputKg)}</b> • Mulai: ${b.startDate}</p>
-                  <p class="text-xs text-tallasa-gold font-semibold mt-0.5">Produk: ${b.outputKg > 0 ? `${b.outputType} (${fmtKg(b.outputKg)})` : 'Belum ditimbang ulang'}</p>
-                </div>
-                ${!role.readOnly ? `
-                  <div class="flex flex-wrap gap-1.5">
-                    ${b.status === 'Draft' ? `<button onclick="updateBatchStatus('${b.id}','Proses')" class="px-3 py-1.5 rounded-xl bg-tallasa-blue text-white text-xs font-bold">Mulai Proses</button>` : ''}
-                    ${b.status !== 'Selesai' ? `<button onclick="openWeighOutputModal('${b.id}')" class="px-3 py-1.5 rounded-xl bg-tallasa-green text-white text-xs font-bold">Timbang Produk</button>` : ''}
-                  </div>
-                ` : ''}
-              </div>
-            `).join('')}
+          <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-gray-500 uppercase">Status Transaksi & Kendala K3</p>
+              <p class="text-sm font-bold text-gray-900 mt-1">Verified: ${verified.length} • Kendala Aktif: <span class="${openIssues>0?'text-red-600':'text-tallasa-green'}">${openIssues}</span></p>
+            </div>
+            <button type="button" onclick="switchTab('kendala')" class="px-3 py-2 rounded-xl bg-gray-100 text-xs font-bold text-gray-700">Lihat K3</button>
           </div>
         </div>
       `;
     }
 
-    function addOrganicBatch(e) {
-      e.preventDefault();
-      const method = document.getElementById('org-method').value;
-      const date = document.getElementById('org-date').value;
-      const prefix = method.includes('BSF') ? 'BSF' : 'KMP';
-      const id = `${prefix}-${date.replaceAll('-', '')}-${String(state.organicBatches.length + 1).padStart(2, '0')}`;
-      state.organicBatches.unshift({
-        id,
-        startDate: date,
-        method,
-        location: document.getElementById('org-loc').value,
-        inputKg: Number(document.getElementById('org-kg').value || 0),
-        status: 'Draft',
-        outputType: method.includes('BSF') ? 'Maggot panen' : 'Kompos matang',
-        outputKg: 0
-      });
-      addAuditLog('BATCH', `Membuat batch organik ${id}`);
-      saveState();
-      showToast(`Batch ${id} berhasil dibuat.`, 'success');
-      renderApp();
-    }
-
-    function updateBatchStatus(id, status) {
-      const b = state.organicBatches.find(x => x.id === id);
-      if (b) b.status = status;
-      saveState();
-      showToast(`Status ${id} diubah ke ${status}.`, 'info');
-      renderApp();
-    }
-
-    function openWeighOutputModal(id) {
-      const b = state.organicBatches.find(x => x.id === id);
-      if (!b) return;
-      openModal(`
-        <h3 class="font-extrabold text-base mb-3">Timbang Produk Organik • ${b.id}</h3>
-        <form onsubmit="saveWeighOutput(event, '${id}')" class="space-y-3">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Jenis Produk</label>
-            <select id="wo-type" class="w-full px-3 py-2 rounded-xl border text-sm">
-              <option value="Maggot panen">Maggot panen</option>
-              <option value="Kasgot">Kasgot</option>
-              <option value="Kompos matang">Kompos matang</option>
-            </select>
+    function renderOperasional(el) {
+      const canVerify = ['ADMIN','SUPERVISOR'].includes(state.user.role);
+      el.innerHTML = `
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm">
+          <h3 class="text-sm font-extrabold text-gray-900 mb-3">Input Sampah Harian</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="col-span-2 sm:col-span-1"><label class="font-bold text-gray-600">Tanggal</label><input id="in-date" type="date" value="2026-12-19" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-200"/></div>
+            <div class="col-span-2 sm:col-span-3"><label class="font-bold text-gray-600">Sumber / Cluster</label><select id="in-source" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-200">${SOURCES.map(s=>`<option>${s}</option>`).join('')}</select></div>
+            <div><label class="font-bold text-gray-600">Organik (kg)</label><input id="in-org" type="number" min="0" value="0" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-200"/></div>
+            <div><label class="font-bold text-gray-600">Plastik (kg)</label><input id="in-plastik" type="number" min="0" value="0" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-200"/></div>
+            <div><label class="font-bold text-gray-600">Kertas (kg)</label><input id="in-kertas" type="number" min="0" value="0" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-200"/></div>
+            <div><label class="font-bold text-gray-600">Logam (kg)</label><input id="in-logam" type="number" min="0" value="0" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-200"/></div>
+            <div><label class="font-bold text-gray-600">Kaca (kg)</label><input id="in-kaca" type="number" min="0" value="0" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-200"/></div>
+            <div><label class="font-bold text-gray-600">Residu (kg)</label><input id="in-residu" type="number" min="0" value="0" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-200"/></div>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">Berat Produk Ditimbang (kg)</label>
-            <input id="wo-kg" type="number" step="0.1" min="0.1" required class="w-full px-3 py-2 rounded-xl border text-sm font-bold" />
-          </div>
-          <div class="flex gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl border text-xs font-bold">Batal</button>
-            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-tallasa-green text-white text-xs font-bold">Simpan & Selesai</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function saveWeighOutput(e, id) {
-      e.preventDefault();
-      const b = state.organicBatches.find(x => x.id === id);
-      if (!b) return;
-      b.outputType = document.getElementById('wo-type').value;
-      b.outputKg = Number(document.getElementById('wo-kg').value || 0);
-      b.status = 'Selesai';
-      addAuditLog('OUTPUT_ORG', `Produk ${id}: ${b.outputType} ${fmtKg(b.outputKg)}`);
-      saveState();
-      closeModal();
-      showToast(`Produk organik ${id} masuk stok.`, 'success');
-      renderApp();
-    }
-
-    /***********************************************************
-     * 11. VIEW: STOK & PENGELUARAN ANORGANIK
-     ***********************************************************/
-    function renderStok(container) {
-      const role = getCurrentRole();
-      const stock = computeAnorganikStock();
-      const labels = { plastik: 'Plastik', kertas: 'Kertas', logam: 'Logam', kaca: 'Botol Kaca' };
-
-      container.innerHTML = `
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
-          ${Object.keys(stock).map(cat => `
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-              <p class="text-[11px] font-bold uppercase text-tallasa-blue">${labels[cat]}</p>
-              <p class="text-2xl font-extrabold text-gray-900 mt-1">${fmtKg(stock[cat].akhir)}</p>
-              <div class="text-[10px] text-gray-500 mt-2 space-y-0.5">
-                <p>Awal: ${fmtNum(stock[cat].awal)} | Masuk: <b class="text-tallasa-green">+${fmtNum(stock[cat].masuk)}</b></p>
-                <p>Keluar: <b class="text-red-500">-${fmtNum(stock[cat].keluar)}</b> | Adj: ${fmtNum(stock[cat].penyesuaian)}</p>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-            <h3 class="text-sm font-extrabold text-gray-900 mb-3">Catat Pengeluaran / Penyesuaian</h3>
-            <form onsubmit="addStockTx(event)" class="space-y-3">
-              <div><label class="block text-xs font-bold mb-1">Tanggal</label><input id="stk-date" type="date" value="${todayISO()}" required class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm" /></div>
-              <div><label class="block text-xs font-bold mb-1">Kategori</label>
-                <select id="stk-cat" class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm">
-                  <option value="plastik">Plastik</option><option value="kertas">Kertas</option><option value="logam">Logam</option><option value="kaca">Botol Kaca</option>
-                </select>
-              </div>
-              <div><label class="block text-xs font-bold mb-1">Jenis Mutasi</label>
-                <select id="stk-type" class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm">
-                  <option value="KELUAR_JUAL">Keluar / Dijual</option>
-                  <option value="KELUAR_MANFAAT">Keluar / Dimanfaatkan</option>
-                  <option value="ADJUST_PLUS">Penyesuaian (+)</option>
-                  <option value="ADJUST_MINUS">Penyesuaian (−)</option>
-                </select>
-              </div>
-              <div><label class="block text-xs font-bold mb-1">Berat (kg)</label><input id="stk-qty" type="number" step="0.1" min="0.1" required class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm font-bold" /></div>
-              <div><label class="block text-xs font-bold mb-1">Keterangan</label><input id="stk-note" type="text" placeholder="Pembeli / alasan penyesuaian" required class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm" /></div>
-              <button type="submit" ${!role.canManageStock ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-tallasa-blue hover:bg-[#09567D] disabled:opacity-50 text-white text-xs font-bold">
-                Simpan Mutasi Stok
-              </button>
-            </form>
-          </div>
-
-          <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-gray-100 overflow-x-auto">
-            <h3 class="text-sm font-extrabold text-gray-900 mb-3">Riwayat Mutasi Stok</h3>
-            <table class="w-full text-xs text-left">
-              <thead>
-                <tr class="border-b text-gray-400 uppercase text-[10px]">
-                  <th class="py-2 pr-3">Tanggal</th><th class="py-2 pr-3">Kategori</th><th class="py-2 pr-3">Mutasi</th><th class="py-2 pr-3">Berat</th><th class="py-2">Keterangan</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y">
-                ${state.stockTransactions.map(t => `
-                  <tr>
-                    <td class="py-2.5 pr-3 whitespace-nowrap">${t.date}</td>
-                    <td class="py-2.5 pr-3 font-semibold uppercase">${t.category}</td>
-                    <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.type.includes('KELUAR') || t.type === 'ADJUST_MINUS' ? 'bg-red-50 text-red-600' : 'bg-tallasa-green-light text-tallasa-green'}">${t.type}</span></td>
-                    <td class="py-2.5 pr-3 font-bold">${fmtKg(t.qty)}</td>
-                    <td class="py-2.5 text-gray-600">${t.note}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-
-    function addStockTx(e) {
-      e.preventDefault();
-      const tx = {
-        id: 'STK-' + String(state.stockTransactions.length + 1).padStart(3, '0'),
-        date: document.getElementById('stk-date').value,
-        category: document.getElementById('stk-cat').value,
-        type: document.getElementById('stk-type').value,
-        qty: Number(document.getElementById('stk-qty').value || 0),
-        note: document.getElementById('stk-note').value,
-        by: getCurrentRole().label
-      };
-      state.stockTransactions.unshift(tx);
-      addAuditLog('STOK', `${tx.type} ${tx.category} ${fmtKg(tx.qty)}`);
-      saveState();
-      showToast('Mutasi stok anorganik tersimpan.', 'success');
-      renderApp();
-    }
-
-    /***********************************************************
-     * 12. VIEW: RESIDU & RITASI TPA
-     ***********************************************************/
-    function renderResidu(container) {
-      const role = getCurrentRole();
-      const r = computeResiduMetrics();
-
-      container.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 border-l-4 border-l-tallasa-gold">
-            <p class="text-[11px] font-bold uppercase text-gray-400">Residu Terbentuk (Verified)</p>
-            <p class="text-2xl font-extrabold text-gray-900 mt-1">${fmtKg(r.terbentuk)}</p>
-          </div>
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 border-l-4 border-l-tallasa-orange">
-            <p class="text-[11px] font-bold uppercase text-gray-400">Stok / Pending di Container</p>
-            <p class="text-2xl font-extrabold text-tallasa-orange mt-1">${fmtKg(r.pendingContainer)}</p>
-          </div>
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 border-l-4 border-l-tallasa-green">
-            <p class="text-[11px] font-bold uppercase text-gray-400">Residu Keluar ke TPA</p>
-            <p class="text-2xl font-extrabold text-tallasa-green mt-1">${fmtKg(r.keluarTPA)}</p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <button type="button" onclick="submitIntake('DRAFT')" class="px-4 py-2 rounded-xl border border-gray-300 text-xs font-bold">Simpan Draft</button>
+            <button type="button" onclick="submitIntake('SUBMITTED')" class="px-4 py-2 rounded-xl bg-tallasa-green text-white text-xs font-bold">Kirim Verifikasi</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-            <h3 class="text-sm font-extrabold text-gray-900 mb-3">Catat Ritasi Residu ke TPA</h3>
-            <form onsubmit="addResidueShipment(event)" class="space-y-3">
-              <div><label class="block text-xs font-bold mb-1">Tanggal Ritasi</label><input id="rst-date" type="date" value="${todayISO()}" required class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm" /></div>
-              <div><label class="block text-xs font-bold mb-1">Berat Keluar (kg)</label><input id="rst-kg" type="number" step="1" min="1" value="1500" required class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm font-bold" /></div>
-              <div><label class="block text-xs font-bold mb-1">Armada</label><input id="rst-fleet" type="text" value="Dump Truck DD-8821-XX" required class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm" /></div>
-              <div><label class="block text-xs font-bold mb-1">Driver</label><input id="rst-driver" type="text" value="Pak Hendra" required class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm" /></div>
-              <div><label class="block text-xs font-bold mb-1">Tujuan</label><input id="rst-dest" type="text" value="TPA Tamangapa" required class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm" /></div>
-              <button type="submit" ${!role.canManageStock ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-tallasa-gold hover:opacity-90 disabled:opacity-50 text-white text-xs font-bold">
-                + Catat Ritasi
-              </button>
-            </form>
-          </div>
-
-          <div class="lg:col-span-2 space-y-3">
-            ${state.residueShipments.map(s => `
-              <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <div class="flex items-center gap-2 mb-1">
-                    <span class="text-xs font-extrabold">${s.id}</span>
-                    <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${s.status === 'Selesai' ? 'bg-tallasa-green-light text-tallasa-green' : s.status === 'Diangkut' ? 'bg-tallasa-blue-light text-tallasa-blue' : 'bg-tallasa-orange-light text-tallasa-orange'}">${s.status}</span>
-                    <span class="text-xs text-gray-500">📅 ${s.date}</span>
-                  </div>
-                  <p class="text-xs text-gray-700 font-semibold">${fmtKg(s.weightKg)} → ${s.destination}</p>
-                  <p class="text-[11px] text-gray-500">${s.fleet} • Driver: ${s.driver}</p>
-                </div>
-                ${role.canManageStock && s.status !== 'Selesai' ? `
-                  <button onclick="advanceShipmentStatus('${s.id}')" class="px-3.5 py-2 rounded-xl bg-tallasa-green text-white text-xs font-bold">
-                    Tandai Selesai
-                  </button>
-                ` : ''}
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function addResidueShipment(e) {
-      e.preventDefault();
-      state.residueShipments.unshift({
-        id: 'RST-' + String(state.residueShipments.length + 1).padStart(3, '0'),
-        date: document.getElementById('rst-date').value,
-        weightKg: Number(document.getElementById('rst-kg').value || 0),
-        fleet: document.getElementById('rst-fleet').value,
-        driver: document.getElementById('rst-driver').value,
-        destination: document.getElementById('rst-dest').value,
-        status: 'Menunggu angkut'
-      });
-      saveState();
-      showToast('Ritasi residu berhasil dicatat.', 'success');
-      renderApp();
-    }
-
-    function advanceShipmentStatus(id) {
-      const s = state.residueShipments.find(x => x.id === id);
-      if (s) s.status = 'Selesai';
-      saveState();
-      showToast(`Ritasi ${id} selesai diangkut ke TPA.`, 'success');
-      renderApp();
-    }
-
-    function openThermalShipmentModal(id) {
-      const s = state.residueShipments.find(x => x.id === id);
-      if (!s) return;
-      const rawText = [
-        'TALLASA CITY - TPS 3R MOJONG',
-        'SURAT JALAN / TIKET RITASI TPA',
-        '--------------------------------',
-        `No. Ritasi: ${s.id}`,
-        `Tanggal   : ${s.date}`,
-        `Status    : ${s.status}`,
-        '--------------------------------',
-        `Armada    : ${s.fleet}`,
-        `Driver    : ${s.driver}`,
-        `Tujuan    : ${s.destination}`,
-        `Berat     : ${fmtKg(s.weightKg)}`,
-        '--------------------------------',
-        'TTD Pengelola       TTD Driver',
-        '',
-        '  (________)         (________)'
-      ].join('\n');
-
-      openModal(`
-        <div class="flex items-center justify-between mb-3 no-print">
-          <h3 class="font-extrabold text-sm text-gray-900">Surat Jalan Thermal • ${s.id}</h3>
-          <div class="flex items-center gap-1.5">
-            <button onclick="setThermalWidth('58')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold bg-gray-100 hover:bg-gray-200">58mm</button>
-            <button onclick="setThermalWidth('80')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold bg-gray-100 hover:bg-gray-200">80mm</button>
-            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-gray-100">✕</button>
-          </div>
-        </div>
-        <div id="thermal-preview" class="thermal-58 mx-auto bg-white border border-dashed border-gray-400 p-3 text-gray-900">
-          ${getThermalLogoHtml()}
-          <div class="whitespace-pre-wrap">${rawText}</div>
-        </div>
-        <p class="text-[10px] text-gray-500 mt-2 text-center no-print">
-          Tips HP Android (RP002N): Gunakan <b>Cetak Browser</b> (pilih RawBT / printer Bluetooth sistem) atau <b>Kirim ke RawBT</b>.
-        </p>
-        <div class="grid grid-cols-2 gap-2 mt-3 no-print">
-          <button onclick="printThermalNow()" class="py-2.5 rounded-xl bg-tallasa-green text-white text-xs font-bold">🖨 Cetak Browser</button>
-          <button onclick='sendToRawBT(${JSON.stringify(rawText)})' class="py-2.5 rounded-xl bg-tallasa-orange text-white text-xs font-bold">⚡ Kirim ke RawBT</button>
-          <button onclick='printViaBluetooth(${JSON.stringify(rawText)})' class="py-2.5 rounded-xl bg-gray-900 text-white text-xs font-bold">🔵 Web Bluetooth</button>
-          <button onclick='copyTextFallback(${JSON.stringify(rawText)})' class="py-2.5 rounded-xl bg-tallasa-blue text-white text-xs font-bold">📋 Salin Teks</button>
-        </div>
-      `);
-    }
-
-    function addIssue(e) {
-      e.preventDefault();
-      state.issues.unshift({
-        id: 'ISS-' + String(state.issues.length + 1).padStart(3, '0'),
-        date: todayISO(),
-        category: document.getElementById('iss-cat').value,
-        location: document.getElementById('iss-loc').value,
-        finding: document.getElementById('iss-find').value,
-        action: document.getElementById('iss-act').value,
-        pic: document.getElementById('iss-pic').value,
-        status: 'Open'
-      });
-      saveState();
-      showToast('Tiket kendala K3 berhasil dibuat.', 'success');
-      renderApp();
-    }
-
-    function updateIssueStatus(id, status) {
-      const i = state.issues.find(x => x.id === id);
-      if (i) i.status = status;
-      saveState();
-      showToast(`Status tiket ${id} diperbarui menjadi ${status}.`, 'info');
-      renderApp();
-    }
-
-    /***********************************************************
-     * 13. VIEW: KENDALA & K3 (Ticketing)
-     ***********************************************************/
-    function renderKendala(container) {
-      const role = getCurrentRole();
-      container.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-            <h3 class="text-sm font-extrabold text-gray-900 mb-3">Buat Tiket Kendala / K3</h3>
-            <form onsubmit="addIssue(event)" class="space-y-3">
-              <div><label class="block text-xs font-bold mb-1">Kategori</label>
-                <select id="iss-cat" class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm">
-                  ${ISSUE_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
-                </select>
-              </div>
-              <div><label class="block text-xs font-bold mb-1">Lokasi</label><input id="iss-loc" type="text" placeholder="Contoh: Bak Kompos A" required class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm" /></div>
-              <div><label class="block text-xs font-bold mb-1">Temuan</label><textarea id="iss-find" rows="2" required class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm"></textarea></div>
-              <div><label class="block text-xs font-bold mb-1">Tindakan Perbaikan</label><textarea id="iss-act" rows="2" required class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm"></textarea></div>
-              <div><label class="block text-xs font-bold mb-1">PIC</label><input id="iss-pic" type="text" value="Supervisor YPN" required class="w-full px-3 py-2 rounded-xl border bg-gray-50 text-sm" /></div>
-              <button type="submit" ${!role.canManageIssues ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-tallasa-orange hover:opacity-90 disabled:opacity-50 text-white text-xs font-bold">
-                + Buat Tiket K3
-              </button>
-            </form>
-          </div>
-
-          <div class="lg:col-span-2 space-y-3">
-            ${state.issues.map(i => {
-              const ageDays = calcDaysAgo(i.date);
-              const isOverdue = i.status !== 'Closed' && ageDays > 3;
-              return `
-                <div class="bg-white rounded-2xl p-4 shadow-sm border ${isOverdue ? 'border-red-300' : 'border-gray-100'}">
-                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="text-xs font-extrabold">${i.id}</span>
-                      <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700">${i.category}</span>
-                      <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${i.status === 'Closed' ? 'bg-tallasa-green-light text-tallasa-green' : i.status === 'In Progress' ? 'bg-tallasa-blue-light text-tallasa-blue' : 'bg-tallasa-orange-light text-tallasa-orange'}">${i.status}</span>
-                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isOverdue ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-500'}">
-                        ${isOverdue ? '⚠ SLA >3 hari (' + ageDays + ' hr)' : 'Umur: ' + ageDays + ' hr'}
-                      </span>
-                    </div>
-                    <span class="text-[11px] text-gray-400">📅 ${i.date} • ${i.location}</span>
-                  </div>
-                  <p class="text-xs font-semibold text-gray-800">${i.finding}</p>
-                  <p class="text-xs text-gray-500 mt-1">Tindakan: ${i.action} • PIC: <b>${i.pic}</b></p>
-                  ${role.canManageIssues && i.status !== 'Closed' ? `
-                    <div class="flex gap-2 mt-3 pt-2 border-t border-gray-50">
-                      ${i.status === 'Open' ? `<button onclick="updateIssueStatus('${i.id}','In Progress')" class="px-3 py-1 rounded-lg bg-tallasa-blue-light text-tallasa-blue text-[11px] font-bold">Proses</button>` : ''}
-                      <button onclick="updateIssueStatus('${i.id}','Closed')" class="px-3 py-1 rounded-lg bg-tallasa-green-light text-tallasa-green text-[11px] font-bold">Tutup Tiket (Closed)</button>
-                    </div>
-                  ` : ''}
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    /***********************************************************
-     * 14. VIEW: LAPORAN, AUDIT LOG & PROGRESS KONTRAK
-     ***********************************************************/
-    function renderLaporan(container) {
-      const verified = state.intakes.filter(i => i.status === 'VERIFIED' || i.status === 'LOCKED');
-      const cp = calcContractProgress(state.contractPeriod);
-
-      container.innerHTML = `
-        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100 mb-5 flex flex-wrap items-center justify-between gap-3 no-print">
-          <div>
-            <h3 class="text-sm font-extrabold text-gray-900">Ekspor & Cadangan Data</h3>
-            <p class="text-[11px] text-gray-500">Hanya mencakup data VERIFIED/LOCKED dan audit log lengkap</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="exportExcel()" class="px-4 py-2 rounded-xl bg-tallasa-green text-white text-xs font-bold hover:bg-tallasa-green-dark shadow-sm transition">
-              ↓ Ekspor Excel Rapi (.xls)
-            </button>
-            <button onclick="exportCSV()" class="px-4 py-2 rounded-xl border border-tallasa-green text-tallasa-green bg-tallasa-green-light hover:bg-tallasa-green hover:text-white text-xs font-bold transition">
-              ↓ CSV Mentah
-            </button>
-            <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-tallasa-blue text-white text-xs font-bold hover:bg-[#09567D]">
-              🖨 Cetak / PDF
-            </button>
-            <button onclick="exportAuditJSON()" class="px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-gray-800">
-              ↓ JSON Backup
-            </button>
-            <label class="px-4 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-xs font-bold text-gray-700 cursor-pointer">
-              ↑ Restore JSON
-              <input type="file" accept="application/json" onchange="importAuditJSON(this)" class="hidden" />
-            </label>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-sm font-extrabold text-gray-900">Kalkulator Progress Kontrak</h3>
-              <select onchange="state.contractPeriod=Number(this.value); saveState(); renderApp();" class="px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-bold">
-                ${Array.from({ length: 12 }, (_, idx) => `<option value="${idx + 1}" ${state.contractPeriod === idx + 1 ? 'selected' : ''}>Periode ${idx + 1}</option>`).join('')}
-              </select>
-            </div>
-            <div class="grid grid-cols-3 gap-3 text-center">
-              <div class="p-3 rounded-xl bg-gray-50">
-                <p class="text-[10px] font-bold text-gray-400 uppercase">Sebelumnya</p>
-                <p class="text-lg font-extrabold text-gray-800 mt-1">${cp.prev.toLocaleString('id-ID', { minimumFractionDigits: 2 })}%</p>
-              </div>
-              <div class="p-3 rounded-xl bg-tallasa-blue-light">
-                <p class="text-[10px] font-bold text-tallasa-blue uppercase">Saat Ini</p>
-                <p class="text-lg font-extrabold text-tallasa-blue mt-1">${cp.current.toLocaleString('id-ID', { minimumFractionDigits: 2 })}%</p>
-              </div>
-              <div class="p-3 rounded-xl bg-tallasa-gold-light">
-                <p class="text-[10px] font-bold text-tallasa-gold uppercase">Kumulatif</p>
-                <p class="text-lg font-extrabold text-tallasa-gold mt-1">${cp.cumulative.toLocaleString('id-ID', { minimumFractionDigits: 2 })}%</p>
-              </div>
-            </div>
-            <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden mt-4">
-              <div class="h-full bg-tallasa-gold rounded-full" style="width:${cp.cumulative}%"></div>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-            <h3 class="text-sm font-extrabold text-gray-900 mb-3">Audit Log Terbaru</h3>
-            <div class="space-y-2 max-h-44 overflow-y-auto pr-1">
-              ${state.auditLogs.slice(0, 12).map(log => `
-                <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-100 text-xs">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="font-bold text-tallasa-green">${log.action}</span>
-                    <span class="text-[10px] text-gray-400">${log.time}</span>
-                  </div>
-                  <p class="text-gray-700 mt-0.5">${log.detail}</p>
-                  <p class="text-[10px] text-gray-400">Oleh: ${log.user}</p>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 overflow-x-auto">
-          <h3 class="text-sm font-extrabold text-gray-900 mb-3">Rekap Transaksi Verified / Locked (${verified.length})</h3>
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm overflow-x-auto">
+          <h3 class="text-sm font-extrabold text-gray-900 mb-3">Daftar Transaksi & Verifikasi</h3>
           <table class="w-full text-xs text-left">
-            <thead>
-              <tr class="border-b text-gray-400 uppercase text-[10px]">
-                <th class="py-2 pr-3">ID</th><th class="py-2 pr-3">Tanggal</th><th class="py-2 pr-3">Sumber</th><th class="py-2 pr-3 text-right">Organik</th><th class="py-2 pr-3 text-right">Anorganik</th><th class="py-2 pr-3 text-right">Residu</th><th class="py-2 pr-3 text-right">Total</th><th class="py-2">Status</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y">
-              ${verified.map(i => `
-                <tr>
-                  <td class="py-2 pr-3 font-bold">${i.id}</td>
-                  <td class="py-2 pr-3 whitespace-nowrap">${i.date}</td>
-                  <td class="py-2 pr-3">${i.source}</td>
-                  <td class="py-2 pr-3 text-right">${fmtNum(i.organik)}</td>
-                  <td class="py-2 pr-3 text-right">${fmtNum(getIntakeAnorganik(i))}</td>
-                  <td class="py-2 pr-3 text-right">${fmtNum(i.residu)}</td>
-                  <td class="py-2 pr-3 text-right font-extrabold text-tallasa-green">${fmtKg(getIntakeTotal(i))}</td>
-                  <td class="py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-tallasa-green-light text-tallasa-green">${i.status}</span></td>
-                </tr>
-              `).join('')}
+            <thead><tr class="border-b border-gray-200 text-gray-500"><th class="py-2 pr-2">ID</th><th class="py-2 px-2">Tanggal</th><th class="py-2 px-2">Sumber</th><th class="py-2 px-2 text-right">Total</th><th class="py-2 px-2">Status</th><th class="py-2 pl-2 text-right">Aksi</th></tr></thead>
+            <tbody class="divide-y divide-gray-100">
+              ${state.intakes.map(r => `<tr>
+                <td class="py-2 pr-2 font-mono font-bold">${r.id}</td>
+                <td class="py-2 px-2">${r.date}</td>
+                <td class="py-2 px-2">${r.source}</td>
+                <td class="py-2 px-2 text-right font-bold">${fmt(r.total)} kg</td>
+                <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status==='VERIFIED'?'bg-tallasa-green-light text-tallasa-green':r.status==='LOCKED'?'bg-gray-200 text-gray-700':'bg-amber-100 text-amber-800'}">${r.status}</span></td>
+                <td class="py-2 pl-2 text-right space-x-1 whitespace-nowrap">
+                  ${canVerify && r.status==='SUBMITTED' ? `<button type="button" onclick="verifyIntake('${r.id}')" class="px-2 py-1 rounded-lg bg-tallasa-green text-white font-bold">Setujui</button>`:''}
+                  ${canVerify && r.status==='VERIFIED' ? `<button type="button" onclick="lockIntake('${r.id}')" class="px-2 py-1 rounded-lg bg-gray-700 text-white font-bold">Lock</button>`:''}
+                  <button type="button" onclick="openThermalIntakeModal('${r.id}')" class="px-2 py-1 rounded-lg bg-tallasa-blue text-white font-bold">🖨 Struk</button>
+                </td>
+              </tr>`).join('')}
             </tbody>
           </table>
         </div>
       `;
     }
 
-    function exportExcel() {
-      const verified = state.intakes.filter(i => i.status === 'VERIFIED' || i.status === 'LOCKED');
-      const totalOrg = verified.reduce((s, i) => s + Number(i.organik || 0), 0);
-      const totalPla = verified.reduce((s, i) => s + Number(i.plastik || 0), 0);
-      const totalKer = verified.reduce((s, i) => s + Number(i.kertas || 0), 0);
-      const totalLog = verified.reduce((s, i) => s + Number(i.logam || 0), 0);
-      const totalKac = verified.reduce((s, i) => s + Number(i.kaca || 0), 0);
-      const totalAnorg = totalPla + totalKer + totalLog + totalKac;
-      const totalRes = verified.reduce((s, i) => s + Number(i.residu || 0), 0);
-      const grandTotal = totalOrg + totalAnorg + totalRes;
-
-      const stock = computeAnorganikStock();
-      const residu = computeResiduMetrics();
-      const cp = calcContractProgress(state.contractPeriod);
-      const brand = (state.appSettings && state.appSettings.brandName) || 'TALLASA CITY';
-      const facility = (state.appSettings && state.appSettings.facilityName) || 'TPS 3R Mojong';
-
-      const rowsHtml = verified.map((i, idx) => {
-        const bg = idx % 2 === 1 ? '#F9FAFB' : '#FFFFFF';
-        return `
-          <tr style="background-color:${bg};">
-            <td style="border:1px solid #D1D5DB; padding:6px 8px; text-align:center;">${idx + 1}</td>
-            <td style="border:1px solid #D1D5DB; padding:6px 8px; font-weight:bold;">${i.id}</td>
-            <td style="border:1px solid #D1D5DB; padding:6px 8px; text-align:center;">${i.date}</td>
-            <td style="border:1px solid #D1D5DB; padding:6px 8px;">${i.source}</td>
-            <td style="border:1px solid #D1D5DB; padding:6px 8px; text-align:right;">${fmtNum(i.organik)}</td>
-            <td style="border:1px solid #D1D5DB; padding:6px 8px; text-align:right;">${fmtNum(i.plastik)}</td>
-            <td style="border:1px solid #D1D5DB; padding:6px 8px; text-align:right;">${fmtNum(i.kertas)}</td>
-            <td style="border:1px solid #D1D5DB; padding:6px 8px; text-align:right;">${fmtNum(i.logam)}</td>
-            <td style="border:1px solid #D1D5DB; padding:6px 8px; text-align:right;">${fmtNum(i.kaca)}</td>
-            <td style="border:1px solid #D1D5DB; padding:6px 8px; text-align:right;">${fmtNum(i.residu)}</td>
-            <td style="border:1px solid #D1D5DB; padding:6px 8px; text-align:right; font-weight:bold; background-color:#E9F2EC;">${fmtNum(getIntakeTotal(i))}</td>
-            <td style="border:1px solid #D1D5DB; padding:6px 8px; text-align:center;">${i.status}</td>
-            <td style="border:1px solid #D1D5DB; padding:6px 8px;">${i.operator || '-'}</td>
-          </tr>`;
-      }).join('');
-
-      const excelDoc = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:x="urn:schemas-microsoft-com:office:excel"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta charset="UTF-8" />
-          <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Laporan TWMS</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
-        </head>
-        <body style="font-family:Calibri, Arial, sans-serif; font-size:11pt; color:#1F2937;">
-          <table>
-            <tr>
-              <td colspan="13" style="font-size:16pt; font-weight:bold; color:#FFFFFF; background-color:#2D5A3D; padding:10px; text-align:center;">
-                ${brand} — TALLASA WASTE MANAGEMENT SYSTEM (TWMS)
-              </td>
-            </tr>
-            <tr>
-              <td colspan="13" style="font-size:12pt; font-weight:bold; color:#1F412B; background-color:#E9F2EC; padding:6px; text-align:center;">
-                LAPORAN REKAPITULASI OPERASIONAL ${facility.toUpperCase()} (DATA VERIFIED &amp; LOCKED)
-              </td>
-            </tr>
-            <tr>
-              <td colspan="13" style="font-size:10pt; color:#4B5563; padding:5px 8px; text-align:center;">
-                Tanggal Ekspor: ${todayISO()} (${nowTimestamp()}) &nbsp;|&nbsp; Diekspor oleh: ${getCurrentRole().label} &nbsp;|&nbsp; Periode Kontrak: ${cp.period} (${cp.cumulative.toLocaleString('id-ID', { minimumFractionDigits: 2 })}%)
-              </td>
-            </tr>
-            <tr><td colspan="13"></td></tr>
-
-            <!-- Header Ringkasan KPI -->
-            <tr style="background-color:#0D6E9E; color:#FFFFFF; font-weight:bold; text-align:center;">
-              <td colspan="3" style="border:1px solid #084E72; padding:6px;">TOTAL SAMPAH MASUK</td>
-              <td colspan="3" style="border:1px solid #084E72; padding:6px;">TOTAL ORGANIK</td>
-              <td colspan="3" style="border:1px solid #084E72; padding:6px;">TOTAL ANORGANIK</td>
-              <td colspan="2" style="border:1px solid #084E72; padding:6px;">TOTAL RESIDU</td>
-              <td colspan="2" style="border:1px solid #084E72; padding:6px;">RESIDU KE TPA</td>
-            </tr>
-            <tr style="background-color:#E6F2F8; font-weight:bold; font-size:12pt; text-align:center;">
-              <td colspan="3" style="border:1px solid #93C5FD; padding:8px;">${fmtKg(grandTotal)}</td>
-              <td colspan="3" style="border:1px solid #93C5FD; padding:8px; color:#2D5A3D;">${fmtKg(totalOrg)}</td>
-              <td colspan="3" style="border:1px solid #93C5FD; padding:8px; color:#0D6E9E;">${fmtKg(totalAnorg)}</td>
-              <td colspan="2" style="border:1px solid #93C5FD; padding:8px; color:#7A6B32;">${fmtKg(totalRes)}</td>
-              <td colspan="2" style="border:1px solid #93C5FD; padding:8px; color:#C85A2E;">${fmtKg(residu.keluarTPA)}</td>
-            </tr>
-            <tr><td colspan="13"></td></tr>
-
-            <!-- Tabel Transaksi Verified -->
-            <tr>
-              <td colspan="13" style="font-weight:bold; font-size:11pt; color:#1F412B; padding:4px 0;">
-                A. RINCIAN TRANSAKSI HARIAN VERIFIED / LOCKED
-              </td>
-            </tr>
-            <tr style="background-color:#2D5A3D; color:#FFFFFF; font-weight:bold; text-align:center;">
-              <th style="border:1px solid #1F412B; padding:8px;">No</th>
-              <th style="border:1px solid #1F412B; padding:8px;">ID</th>
-              <th style="border:1px solid #1F412B; padding:8px;">Tanggal</th>
-              <th style="border:1px solid #1F412B; padding:8px;">Sumber / Cluster</th>
-              <th style="border:1px solid #1F412B; padding:8px;">Organik (kg)</th>
-              <th style="border:1px solid #1F412B; padding:8px;">Plastik (kg)</th>
-              <th style="border:1px solid #1F412B; padding:8px;">Kertas (kg)</th>
-              <th style="border:1px solid #1F412B; padding:8px;">Logam (kg)</th>
-              <th style="border:1px solid #1F412B; padding:8px;">Kaca (kg)</th>
-              <th style="border:1px solid #1F412B; padding:8px;">Residu (kg)</th>
-              <th style="border:1px solid #1F412B; padding:8px;">Total (kg)</th>
-              <th style="border:1px solid #1F412B; padding:8px;">Status</th>
-              <th style="border:1px solid #1F412B; padding:8px;">Operator</th>
-            </tr>
-            ${rowsHtml}
-            <tr style="background-color:#F4F1E4; font-weight:bold;">
-              <td colspan="4" style="border:1px solid #7A6B32; padding:8px; text-align:right;">TOTAL KESELURUHAN</td>
-              <td style="border:1px solid #7A6B32; padding:8px; text-align:right;">${fmtNum(totalOrg)}</td>
-              <td style="border:1px solid #7A6B32; padding:8px; text-align:right;">${fmtNum(totalPla)}</td>
-              <td style="border:1px solid #7A6B32; padding:8px; text-align:right;">${fmtNum(totalKer)}</td>
-              <td style="border:1px solid #7A6B32; padding:8px; text-align:right;">${fmtNum(totalLog)}</td>
-              <td style="border:1px solid #7A6B32; padding:8px; text-align:right;">${fmtNum(totalKac)}</td>
-              <td style="border:1px solid #7A6B32; padding:8px; text-align:right;">${fmtNum(totalRes)}</td>
-              <td style="border:1px solid #7A6B32; padding:8px; text-align:right; color:#2D5A3D;">${fmtNum(grandTotal)}</td>
-              <td colspan="2" style="border:1px solid #7A6B32; padding:8px; text-align:center;">${verified.length} Transaksi</td>
-            </tr>
-            <tr><td colspan="13"></td></tr>
-
-            <!-- Ringkasan Stok Anorganik -->
-            <tr>
-              <td colspan="6" style="font-weight:bold; font-size:11pt; color:#0D6E9E; padding:4px 0;">
-                B. RINGKASAN STOK ANORGANIK (kg)
-              </td>
-            </tr>
-            <tr style="background-color:#0D6E9E; color:#FFFFFF; font-weight:bold; text-align:center;">
-              <th colspan="2" style="border:1px solid #084E72; padding:6px;">Kategori</th>
-              <th style="border:1px solid #084E72; padding:6px;">Stok Awal</th>
-              <th style="border:1px solid #084E72; padding:6px;">Masuk Verified</th>
-              <th style="border:1px solid #084E72; padding:6px;">Keluar</th>
-              <th style="border:1px solid #084E72; padding:6px;">Stok Akhir</th>
-            </tr>
-            ${['plastik', 'kertas', 'logam', 'kaca'].map(cat => `
-              <tr>
-                <td colspan="2" style="border:1px solid #D1D5DB; padding:6px 8px; font-weight:bold; text-transform:uppercase;">${cat}</td>
-                <td style="border:1px solid #D1D5DB; padding:6px 8px; text-align:right;">${fmtNum(stock[cat].awal)}</td>
-                <td style="border:1px solid #D1D5DB; padding:6px 8px; text-align:right;">${fmtNum(stock[cat].masuk)}</td>
-                <td style="border:1px solid #D1D5DB; padding:6px 8px; text-align:right;">${fmtNum(stock[cat].keluar)}</td>
-                <td style="border:1px solid #D1D5DB; padding:6px 8px; text-align:right; font-weight:bold; background-color:#E6F2F8;">${fmtNum(stock[cat].akhir)}</td>
-              </tr>
-            `).join('')}
-          </table>
-        </body>
-        </html>
-      `;
-
-      const blob = new Blob(['\ufeff' + excelDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `TWMS_Laporan_Resmi_${todayISO()}.xls`;
-      a.click();
-      URL.revokeObjectURL(url);
-      addAuditLog('EXPORT_EXCEL', `Mengunduh laporan Excel rapi (.xls) — ${verified.length} transaksi verified`);
+    function submitIntake(status) {
+      const date = document.getElementById('in-date').value || '2026-12-19';
+      const source = document.getElementById('in-source').value;
+      const g = id => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+      const organik=g('in-org'), plastik=g('in-plastik'), kertas=g('in-kertas'), logam=g('in-logam'), kaca=g('in-kaca'), residu=g('in-residu');
+      const total = organik+plastik+kertas+logam+kaca+residu;
+      if (total <= 0) { showToast('Total berat harus lebih dari 0 kg'); return; }
+      const id = 'IN-' + date.replace(/-/g,'') + '-' + String(state.intakes.length+1).padStart(2,'0');
+      const finalStatus = (state.isOffline && status==='SUBMITTED') ? 'PENDING_SYNC' : status;
+      state.intakes.unshift({ id, date, source, organik, plastik, kertas, logam, kaca, residu, total, status: finalStatus, operator: state.user.name });
       saveState();
-      showToast('File Excel rapi (.xls) berhasil diunduh!', 'success');
+      renderOperasional(document.getElementById('main-content'));
+      showToast(`Transaksi ${id} tersimpan (${finalStatus})`);
     }
 
-    function exportCSV() {
-      const verified = state.intakes.filter(i => i.status === 'VERIFIED' || i.status === 'LOCKED');
-      const header = ['ID', 'Tanggal', 'Sumber', 'Organik(kg)', 'Plastik(kg)', 'Kertas(kg)', 'Logam(kg)', 'Kaca(kg)', 'Residu(kg)', 'Total(kg)', 'Status'];
-      const rows = verified.map(i => [
-        i.id, i.date, `"${i.source}"`, i.organik, i.plastik, i.kertas, i.logam, i.kaca, i.residu, getIntakeTotal(i), i.status
-      ].join(','));
-      const csv = [header.join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'TWMS_Laporan_Verified_Des2026.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('File CSV berhasil diunduh.', 'success');
+    function verifyIntake(id) {
+      const r = state.intakes.find(x => x.id === id);
+      if (r) { r.status = 'VERIFIED'; saveState(); renderOperasional(document.getElementById('main-content')); showToast(id + ' disetujui (VERIFIED)'); }
     }
 
-    function exportAuditJSON() {
-      const payload = {
-        app: 'TWMS - Tallasa Waste Management System',
-        facility: 'TPS 3R Mojong - Tallasa City',
-        exportedAt: new Date().toISOString(),
-        data: state
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `TWMS_Audit_Backup_${todayISO()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      addAuditLog('BACKUP', 'Mengunduh Paket Audit JSON Backup');
-      saveState();
-      showToast('Paket Audit JSON Backup berhasil diunduh.', 'success');
+    function lockIntake(id) {
+      const r = state.intakes.find(x => x.id === id);
+      if (r) { r.status = 'LOCKED'; saveState(); renderOperasional(document.getElementById('main-content')); showToast(id + ' dikunci (LOCKED)'); }
     }
 
-    function importAuditJSON(input) {
-      const file = input.files && input.files[0];
+    function renderOrganik(el) {
+      el.innerHTML = `<div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm">
+        <h3 class="text-sm font-extrabold mb-3">Batch Pengolahan Organik</h3>
+        <div class="space-y-2">${state.batches.map(b => `<div class="p-3 rounded-xl bg-tallasa-green-light flex justify-between items-center text-xs">
+          <div><p class="font-bold">${b.id} • ${b.method}</p><p class="text-gray-600">${b.location} • Input: ${fmt(b.inputKg)} kg</p></div>
+          <span class="px-2 py-1 rounded-lg bg-white font-bold text-tallasa-green">${b.status}</span>
+        </div>`).join('')}</div>
+      </div>`;
+    }
+
+    function renderStok(el) {
+      const v = state.intakes.filter(r => r.status==='VERIFIED' || r.status==='LOCKED');
+      const s = { Plastik: v.reduce((a,b)=>a+b.plastik,0), Kertas: v.reduce((a,b)=>a+b.kertas,0), Logam: v.reduce((a,b)=>a+b.logam,0), 'Botol Kaca': v.reduce((a,b)=>a+b.kaca,0) };
+      state.stockOut.forEach(o => { if (s[o.category] !== undefined) s[o.category] -= o.qty; });
+      el.innerHTML = `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        ${Object.entries(s).map(([k,val]) => `<div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm"><p class="text-xs font-bold text-gray-500">${k}</p><p class="text-xl font-extrabold text-tallasa-blue mt-1">${fmt(val)} kg</p></div>`).join('')}
+      </div>`;
+    }
+
+    function renderResidu(el) {
+      el.innerHTML = `<div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm">
+        <h3 class="text-sm font-extrabold mb-3">Riwayat Ritasi Residu ke TPA</h3>
+        <div class="space-y-2">${state.shipments.map(s => `<div class="p-3 rounded-xl bg-orange-50 flex justify-between items-center text-xs">
+          <div><p class="font-bold">${s.id} • ${s.destination}</p><p class="text-gray-600">${s.truck} (${s.driver}) • ${fmt(s.weight)} kg</p></div>
+          <span class="px-2 py-1 rounded-lg bg-white font-bold text-tallasa-orange">${s.status}</span>
+        </div>`).join('')}</div>
+      </div>`;
+    }
+
+    function renderKendala(el) {
+      el.innerHTML = `<div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm">
+        <h3 class="text-sm font-extrabold mb-3">Daftar Kendala & K3</h3>
+        <div class="space-y-2">${state.issues.map(i => `<div class="p-3 rounded-xl border border-gray-200 flex justify-between items-center text-xs">
+          <div><p class="font-bold">${i.id} • ${i.category} (${i.location})</p><p class="text-gray-600">${i.desc}</p></div>
+          <span class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold">${i.status}</span>
+        </div>`).join('')}</div>
+      </div>`;
+    }
+
+    function renderLaporan(el) {
+      const pct = Math.min(100, (15.54 + (state.contractPeriod - 1) * 7.67)).toFixed(2);
+      el.innerHTML = `
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-gray-900">Ekspor Laporan Profesional</h3>
+              <p class="text-xs text-gray-500">Hanya menghitung data berstatus VERIFIED / LOCKED.</p>
+            </div>
+            <button type="button" onclick="exportExcel()" class="px-4 py-2 rounded-xl bg-tallasa-green text-white text-xs font-bold shadow-sm">↓ Ekspor Excel Rapi (.xls)</button>
+          </div>
+          <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center gap-3">
+            <label class="text-xs font-bold text-gray-600">Periode Kontrak (1–12):</label>
+            <select onchange="state.contractPeriod=Number(this.value);saveState();renderLaporan(document.getElementById('main-content'));" class="px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-bold">
+              ${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${state.contractPeriod===i+1?'selected':''}>Periode ${i+1}</option>`).join('')}
+            </select>
+            <span class="text-sm font-extrabold text-tallasa-gold">Kumulatif: ${pct}%</span>
+          </div>
+        </div>`;
+    }
+
+    function renderPengaturan(el) {
+      const s = state.settings;
+      el.innerHTML = `
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm max-w-xl space-y-4">
+          <h3 class="text-sm font-extrabold text-gray-900">Pengaturan Identitas & Logo Aplikasi</h3>
+          <div class="flex items-center gap-4">
+            <div class="w-20 h-20 rounded-2xl border border-gray-200 bg-gray-50 flex items-center justify-center p-2">${logoHtml('w-full h-full')}</div>
+            <div class="space-y-2">
+              <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="text-xs"/>
+              <button type="button" onclick="resetLogo()" class="block px-3 py-1 rounded-lg border border-gray-200 text-[11px] font-bold text-gray-600">Reset ke Logo SVG Bawaan</button>
+            </div>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div><label class="font-bold text-gray-600">Nama Kawasan / Brand</label><input id="set-brand" value="${s.brandName}" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-200"/></div>
+            <div><label class="font-bold text-gray-600">Tagline</label><input id="set-tag" value="${s.tagline}" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-200"/></div>
+            <div><label class="font-bold text-gray-600">Nama Fasilitas</label><input id="set-fac" value="${s.facility}" class="mt-1 w-full px-3 py-2 rounded-xl border border-gray-200"/></div>
+          </div>
+          <button type="button" onclick="saveBrandSettings()" class="px-4 py-2 rounded-xl bg-tallasa-green text-white text-xs font-bold">Simpan Pengaturan</button>
+        </div>`;
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          const nextState = parsed.data ? parsed.data : parsed;
-          if (!nextState.intakes || !nextState.auditLogs) {
-            throw new Error('Struktur JSON tidak valid');
-          }
-          const keepUser = state.currentUser;
-          state = { ...getDefaultState(), ...nextState, currentUser: keepUser };
-          saveState();
-          showToast('Data berhasil dipulihkan dari JSON Backup!', 'success');
-          renderApp();
-        } catch (err) {
-          showToast('Gagal memulihkan JSON Backup: ' + err.message, 'error');
-        }
-        input.value = '';
+      reader.onload = ev => {
+        state.settings.logoDataUrl = ev.target.result;
+        saveState();
+        applyBrandSettings();
+        renderPengaturan(document.getElementById('main-content'));
+        showToast('Logo kustom berhasil disimpan!');
       };
-      reader.readAsText(file);
+      reader.readAsDataURL(file);
     }
 
-    // Boot Application
-    window.addEventListener('load', () => {
-      renderApp();
-    });
+    function resetLogo() {
+      state.settings.logoDataUrl = null;
+      saveState();
+      applyBrandSettings();
+      renderPengaturan(document.getElementById('main-content'));
+      showToast('Logo dikembalikan ke SVG bawaan');
+    }
+
+    function saveBrandSettings() {
+      state.settings.brandName = document.getElementById('set-brand').value || 'TALLASA CITY';
+      state.settings.tagline = document.getElementById('set-tag').value || 'HEART OF THE EAST';
+      state.settings.facility = document.getElementById('set-fac').value || 'TWMS • TPS 3R Mojong';
+      saveState();
+      applyBrandSettings();
+      showToast('Pengaturan aplikasi diperbarui');
+    }
+
+    function exportExcel() {
+      const rows = state.intakes.filter(r => r.status==='VERIFIED' || r.status==='LOCKED');
+      const totalAll = rows.reduce((a,b)=>a+b.total,0);
+      const html = `<html><head><meta charset="utf-8"></head><body>
+        <table border="1" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px;">
+          <tr><th colspan="9" style="background:#4A6B53;color:#fff;font-size:14px;padding:8px;">LAPORAN OPERASIONAL TWMS - TPS 3R MOJONG (${state.settings.brandName})</th></tr>
+          <tr style="background:#EEF3EF;font-weight:bold;"><th>ID</th><th>Tanggal</th><th>Sumber</th><th>Organik</th><th>Plastik</th><th>Kertas</th><th>Logam</th><th>Kaca</th><th>Total (kg)</th></tr>
+          ${rows.map(r=>`<tr><td>${r.id}</td><td>${r.date}</td><td>${r.source}</td><td>${r.organik}</td><td>${r.plastik}</td><td>${r.kertas}</td><td>${r.logam}</td><td>${r.kaca}</td><td><b>${r.total}</b></td></tr>`).join('')}
+          <tr style="background:#F7F4EA;font-weight:bold;"><td colspan="8" align="right">TOTAL KESELURUHAN</td><td>${totalAll}</td></tr>
+        </table></body></html>`;
+      const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Laporan_TWMS_Tallasa_City.xls';
+      a.click();
+      showToast('Excel rapi (.xls) berhasil diunduh');
+    }
+
+    function openThermalIntakeModal(id) {
+      const r = state.intakes.find(x => x.id === id);
+      if (!r) return;
+      currentThermalText = `${state.settings.brandName}\n${state.settings.facility}\n------------------------\nBUKTI TIMBANG HARIAN\nID     : ${r.id}\nTgl    : ${r.date}\nSumber : ${r.source}\nStatus : ${r.status}\n------------------------\nOrganik: ${fmt(r.organik)} kg\nPlastik: ${fmt(r.plastik)} kg\nKertas : ${fmt(r.kertas)} kg\nLogam  : ${fmt(r.logam)} kg\nKaca   : ${fmt(r.kaca)} kg\nResidu : ${fmt(r.residu)} kg\n------------------------\nTOTAL  : ${fmt(r.total)} kg\n\nTerima kasih telah memilah\nsampah di Tallasa City.\n\n`;
+      document.getElementById('thermal-print-area').innerHTML = `
+        <div style="text-align:center;margin-bottom:6px;">
+          <div style="display:flex;justify-content:center;margin-bottom:4px;">${logoHtml('h-12 w-auto')}</div>
+          <div style="font-weight:bold;font-size:13px;">${state.settings.brandName}</div>
+          <div style="font-size:10px;">${state.settings.facility}</div>
+        </div>
+        <pre style="white-space:pre-wrap;margin:0;font-size:10px;">${currentThermalText.split('\n').slice(2).join('\n')}</pre>`;
+      document.getElementById('thermal-modal').classList.remove('hidden');
+    }
+
+    function closeThermalModal() { document.getElementById('thermal-modal').classList.add('hidden'); }
+    function setPaperWidth(w) {
+      document.getElementById('thermal-print-area').style.maxWidth = w;
+      document.getElementById('btn-58mm').className = `flex-1 py-1.5 rounded-lg text-xs font-bold ${w==='58mm'?'bg-tallasa-green text-white':'bg-gray-100 text-gray-700'}`;
+      document.getElementById('btn-80mm').className = `flex-1 py-1.5 rounded-lg text-xs font-bold ${w==='80mm'?'bg-tallasa-green text-white':'bg-gray-100 text-gray-700'}`;
+    }
+    function copyThermalText() {
+      const ta = document.createElement('textarea');
+      ta.value = currentThermalText; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      showToast('Teks struk disalin!');
+    }
+    function sendToRawBT() {
+      const b64 = btoa(unescape(encodeURIComponent(currentThermalText)));
+      window.location.href = 'rawbt:base64,' + b64;
+    }
+    async function printViaBluetooth() {
+      if (!navigator.bluetooth) { showToast('Browser ini tidak mendukung Web Bluetooth. Gunakan Cetak Browser / RawBT.'); return; }
+      try {
+        const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb'] });
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
+        const char = (await service.getCharacteristics())[0];
+        const enc = new TextEncoder().encode(currentThermalText + '\n\n\n');
+        await char.writeValue(enc);
+        showToast('Struk terkirim ke printer Bluetooth!');
+      } catch (e) {
+        showToast('Koneksi Bluetooth dibatalkan atau gunakan RawBT.');
+      }
+    }
+
+    renderApp();
   </script>
 </body>
 </html>
