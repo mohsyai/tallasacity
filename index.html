@@ -342,6 +342,14 @@ function addAuditLog(action, detail) {
 function fmt(n) { return Number(n || 0).toLocaleString('id-ID'); }
 function canEdit() { return ['ADMIN', 'SUPERVISOR', 'OPERATOR'].includes(currentRole); }
 function canModifyOrDelete() { return ['ADMIN', 'SUPERVISOR'].includes(currentRole); }
+function filterTableRows(input, tableId) {
+  const q = (input.value || '').toLowerCase().trim();
+  const tbody = document.querySelector(`#${tableId} tbody`);
+  if (!tbody) return;
+  [...tbody.querySelectorAll('tr')].forEach(tr => {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
 function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
@@ -669,8 +677,11 @@ function renderOperasional(mc) {
       </div>
 
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-        <h4 class="text-sm font-bold text-slate-800 mb-3">Daftar Transaksi Harian</h4>
-        <table class="w-full text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h4 class="text-sm font-bold text-slate-800">Daftar Transaksi Harian</h4>
+          <input type="search" oninput="filterTableRows(this,'tbl-operasional')" placeholder="🔍 Cari ID, tgl, cluster, petugas, status..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none"/>
+        </div>
+        <table id="tbl-operasional" class="w-full text-xs">
           <thead class="bg-slate-50 text-slate-600">
             <tr>
               <th class="p-2.5 text-left">ID / Tgl</th>
@@ -795,8 +806,11 @@ function renderPetugas(mc) {
       </div>
 
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-        <h4 class="text-sm font-bold text-slate-800 mb-3">Daftar Pengguna & Karyawan Terdaftar</h4>
-        <table class="w-full text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h4 class="text-sm font-bold text-slate-800">Daftar Pengguna & Karyawan Terdaftar</h4>
+          <input type="search" oninput="filterTableRows(this,'tbl-petugas')" placeholder="🔍 Cari nama, role, NIK, WA, username..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none"/>
+        </div>
+        <table id="tbl-petugas" class="w-full text-xs">
           <thead class="bg-slate-50 text-slate-600">
             <tr>
               <th class="p-2.5 text-left">Nama / Role</th>
@@ -924,7 +938,11 @@ function renderOrganik(mc) {
         </form>
       </div>
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-        <table class="w-full text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h4 class="text-sm font-bold text-slate-800">Riwayat Batch Pengolahan Organik</h4>
+          <input type="search" oninput="filterTableRows(this,'tbl-organik')" placeholder="🔍 Cari Batch ID, metode, lokasi, status..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none"/>
+        </div>
+        <table id="tbl-organik" class="w-full text-xs">
           <thead class="bg-slate-50"><tr><th class="p-2.5 text-left">Batch ID</th><th class="p-2.5 text-left">Metode</th><th class="p-2.5 text-left">Lokasi</th><th class="p-2.5 text-right">Input (kg)</th><th class="p-2.5 text-right">Panen (kg)</th><th class="p-2.5 text-center">Status</th><th class="p-2.5 text-right">Aksi</th></tr></thead>
           <tbody class="divide-y divide-slate-100">
             ${state.organicBatches.map(b => `<tr>
@@ -1062,8 +1080,11 @@ function renderAnorganik(mc) {
       </div>` : ''}
 
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-        <h4 class="text-sm font-bold text-slate-800 mb-3">Riwayat Pengeluaran & Penyesuaian Stok Anorganik</h4>
-        <table class="w-full text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h4 class="text-sm font-bold text-slate-800">Riwayat Pengeluaran & Penyesuaian Stok Anorganik</h4>
+          <input type="search" oninput="filterTableRows(this,'tbl-anorganik')" placeholder="🔍 Cari ID, kategori, pengepul, status..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sky-600 outline-none"/>
+        </div>
+        <table id="tbl-anorganik" class="w-full text-xs">
           <thead class="bg-slate-50 text-slate-600">
             <tr>
               <th class="p-2.5 text-left">ID / Tgl</th>
@@ -1289,7 +1310,11 @@ function renderResidu(mc) {
         <button type="submit" class="py-2 rounded-xl bg-amber-600 text-white font-bold text-sm">+ Catat Ritasi</button>
       </form>
       <div class="bg-white p-4 rounded-2xl border shadow-sm overflow-x-auto">
-        <table class="w-full text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h4 class="text-sm font-bold text-slate-800">Riwayat Ritasi Residu TPA</h4>
+          <input type="search" oninput="filterTableRows(this,'tbl-residu')" placeholder="🔍 Cari ID, tgl, nopol, driver, status..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-amber-600 outline-none"/>
+        </div>
+        <table id="tbl-residu" class="w-full text-xs">
           <thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / Tgl</th><th class="p-2.5 text-left">Armada</th><th class="p-2.5 text-right">Berat</th><th class="p-2.5 text-center">Status</th>${canModifyOrDelete() ? `<th class="p-2.5 text-right">Aksi</th>` : ''}</tr></thead>
           <tbody class="divide-y">
             ${state.residueShipments.map(r => `<tr>
@@ -1336,7 +1361,11 @@ function renderKendala(mc) {
         <button type="submit" class="py-2 rounded-xl bg-rose-600 text-white font-bold text-sm">+ Lapor K3</button>
       </form>` : ''}
       <div class="bg-white p-4 rounded-2xl border shadow-sm overflow-x-auto">
-        <table class="w-full text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h4 class="text-sm font-bold text-slate-800">Daftar Tiket Kendala & K3</h4>
+          <input type="search" oninput="filterTableRows(this,'tbl-kendala')" placeholder="🔍 Cari tiket, kategori, lokasi, temuan..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-rose-600 outline-none"/>
+        </div>
+        <table id="tbl-kendala" class="w-full text-xs">
           <thead class="bg-slate-50"><tr><th class="p-2.5 text-left">Tiket</th><th class="p-2.5 text-left">Kategori</th><th class="p-2.5 text-left">Temuan</th><th class="p-2.5 text-center">Status</th><th class="p-2.5 text-right">Aksi</th></tr></thead>
           <tbody class="divide-y">
             ${state.issues.map(i => `<tr>
@@ -1447,9 +1476,12 @@ function renderLaporan(mc) {
 
       <!-- Tabel Rekap Transaksi Verified -->
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-        <h4 class="text-sm sm:text-base font-bold text-slate-800">Rincian Rekapitulasi Transaksi Verified</h4>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-sm sm:text-base font-bold text-slate-800">Rincian Rekapitulasi Transaksi Verified</h4>
+          <input type="search" oninput="filterTableRows(this,'tbl-laporan')" placeholder="🔍 Cari ID, tanggal, sumber, status..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none"/>
+        </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-xs">
+          <table id="tbl-laporan" class="w-full text-xs">
             <thead class="bg-emerald-900 text-white">
               <tr>
                 <th class="text-left p-2.5 rounded-l-lg">ID Transaksi</th>
