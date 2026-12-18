@@ -315,6 +315,7 @@ const DEFAULT_SVG_LOGO = (cls = 'w-10 h-10') => `
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: '📊', roles: ['ADMIN','SUPERVISOR','OPERATOR','MANAGEMENT'] },
+  { id: 'owner', label: 'Owner View (ESG)', icon: '👑', roles: ['ADMIN','MANAGEMENT'] },
   { id: 'operasional', label: 'Operasional Harian', icon: '⚖️', roles: ['ADMIN','SUPERVISOR','OPERATOR'] },
   { id: 'organik', label: 'Pengolahan Organik', icon: '🪱', roles: ['ADMIN','SUPERVISOR','OPERATOR'] },
   { id: 'anorganik', label: 'Stok Anorganik', icon: '♻️', roles: ['ADMIN','SUPERVISOR','OPERATOR','MANAGEMENT'] },
@@ -536,6 +537,7 @@ function renderCurrentTab() {
   const meta = NAV_ITEMS.find(n => n.id === currentTab) || NAV_ITEMS[0];
   if (titleEl) titleEl.textContent = meta.label;
   if (currentTab === 'dashboard') return renderDashboard(mc);
+  if (currentTab === 'owner') return renderOwnerView(mc);
   if (currentTab === 'operasional') return renderOperasional(mc);
   if (currentTab === 'organik') return renderOrganik(mc);
   if (currentTab === 'anorganik') return renderAnorganik(mc);
@@ -637,6 +639,116 @@ function renderPublicPortal() {
 }
 
 /* ==================== 1. DASHBOARD ==================== */
+function renderOwnerView(mc) {
+  const verified = state.intakes.filter(i => ['VERIFIED', 'LOCKED'].includes(i.status));
+  const totOrg = verified.reduce((a, b) => a + b.organik, 0);
+  const totAnorg = verified.reduce((a, b) => a + b.plastik + b.kertas + b.logam + b.kaca, 0);
+  const totRes = verified.reduce((a, b) => a + b.residu, 0);
+  const totAll = totOrg + totAnorg + totRes;
+  const diverted = totOrg + totAnorg;
+  const diversionPct = totAll ? Math.round((diverted / totAll) * 100) : 0;
+
+  const keluarTpa = state.residueShipments.filter(r => r.status === 'SELESAI').reduce((a, b) => a + b.weightKg, 0);
+  const pendingRes = Math.max(0, totRes - keluarTpa);
+  const totalOpexTpa = state.residueShipments.reduce((a, r) => a + (Number(r.costRetribusi||0) + Number(r.costBbm||0) + Number(r.costSewa||0)), 0);
+  const k3Open = state.issues.filter(i => i.status !== 'CLOSED').length;
+  const lockedCount = state.intakes.filter(i => i.status === 'LOCKED').length;
+  const compliancePct = state.intakes.length ? Math.round((verified.length / state.intakes.length) * 100) : 0;
+
+  const clusterMap = {};
+  verified.forEach(i => {
+    clusterMap[i.source] = (clusterMap[i.source] || 0) + Number(i.total || 0);
+  });
+  const clusterRows = Object.entries(clusterMap).sort((a, b) => b[1] - a[1]);
+
+  mc.innerHTML = `
+    <div class="animate-in space-y-5">
+      <!-- Hero ESG & Dampak Lingkungan -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-emerald-950 to-teal-900 text-white p-6 sm:p-8 shadow-lg">
+        <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-emerald-400/20 blur-3xl"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-wider text-emerald-200">
+              👑 Executive Summary • Owner View
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              ${diversionPct}% Sampah Kawasan Berhasil Dialihkan dari TPA
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed">
+              Sebanyak <b>${fmt(diverted)} kg</b> dari total <b>${fmt(totAll)} kg</b> sampah terverifikasi telah dipilah menjadi Organik &amp; Anorganik bernilai — memperkuat citra hijau Tallasa City.
+            </p>
+          </div>
+          <div class="shrink-0 bg-white/10 border border-white/15 backdrop-blur rounded-2xl p-5 min-w-[210px] text-center">
+            <div class="text-xs text-emerald-200 font-semibold">Indeks Pengalihan TPA</div>
+            <div class="text-4xl font-extrabold tracking-tight mt-1">${diversionPct}%</div>
+            <div class="w-full h-2.5 rounded-full bg-white/15 overflow-hidden mt-3">
+              <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300" style="width:${diversionPct}%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Kartu Strategis Owner -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm card-elevated">
+          <div class="text-xs font-semibold text-slate-500">Biaya OPEX Ritasi TPA</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">${fmtRp(totalOpexTpa)}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${state.residueShipments.length} ritasi tercatat</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm card-elevated">
+          <div class="text-xs font-semibold text-slate-500">Residu Pending di Container</div>
+          <div class="text-xl sm:text-2xl font-extrabold ${pendingRes > 100 ? 'text-rose-600' : 'text-amber-700'} mt-1">${fmt(pendingRes)} kg</div>
+          <div class="text-[11px] text-slate-500 mt-1">${pendingRes > 100 ? 'Perlu dijadwalkan angkut' : 'Kondisi aman & terkendali'}</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm card-elevated">
+          <div class="text-xs font-semibold text-slate-500">Risiko Komplain / K3 Aktif</div>
+          <div class="text-xl sm:text-2xl font-extrabold ${k3Open > 0 ? 'text-rose-600' : 'text-emerald-700'} mt-1">${fmt(k3Open)} Tiket</div>
+          <div class="text-[11px] text-slate-500 mt-1">${k3Open > 0 ? 'Sedang ditindaklanjuti SPV' : 'Tidak ada kendala terbuka'}</div>
+        </div>
+        <div class="bg-emerald-800 text-white p-5 rounded-2xl shadow-sm card-elevated">
+          <div class="text-xs font-semibold opacity-80">Kepatuhan Data Verified</div>
+          <div class="text-xl sm:text-2xl font-extrabold mt-1">${compliancePct}%</div>
+          <div class="text-[11px] text-emerald-200 mt-1">${verified.length} verified • ${lockedCount} locked</div>
+        </div>
+      </div>
+
+      <!-- Kontribusi Cluster & Aksi Cepat -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-800">Kontribusi Timbulan per Cluster / Sumber</h3>
+          <div class="space-y-3">
+            ${clusterRows.map(([name, kg]) => {
+              const p = totAll ? Math.round((kg / totAll) * 100) : 0;
+              return `
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs font-semibold">
+                    <span class="text-slate-700">${name}</span>
+                    <span class="text-slate-900">${fmt(kg)} kg <span class="text-slate-400">(${p}%)</span></span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full rounded-full bg-emerald-600" style="width:${p}%"></div>
+                  </div>
+                </div>`;
+            }).join('') || `<div class="text-xs text-slate-400 py-4 text-center">Belum ada data cluster terverifikasi.</div>`}
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-800">Akses Cepat Laporan Owner</h3>
+          <button onclick="switchTab('laporan')" class="w-full p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-left text-xs font-bold text-emerald-900 transition">
+            📑 Buka Laporan &amp; Progress Kontrak →
+          </button>
+          <button onclick="switchTab('residu')" class="w-full p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left text-xs font-bold text-amber-900 transition">
+            🚛 Pantau Biaya Ritasi TPA →
+          </button>
+          <button onclick="switchTab('kendala')" class="w-full p-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-left text-xs font-bold text-rose-900 transition">
+            🦺 Cek Status Kendala &amp; K3 →
+          </button>
+        </div>
+      </div>
+    </div>`;
+}
+
 function renderDashboard(mc) {
   const verified = state.intakes.filter(i => ['VERIFIED', 'LOCKED'].includes(i.status));
   const totOrg = verified.reduce((a, b) => a + b.organik, 0);
@@ -687,6 +799,142 @@ function renderDashboard(mc) {
       options: { responsive: true, maintainAspectRatio: false }
     });
   }
+}
+
+/* ==================== 1B. EXECUTIVE SUMMARY (OWNER VIEW) ==================== */
+function renderOwnerView(mc) {
+  const verified = state.intakes.filter(i => ['VERIFIED', 'LOCKED'].includes(i.status));
+  const totOrg = verified.reduce((a, b) => a + b.organik, 0);
+  const totAnorg = verified.reduce((a, b) => a + b.plastik + b.kertas + b.logam + b.kaca, 0);
+  const totRes = verified.reduce((a, b) => a + b.residu, 0);
+  const totAll = totOrg + totAnorg + totRes;
+  const divertedKg = totOrg + totAnorg;
+  const diversionPct = totAll ? Math.round((divertedKg / totAll) * 100) : 0;
+
+  const ritasiCost = state.residueShipments.reduce((a, r) => a + Number(r.costRetribusi||0) + Number(r.costBbm||0) + Number(r.costSewa||0), 0);
+  const keluarResidu = state.residueShipments.filter(r => r.status === 'SELESAI').reduce((a, b) => a + b.weightKg, 0);
+  const pendingResidu = Math.max(0, totRes - keluarResidu);
+  const k3Open = state.issues.filter(i => i.status !== 'CLOSED').length;
+  const waitVer = state.intakes.filter(i => i.status === 'SUBMITTED').length;
+
+  // Hitung Ranking Cluster (semakin kecil % residu = semakin baik)
+  const clusterMap = {};
+  verified.forEach(i => {
+    if (!clusterMap[i.source]) clusterMap[i.source] = { total: 0, residu: 0, dipilah: 0 };
+    const anorg = (i.plastik||0) + (i.kertas||0) + (i.logam||0) + (i.kaca||0);
+    clusterMap[i.source].total += i.total;
+    clusterMap[i.source].residu += i.residu;
+    clusterMap[i.source].dipilah += i.organik + anorg;
+  });
+  const ranking = Object.entries(clusterMap)
+    .map(([name, d]) => ({ name, ...d, pctDivert: d.total ? Math.round((d.dipilah / d.total) * 100) : 0 }))
+    .sort((a, b) => b.pctDivert - a.pctDivert);
+
+  const slaBadge = (ok, warn) => ok
+    ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">● HIJAU (Aman)</span>'
+    : warn
+    ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">● KUNING (Pantau)</span>'
+    : '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold">● MERAH (Tindak)</span>';
+
+  window._ownerSummaryText = [
+    `*RINGKASAN EKSEKUTIF TWMS — ${state.settings.brandName}*`,
+    `Fasilitas: ${state.settings.facilityName}`,
+    `• Total Sampah Terverifikasi: ${fmt(totAll)} kg`,
+    `• Berhasil Dialihkan dari TPA: ${fmt(divertedKg)} kg (${diversionPct}%)`,
+    `• Residu TPA: ${fmt(totRes)} kg (Pending di Container: ${fmt(pendingResidu)} kg)`,
+    `• Total Biaya Ritasi TPA: ${fmtRp(ritasiCost)}`,
+    `• Tiket K3 Aktif: ${k3Open} | Antrean Verifikasi: ${waitVer}`
+  ].join('\n');
+
+  mc.innerHTML = `
+    <div class="animate-in space-y-5">
+      <!-- Banner ESG Owner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-900 text-white p-6 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/10 border border-white/15 text-emerald-200 text-[10px] font-bold uppercase tracking-wider">👑 Executive Summary • Owner View</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Kinerja Lingkungan &amp; Efisiensi Kawasan</h2>
+            <p class="text-xs text-slate-300 max-w-xl">Ringkasan strategis berbasis data <b>VERIFIED &amp; LOCKED</b> untuk keputusan direksi dan pelaporan ESG Tallasa City.</p>
+          </div>
+          <button onclick="copyOwnerBrief()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow transition">
+            📋 Salin Ringkasan WhatsApp
+          </button>
+        </div>
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-4">
+            <div class="text-[11px] text-emerald-200 font-semibold">Tingkat Pengalihan dari TPA</div>
+            <div class="text-3xl font-extrabold mt-1">${diversionPct}%</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">${fmt(divertedKg)} kg tidak membebani TPA</div>
+          </div>
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-4">
+            <div class="text-[11px] text-emerald-200 font-semibold">Total Biaya OPEX Ritasi TPA</div>
+            <div class="text-2xl sm:text-3xl font-extrabold mt-1">${fmtRp(ritasiCost)}</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">${state.residueShipments.length} ritasi tercatat</div>
+          </div>
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-4">
+            <div class="text-[11px] text-emerald-200 font-semibold">Residu Pending di Container</div>
+            <div class="text-3xl font-extrabold mt-1">${fmt(pendingResidu)} kg</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">Pantau agar tidak timbul bau/lalat</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status SLA & Ranking Cluster -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-800">Status SLA Mitra Pengelola (Lampu Lalu Lintas)</h3>
+          <div class="divide-y divide-slate-100 text-xs">
+            <div class="py-3 flex items-center justify-between gap-2">
+              <div><div class="font-bold text-slate-800">Ketepatan Verifikasi Harian</div><div class="text-slate-500">${waitVer} transaksi menunggu persetujuan SPV</div></div>
+              ${slaBadge(waitVer === 0, waitVer <= 3)}
+            </div>
+            <div class="py-3 flex items-center justify-between gap-2">
+              <div><div class="font-bold text-slate-800">Keluhan &amp; Kendala K3 Aktif</div><div class="text-slate-500">${k3Open} tiket belum ditutup</div></div>
+              ${slaBadge(k3Open === 0, k3Open <= 2)}
+            </div>
+            <div class="py-3 flex items-center justify-between gap-2">
+              <div><div class="font-bold text-slate-800">Kapasitas Residu Pending</div><div class="text-slate-500">${fmt(pendingResidu)} kg menunggu angkut TPA</div></div>
+              ${slaBadge(pendingResidu < 100, pendingResidu < 300)}
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-800">Ranking Cluster Terbaik (Green Cluster)</h3>
+          <div class="space-y-2.5 text-xs">
+            ${ranking.map((r, idx) => `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-slate-800">${idx + 1}. ${r.name}</span>
+                  <span class="font-extrabold text-emerald-700">${r.pctDivert}% terpilah</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                  <div class="h-full rounded-full bg-emerald-600" style="width:${r.pctDivert}%"></div>
+                </div>
+                <div class="text-[11px] text-slate-500">Total: ${fmt(r.total)} kg • Residu: ${fmt(r.residu)} kg</div>
+              </div>`).join('') || `<div class="p-4 text-center text-slate-400">Belum ada data verified per cluster.</div>`}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function copyOwnerBrief() {
+  const txt = window._ownerSummaryText || '';
+  if (!txt) return toast('Ringkasan belum tersedia');
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    toast('Ringkasan Eksekutif disalin! Siap ditempel ke WhatsApp.');
+  } catch {
+    toast('Gagal menyalin ringkasan.');
+  }
+  document.body.removeChild(ta);
 }
 
 /* ==================== 4. STOK ANORGANIK ==================== */
