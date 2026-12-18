@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>TWMS – Tallasa Waste Management System</title>
+  <link id="app-favicon" rel="icon" type="image/png" href="https://tallasacity.com/img/logo-lg.png" />
+  <link id="app-apple-icon" rel="apple-touch-icon" href="https://tallasacity.com/img/logo-lg.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -270,7 +272,8 @@ const DEFAULT_STATE = {
     brandName: 'TALLASA CITY',
     tagline: 'Heart of the East',
     facilityName: 'TPS 3R Mojong',
-    logoDataUrl: ''
+    logoDataUrl: '',
+    defaultLogoUrl: 'https://tallasacity.com/img/logo-lg.png'
   },
   staff: [
     { id: 'STF-1', name: 'Budi Santoso', role: 'OPERATOR', shift: 'Pagi', nik: '7371010101900001', whatsapp: '081234567890', address: 'Jl. Perintis Kemerdekaan KM 12, Makassar', username: 'budi.ops', hasLogin: true },
@@ -340,13 +343,20 @@ function openModal(html) {
 }
 function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
 function getLogoHtml(imgClass, svgClass) {
-  if (state.settings.logoDataUrl) {
-    return `<img src="${state.settings.logoDataUrl}" alt="Logo" class="${imgClass} object-contain" />`;
+  const src = state.settings.logoDataUrl || state.settings.defaultLogoUrl || 'https://tallasacity.com/img/logo-lg.png';
+  if (src) {
+    const fallbackSvg = encodeURIComponent(DEFAULT_SVG_LOGO(svgClass).trim());
+    return `<img src="${src}" alt="Logo Tallasa City" class="${imgClass} object-contain" onerror="this.onerror=null;this.src='data:image/svg+xml;charset=utf-8,${fallbackSvg}';" />`;
   }
   return DEFAULT_SVG_LOGO(svgClass);
 }
 function applyBrandSettings() {
   const s = state.settings;
+  const activeFavicon = s.logoDataUrl || s.defaultLogoUrl || 'https://tallasacity.com/img/logo-lg.png';
+  const favEl = document.getElementById('app-favicon');
+  const appleEl = document.getElementById('app-apple-icon');
+  if (favEl) favEl.href = activeFavicon;
+  if (appleEl) appleEl.href = activeFavicon;
   const slots = [
     ['public-logo-slot', 'h-10 max-w-[120px]', 'w-10 h-10'],
     ['login-logo-slot', 'h-20 max-w-[200px]', 'w-20 h-20'],
