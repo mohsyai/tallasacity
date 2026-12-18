@@ -1624,67 +1624,6 @@
       ].join('\n');
     }
 
-    function openThermalIntakeModal(id) {
-      const item = state.intakes.find(i => i.id === id);
-      if (!item) return;
-      const rawText = buildThermalIntakeText(item);
-      openModal(`
-        <div class="flex items-center justify-between mb-3 no-print">
-          <h3 class="font-extrabold text-sm text-gray-900">Struk Thermal • ${item.id}</h3>
-          <div class="flex items-center gap-1.5">
-            <button onclick="setThermalWidth('58')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold bg-gray-100 hover:bg-gray-200">58mm</button>
-            <button onclick="setThermalWidth('80')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold bg-gray-100 hover:bg-gray-200">80mm</button>
-            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-gray-100">✕</button>
-          </div>
-        </div>
-        <div id="thermal-preview" class="thermal-58 mx-auto bg-white border border-dashed border-gray-400 p-3 text-gray-900 whitespace-pre-wrap">${rawText}</div>
-        <div class="grid grid-cols-2 gap-2 mt-4 no-print">
-          <button onclick="printThermalNow()" class="py-2.5 rounded-xl bg-tallasa-green text-white text-xs font-bold">🖨 Cetak Browser</button>
-          <button onclick="sendToRawBT(${JSON.stringify(rawText)})" class="py-2.5 rounded-xl bg-tallasa-orange text-white text-xs font-bold">⚡ Kirim ke RawBT</button>
-          <button onclick="printViaBluetooth(${JSON.stringify(rawText)})" class="py-2.5 rounded-xl bg-gray-900 text-white text-xs font-bold">🔵 Web Bluetooth</button>
-          <button onclick="copyTextFallback(${JSON.stringify(rawText)})" class="py-2.5 rounded-xl bg-tallasa-blue text-white text-xs font-bold">📋 Salin Teks</button>
-        </div>
-      `);
-    }
-
-    function sendToRawBT(text) {
-      try {
-        const b64 = btoa(unescape(encodeURIComponent(text + '\n\n\n')));
-        window.location.href = 'rawbt:base64,' + b64;
-        showToast('Membuka aplikasi RawBT untuk mencetak...', 'info');
-      } catch (e) {
-        copyTextFallback(text);
-        showToast('RawBT tidak merespons, teks struk otomatis disalin.', 'warning');
-      }
-    }
-
-    async function printViaBluetooth(text) {
-      if (!navigator.bluetooth) {
-        showToast('Browser ini belum mendukung Web Bluetooth. Gunakan Chrome Android atau RawBT.', 'warning');
-        return;
-      }
-      try {
-        showToast('Mencari printer thermal Bluetooth...', 'info');
-        const device = await navigator.bluetooth.requestDevice({
-          acceptAllDevices: true,
-          optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb']
-        });
-        const server = await device.gatt.connect();
-        const service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
-        const characteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
-
-        const encoder = new TextEncoder();
-        const payload = encoder.encode(text + '\n\n\n');
-        const chunkSize = 100;
-        for (let i = 0; i < payload.length; i += chunkSize) {
-          await characteristic.writeValue(payload.slice(i, i + chunkSize));
-        }
-        showToast('Struk berhasil dikirim ke printer Bluetooth!', 'success');
-      } catch (err) {
-        showToast('Koneksi Bluetooth dibatalkan atau gagal: ' + err.message, 'error');
-      }
-    }
-
     function setThermalWidth(mm) {
       const el = document.getElementById('thermal-preview');
       if (!el) return;
