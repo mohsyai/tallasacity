@@ -54,6 +54,13 @@
     }
     @media print {
       body * { visibility: hidden; }
+      body.print-report #main-content,
+      body.print-report #main-content * { visibility: visible; }
+      body.print-report #main-content {
+        position: absolute; left: 0; top: 0; width: 100%;
+        padding: 0 !important; margin: 0 !important;
+      }
+      body.print-report .no-print { display: none !important; }
       #thermal-print-area, #thermal-print-area * { visibility: visible; }
       #thermal-print-area {
         position: absolute; left: 0; top: 0; width: 100%;
@@ -74,11 +81,12 @@
     <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div id="public-logo-slot" class="shrink-0"></div>
-          <div class="min-w-0">
-            <h1 id="public-brand-name" class="text-sm sm:text-base font-extrabold text-emerald-900 truncate">TALLASA CITY</h1>
-            <p id="public-facility-name" class="text-[11px] sm:text-xs text-slate-500 truncate">TWMS • TPS 3R Mojong</p>
-          </div>
+        <div class="flex flex-wrap gap-2 no-print">
+          <button onclick="exportExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow-sm transition">↓ Excel Rapi (.xls)</button>
+          <button onclick="exportCsv()" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow-sm transition">↓ CSV Mentah</button>
+          <button onclick="exportJsonBackup()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-sm transition">↓ Backup JSON</button>
+          <button onclick="printReport()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition">🖨 Cetak / Simpan PDF</button>
+        </div>
         </div>
         <button onclick="openLoginScreen()" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5 shrink-0">
           <span>Masuk Sistem</span>
@@ -1748,19 +1756,24 @@ function renderLaporan(mc) {
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center text-xs">
           <div class="space-y-14">
             <div class="font-semibold text-slate-700">Dibuat Oleh,<br/>Operator TPS 3R Mojong</div>
-            <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-800">( ______________________ )</div>
+            <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-800">( Nama Jelas &amp; Tanda Tangan )</div>
           </div>
           <div class="space-y-14">
             <div class="font-semibold text-slate-700">Diperiksa Oleh,<br/>Supervisor YPN</div>
-            <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-800">( ______________________ )</div>
+            <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-800">( Nama Jelas &amp; Tanda Tangan )</div>
           </div>
           <div class="space-y-14">
             <div class="font-semibold text-slate-700">Disetujui Oleh,<br/>Admin ${state.settings.brandName}</div>
-            <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-800">( ______________________ )</div>
+            <div class="border-t border-slate-400 pt-1.5 font-bold text-slate-800">( Nama Jelas &amp; Tanda Tangan )</div>
           </div>
         </div>
       </div>
     </div>`;
+}
+function printReport() {
+  document.body.classList.add('print-report');
+  window.print();
+  setTimeout(() => document.body.classList.remove('print-report'), 500);
 }
 /* ==================== 9. AUDIT LOG SISTEM (ADMIN ONLY) ==================== */
 function renderAuditLog(mc) {
@@ -1810,30 +1823,133 @@ function saveSettings() {
   saveState(); applyBrandSettings(); toast('Pengaturan tersimpan');
 }
 
-/* ==================== THERMAL PRINT MODAL ==================== */
-function openThermalModal(type, id) {
-  const item = type === 'intake'
-    ? state.intakes.find(x => x.id === id)
-    : type === 'stockOut'
-    ? state.stockOut.find(x => x.id === id)
-    : state.residueShipments.find(x => x.id === id);
-  if (!item) return;
-  const text = type === 'intake'
-    ? `${state.settings.brandName}\n${state.settings.facilityName}\n------------------------\nID: ${item.id}\nTGL: ${item.date}\nSUMBER: ${item.source}\nORG: ${item.organik} kg\nANORG: ${item.plastik+item.kertas+item.logam+item.kaca} kg\nRESIDU: ${item.residu} kg\nTOTAL: ${item.total} kg\nSTATUS: ${item.status}\n`
-    : type === 'stockOut'
-    ? `${state.settings.brandName}\nBUKTI PENGELUARAN / STOK\n------------------------\nID: ${item.id}\nTGL: ${item.date}\nJENIS: ${item.type}\nKATEGORI: ${item.category}\nBERAT: ${item.qty} kg\nTUJUAN: ${item.buyer || '-'}\nSTATUS: ${item.status || 'OPEN'}\n`
-    : `${state.settings.brandName}\nSURAT JALAN RITASI TPA\n------------------------\nID: ${item.id}\nTGL: ${item.date}\nARMADA: ${item.vehicle}\nDRIVER: ${item.driver}\nBERAT: ${item.weightKg} kg\nTUJUAN: ${item.destination}\n`;
+/* ==================== 10. PENGATURAN APLIKASI (ADMIN ONLY) ==================== */
+function renderPengaturan(mc) {
+  const s = state.settings;
+  mc.innerHTML = `
+    <div class="animate-in space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Identitas Brand & Fasilitas -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <span class="inline-flex px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-bold uppercase">Khusus Admin</span>
+            <h3 class="text-base font-extrabold text-slate-800 mt-1">Identitas Aplikasi & Fasilitas</h3>
+            <p class="text-xs text-slate-500">Perubahan akan langsung diterapkan pada Beranda Publik, Login, Sidebar, dan Struk Thermal.</p>
+          </div>
+          <div class="space-y-3 text-xs font-semibold text-slate-700">
+            <label class="block space-y-1">
+              <span>Nama Brand / Kawasan</span>
+              <input id="set-brand" value="${s.brandName}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal focus:ring-2 focus:ring-emerald-600 outline-none"/>
+            </label>
+            <label class="block space-y-1">
+              <span>Nama Fasilitas TPS 3R</span>
+              <input id="set-fac" value="${s.facilityName}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal focus:ring-2 focus:ring-emerald-600 outline-none"/>
+            </label>
+            <label class="block space-y-1">
+              <span>Tagline / Slogan</span>
+              <input id="set-tag" value="${s.tagline}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal focus:ring-2 focus:ring-emerald-600 outline-none"/>
+            </label>
+            <button type="button" onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm transition">
+              💾 Simpan Identitas
+            </button>
+          </div>
+        </div>
+
+        <!-- Logo & Favicon Kustom -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-800">Logo & Favicon Aplikasi</h3>
+            <p class="text-xs text-slate-500">Jika belum mengunggah logo, sistem otomatis memakai logo default Tallasa City.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center min-h-[110px]">
+            ${getLogoHtml('h-20 max-w-[220px]', 'w-20 h-20')}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label class="flex-1 min-w-[150px] cursor-pointer text-center py-2.5 px-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition">
+              📤 Upload Logo Baru
+              <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden"/>
+            </label>
+            <button type="button" onclick="resetLogo()" class="py-2.5 px-4 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+              ↺ Reset Default
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500">Format disarankan: PNG transparan atau SVG. Favicon tab browser otomatis ikut berubah.</p>
+        </div>
+      </div>
+
+      <!-- Manajemen Data & Cadangan -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-800">Manajemen Data, Backup & Restore</h3>
+          <p class="text-xs text-slate-500">Kelola cadangan data lokal aplikasi untuk keperluan audit atau pemindahan perangkat.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-bold">
+          <button type="button" onclick="exportJsonBackup()" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white transition">
+            ↓ Download Backup (.json)
+          </button>
+          <label class="cursor-pointer py-3 px-4 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-center transition">
+            ↑ Restore Backup (.json)
+            <input type="file" accept="application/json" onchange="restoreJsonBackup(event)" class="hidden"/>
+          </label>
+          <button type="button" onclick="confirmResetAppData()" class="py-3 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+            ⚠ Reset Data Contoh
+          </button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function exportJsonBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `twms-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  addAuditLog('BACKUP_JSON', 'Mengunduh backup data aplikasi');
+  toast('File backup JSON berhasil diunduh');
+}
+
+function restoreJsonBackup(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (!parsed || !parsed.settings || !Array.isArray(parsed.intakes)) {
+        return toast('Format file backup JSON tidak valid');
+      }
+      state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+      saveState();
+      applyBrandSettings();
+      addAuditLog('RESTORE_JSON', `Restore dari file ${file.name}`);
+      toast('Data berhasil dipulihkan dari backup!');
+      renderCurrentTab();
+    } catch {
+      toast('Gagal membaca file JSON');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function confirmResetAppData() {
   openModal(`
-    <h3 class="font-bold text-sm text-slate-800">Cetak Struk Thermal (58mm/80mm)</h3>
-    <div id="thermal-print-area" class="p-4 border border-dashed border-slate-400 rounded-xl bg-white text-center font-mono text-xs space-y-2">
-      <div class="flex justify-center">${getLogoHtml('h-12 max-w-[120px] grayscale contrast-200', 'w-12 h-12')}</div>
-      <pre class="text-left whitespace-pre-wrap leading-relaxed">${text}</pre>
-    </div>
-    <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
-      <button onclick="window.print()" class="py-2.5 rounded-xl bg-emerald-800 text-white">🖨 Cetak Browser</button>
-      <a href="rawbt:base64,${btoa(unescape(encodeURIComponent(text)))}" class="py-2.5 rounded-xl bg-amber-600 text-white text-center">⚡ Kirim RawBT</a>
-    </div>
-    <button onclick="closeModal()" class="w-full py-2 rounded-xl border text-xs font-semibold">Tutup</button>`);
+    <h3 class="font-bold text-sm text-rose-700">Reset Semua Data ke Default?</h3>
+    <p class="text-xs text-slate-600">Seluruh transaksi, stok, dan pengaturan lokal akan dikembalikan ke data contoh awal. Pastikan Anda sudah mengunduh <b>Backup JSON</b> terlebih dahulu.</p>
+    <div class="flex gap-2">
+      <button onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-xs font-semibold">Batal</button>
+      <button onclick="executeResetAppData()" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Ya, Reset Data</button>
+    </div>`);
+}
+
+function executeResetAppData() {
+  state = structuredClone(DEFAULT_STATE);
+  saveState();
+  applyBrandSettings();
+  closeModal();
+  toast('Data aplikasi dikembalikan ke default');
+  renderCurrentTab();
 }
 
 /* ==================== DELETE CONFIRMATION ==================== */
