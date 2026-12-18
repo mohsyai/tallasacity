@@ -1679,53 +1679,35 @@ function renderPengaturan(mc) {
   const s = state.settings;
   mc.innerHTML = `
     <div class="animate-in space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Identitas Brand & Fasilitas -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <!-- Identitas Brand & Fasilitas -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
             <span class="inline-flex px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-bold uppercase">Khusus Admin</span>
             <h3 class="text-base font-extrabold text-slate-800 mt-1">Identitas Aplikasi & Fasilitas</h3>
-            <p class="text-xs text-slate-500">Perubahan akan langsung diterapkan pada Beranda Publik, Login, Sidebar, dan Struk Thermal.</p>
+            <p class="text-xs text-slate-500">Logo aplikasi menggunakan link resmi Tallasa City secara otomatis.</p>
           </div>
-          <div class="space-y-3 text-xs font-semibold text-slate-700">
-            <label class="block space-y-1">
-              <span>Nama Brand / Kawasan</span>
-              <input id="set-brand" value="${s.brandName}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal focus:ring-2 focus:ring-emerald-600 outline-none"/>
-            </label>
-            <label class="block space-y-1">
-              <span>Nama Fasilitas TPS 3R</span>
-              <input id="set-fac" value="${s.facilityName}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal focus:ring-2 focus:ring-emerald-600 outline-none"/>
-            </label>
-            <label class="block space-y-1">
-              <span>Tagline / Slogan</span>
-              <input id="set-tag" value="${s.tagline}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal focus:ring-2 focus:ring-emerald-600 outline-none"/>
-            </label>
-            <button type="button" onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm transition">
-              💾 Simpan Identitas
-            </button>
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0">
+            ${getLogoHtml('h-12 max-w-[160px]', 'w-12 h-12')}
           </div>
         </div>
-
-        <!-- Logo & Favicon Kustom -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <div>
-            <h3 class="text-base font-extrabold text-slate-800">Logo & Favicon Aplikasi</h3>
-            <p class="text-xs text-slate-500">Jika belum mengunggah logo, sistem otomatis memakai logo default Tallasa City.</p>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center min-h-[110px]">
-            ${getLogoHtml('h-20 max-w-[220px]', 'w-20 h-20')}
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <label class="flex-1 min-w-[150px] cursor-pointer text-center py-2.5 px-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition">
-              📤 Upload Logo Baru
-              <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden"/>
-            </label>
-            <button type="button" onclick="resetLogo()" class="py-2.5 px-4 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
-              ↺ Reset Default
-            </button>
-          </div>
-          <p class="text-[11px] text-slate-500">Format disarankan: PNG transparan atau SVG. Favicon tab browser otomatis ikut berubah.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-semibold text-slate-700">
+          <label class="block space-y-1">
+            <span>Nama Brand / Kawasan</span>
+            <input id="set-brand" value="${s.brandName}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal focus:ring-2 focus:ring-emerald-600 outline-none"/>
+          </label>
+          <label class="block space-y-1">
+            <span>Nama Fasilitas TPS 3R</span>
+            <input id="set-fac" value="${s.facilityName}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal focus:ring-2 focus:ring-emerald-600 outline-none"/>
+          </label>
+          <label class="block space-y-1">
+            <span>Tagline / Slogan</span>
+            <input id="set-tag" value="${s.tagline}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal focus:ring-2 focus:ring-emerald-600 outline-none"/>
+          </label>
         </div>
+        <button type="button" onclick="saveSettings()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm transition">
+          💾 Simpan Identitas
+        </button>
       </div>
 
       <!-- Manajemen Data & Cadangan -->
