@@ -140,6 +140,7 @@
                 </tr>
               </thead>
               <tbody id="public-monthly-tbody" class="divide-y divide-slate-100"></tbody>
+              <tfoot id="public-monthly-tfoot" class="bg-emerald-50 font-extrabold text-emerald-900 border-t-2 border-emerald-200"></tfoot>
             </table>
           </div>
         </div>
@@ -480,15 +481,33 @@ function renderPublicPortal() {
     return { o, a, r, t: o + a + r };
   });
 
+  const periodLabel = mo === 'ALL' ? `Semua Bulan ${yr}` : `${mLabels[parseInt(mo, 10) - 1]} ${yr}`;
+  const yearOrg = mData.reduce((acc, d) => acc + d.o, 0);
+  const yearAnorg = mData.reduce((acc, d) => acc + d.a, 0);
+  const yearRes = mData.reduce((acc, d) => acc + d.r, 0);
+  const yearTot = yearOrg + yearAnorg + yearRes;
+
   document.getElementById('public-monthly-tbody').innerHTML = mData.map((d, idx) =>
     d.t === 0 ? '' : `
-      <tr>
+      <tr class="${mo !== 'ALL' && months[idx] === mo ? 'bg-emerald-50/60' : ''}">
         <td class="p-2.5 font-semibold text-slate-700">${mLabels[idx]} ${yr}</td>
         <td class="p-2.5 text-right text-emerald-700">${fmt(d.o)}</td>
         <td class="p-2.5 text-right text-sky-700">${fmt(d.a)}</td>
         <td class="p-2.5 text-right text-amber-700">${fmt(d.r)}</td>
         <td class="p-2.5 text-right font-bold">${fmt(d.t)}</td>
       </tr>`).join('') || `<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada data verified</td></tr>`;
+
+  const tfootEl = document.getElementById('public-monthly-tfoot');
+  if (tfootEl) {
+    tfootEl.innerHTML = (mo === 'ALL' ? yearTot : totAll) > 0 ? `
+      <tr>
+        <td class="p-2.5 rounded-bl-lg">${mo === 'ALL' ? `TOTAL (${yr})` : `TOTAL (${periodLabel})`}</td>
+        <td class="p-2.5 text-right">${fmt(mo === 'ALL' ? yearOrg : totOrg)}</td>
+        <td class="p-2.5 text-right">${fmt(mo === 'ALL' ? yearAnorg : totAnorg)}</td>
+        <td class="p-2.5 text-right">${fmt(mo === 'ALL' ? yearRes : totRes)}</td>
+        <td class="p-2.5 text-right rounded-br-lg">${fmt(mo === 'ALL' ? yearTot : totAll)}</td>
+      </tr>` : '';
+  }
 
   const ctx = document.getElementById('publicChart').getContext('2d');
   if (publicChartInstance) publicChartInstance.destroy();
