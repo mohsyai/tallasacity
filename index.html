@@ -326,6 +326,7 @@ function addAuditLog(action, detail) {
 }
 function fmt(n) { return Number(n || 0).toLocaleString('id-ID'); }
 function canEdit() { return ['ADMIN', 'SUPERVISOR', 'OPERATOR'].includes(currentRole); }
+function canModifyOrDelete() { return ['ADMIN', 'SUPERVISOR'].includes(currentRole); }
 function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
@@ -603,10 +604,10 @@ function renderOperasional(mc) {
                   <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
                     <button onclick="viewIntake('${i.id}')" title="View" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>
                     <button onclick="openThermalModal('intake','${i.id}')" title="Cetak Struk" class="px-2 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800">🖨</button>
-                    ${canEdit() && i.status !== 'LOCKED' ? `<button onclick="editIntakeModal('${i.id}')" title="Edit" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200">✏️</button>` : ''}
+                    ${canModifyOrDelete() && i.status !== 'LOCKED' ? `<button onclick="editIntakeModal('${i.id}')" title="Edit" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200">✏️</button>` : ''}
                     ${['ADMIN','SUPERVISOR'].includes(currentRole) && i.status === 'SUBMITTED' ? `<button onclick="verifyIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-semibold">Setujui</button>` : ''}
                     ${['ADMIN','SUPERVISOR'].includes(currentRole) && i.status === 'VERIFIED' ? `<button onclick="lockIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-slate-700 text-white font-semibold">Lock</button>` : ''}
-                    ${canEdit() && i.status !== 'LOCKED' ? `<button onclick="confirmDelete('intakes','${i.id}')" title="Hapus" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700">🗑</button>` : ''}
+                    ${canModifyOrDelete() && i.status !== 'LOCKED' ? `<button onclick="confirmDelete('intakes','${i.id}')" title="Hapus" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700">🗑</button>` : ''}
                   </td>
                 </tr>`).join('')}
             </tbody>
@@ -726,7 +727,7 @@ function renderOrganik(mc) {
               <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-semibold">${b.status}</span></td>
               <td class="p-2.5 text-right space-x-1">
                 ${b.status !== 'SELESAI' ? `<button onclick="harvestBatchModal('${b.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white">Timbang Panen</button>` : ''}
-                ${canEdit() ? `<button onclick="confirmDelete('organicBatches','${b.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}
+                ${canModifyOrDelete() ? `<button onclick="confirmDelete('organicBatches','${b.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}
               </td></tr>`).join('')}
           </tbody>
         </table>
@@ -812,7 +813,7 @@ function renderResidu(mc) {
               <td class="p-2.5 text-right space-x-1">
                 <button onclick="openThermalModal('residue','${r.id}')" class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800">🖨 Surat Jalan</button>
                 ${r.status !== 'SELESAI' ? `<button onclick="completeResidue('${r.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white">Selesai</button>` : ''}
-                ${canEdit() ? `<button onclick="confirmDelete('residueShipments','${r.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}
+                ${canModifyOrDelete() ? `<button onclick="confirmDelete('residueShipments','${r.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}
               </td></tr>`).join('')}
           </tbody>
         </table>
@@ -852,7 +853,7 @@ function renderKendala(mc) {
               <td class="p-2.5 text-center">${i.status}</td>
               <td class="p-2.5 text-right space-x-1">
                 ${i.status !== 'CLOSED' ? `<button onclick="advanceIssue('${i.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white">${i.status==='OPEN'?'Proses':'Tutup'}</button>` : ''}
-                ${canEdit() ? `<button onclick="confirmDelete('issues','${i.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}
+                ${canModifyOrDelete() ? `<button onclick="confirmDelete('issues','${i.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}
               </td></tr>`).join('')}
           </tbody>
         </table>
@@ -904,28 +905,148 @@ function addStaff(e) {
 /* ==================== 8. LAPORAN & EKSPOR EXCEL ==================== */
 function renderLaporan(mc) {
   const verified = state.intakes.filter(i => ['VERIFIED','LOCKED'].includes(i.status));
-  const totalKg = verified.reduce((a, b) => a + b.total, 0);
+  const totOrg = verified.reduce((a, b) => a + b.organik, 0);
+  const totAnorg = verified.reduce((a, b) => a + b.plastik + b.kertas + b.logam + b.kaca, 0);
+  const totRes = verified.reduce((a, b) => a + b.residu, 0);
+  const totalKg = totOrg + totAnorg + totRes;
+  const ritasiSelesai = state.residueShipments.filter(r => r.status === 'SELESAI').length;
+
+  const pSel = window._contractPeriod || 1;
+  const prevPct = Math.round(((pSel - 1) / 12) * 100);
+  const currPct = Math.round((1 / 12) * 100);
+  const cumPct = Math.min(100, Math.round((pSel / 12) * 100));
+
   mc.innerHTML = `
     <div class="animate-in space-y-5">
-      <div class="bg-white p-5 rounded-2xl border shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <!-- Header & Tombol Ekspor -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 class="text-base font-bold text-slate-800">Laporan Verified & Ekspor Audit</h3>
-          <p class="text-xs text-slate-500">Total Sampah Verified: <b>${fmt(totalKg)} kg</b> (${verified.length} transaksi)</p>
+          <span class="inline-flex px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-bold uppercase">Verified & Locked Only</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-800 mt-1">Laporan Eksekutif & Progress Kontrak</h3>
+          <p class="text-xs text-slate-500">Total <b>${verified.length} transaksi</b> terverifikasi • <b>${ritasiSelesai} ritasi TPA</b> selesai.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="exportExcel()" class="px-4 py-2 rounded-xl bg-emerald-800 text-white text-xs font-bold">↓ Ekspor Excel Rapi (.xls)</button>
-          <button onclick="exportJsonBackup()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">↓ Backup JSON</button>
+          <button onclick="exportExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow-sm transition">↓ Excel Rapi (.xls)</button>
+          <button onclick="exportCsv()" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold shadow-sm transition">↓ CSV Mentah</button>
+          <button onclick="exportJsonBackup()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-sm transition">↓ Backup JSON</button>
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition">🖨 Cetak / PDF</button>
+        </div>
+      </div>
+
+      <!-- KPI Eksekutif -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        ${[
+          ['Total Sampah Verified', `${fmt(totalKg)} kg`, 'bg-emerald-800 text-white', `${verified.length} transaksi`],
+          ['Organik Terkumpul', `${fmt(totOrg)} kg`, 'bg-white border border-slate-200 text-emerald-800', `${totalKg ? Math.round((totOrg/totalKg)*100) : 0}% dari total`],
+          ['Anorganik Bernilai', `${fmt(totAnorg)} kg`, 'bg-white border border-slate-200 text-sky-700', `${totalKg ? Math.round((totAnorg/totalKg)*100) : 0}% dari total`],
+          ['Residu TPA', `${fmt(totRes)} kg`, 'bg-white border border-slate-200 text-amber-700', `${ritasiSelesai} ritasi selesai`],
+        ].map(([l, v, c, sub]) => `
+          <div class="p-4 sm:p-5 rounded-2xl shadow-sm card-elevated ${c}">
+            <div class="text-xs opacity-80 font-medium">${l}</div>
+            <div class="text-xl sm:text-2xl font-extrabold mt-1">${v}</div>
+            <div class="text-[11px] opacity-75 mt-1">${sub}</div>
+          </div>`).join('')}
+      </div>
+
+      <!-- Kalkulator Progress Kontrak (Periode 1–12) -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 class="text-sm sm:text-base font-bold text-slate-800">Kalkulator Progress Kontrak (IT & Dashboard + OPEX 12 Bulan)</h4>
+            <p class="text-xs text-slate-500">Pilih periode bulan berjalan untuk menghitung akumulasi capaian kontrak.</p>
+          </div>
+          <select onchange="window._contractPeriod=+this.value;renderCurrentTab();" class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold bg-white">
+            ${Array.from({length:12},(_,i)=>i+1).map(p=>`<option value="${p}" ${p===pSel?'selected':''}>Periode Bulan ke-${p}</option>`).join('')}
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-slate-500">Periode Sebelumnya</div>
+            <div class="text-xl font-extrabold text-slate-700 mt-0.5">${prevPct}%</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-emerald-700">Periode Saat Ini (Bln ${pSel})</div>
+            <div class="text-xl font-extrabold text-emerald-800 mt-0.5">+${currPct}%</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
+            <div class="text-sky-700">Kumulatif s/d Bln ${pSel}</div>
+            <div class="text-xl font-extrabold text-sky-900 mt-0.5">${cumPct}%</div>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold text-slate-600">
+            <span>Progres Kumulatif Kontrak</span><span>${cumPct}% (${pSel}/12 Bulan)</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-emerald-600 to-teal-500 rounded-full transition-all duration-300" style="width:${cumPct}%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Rekap Transaksi Verified -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h4 class="text-sm sm:text-base font-bold text-slate-800">Rincian Rekapitulasi Transaksi Verified</h4>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead class="bg-emerald-900 text-white">
+              <tr>
+                <th class="text-left p-2.5 rounded-l-lg">ID Transaksi</th>
+                <th class="text-left p-2.5">Tanggal</th>
+                <th class="text-left p-2.5">Sumber / Cluster</th>
+                <th class="text-right p-2.5">Organik</th>
+                <th class="text-right p-2.5">Anorganik</th>
+                <th class="text-right p-2.5">Residu</th>
+                <th class="text-right p-2.5">Total (kg)</th>
+                <th class="text-center p-2.5 rounded-r-lg">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${verified.map(i => `
+                <tr class="hover:bg-slate-50">
+                  <td class="p-2.5 font-bold text-slate-800">${i.id}</td>
+                  <td class="p-2.5 text-slate-600">${i.date}</td>
+                  <td class="p-2.5">${i.source}</td>
+                  <td class="p-2.5 text-right text-emerald-700">${fmt(i.organik)}</td>
+                  <td class="p-2.5 text-right text-sky-700">${fmt(i.plastik + i.kertas + i.logam + i.kaca)}</td>
+                  <td class="p-2.5 text-right text-amber-700">${fmt(i.residu)}</td>
+                  <td class="p-2.5 text-right font-bold">${fmt(i.total)}</td>
+                  <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${i.status==='LOCKED'?'bg-slate-200 text-slate-700':'bg-emerald-100 text-emerald-800'}">${i.status}</span></td>
+                </tr>`).join('') || `<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada transaksi verified.</td></tr>`}
+            </tbody>
+            <tfoot class="bg-slate-100 font-extrabold text-slate-800">
+              <tr>
+                <td colspan="3" class="p-2.5">TOTAL KESELURUHAN</td>
+                <td class="p-2.5 text-right text-emerald-800">${fmt(totOrg)}</td>
+                <td class="p-2.5 text-right text-sky-800">${fmt(totAnorg)}</td>
+                <td class="p-2.5 text-right text-amber-800">${fmt(totRes)}</td>
+                <td class="p-2.5 text-right">${fmt(totalKg)}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
         </div>
       </div>
     </div>`;
 }
 function exportExcel() {
   const verified = state.intakes.filter(i => ['VERIFIED','LOCKED'].includes(i.status));
-  const rows = verified.map(i => `<tr><td>${i.id}</td><td>${i.date}</td><td>${i.source}</td><td>${i.organik}</td><td>${i.plastik+i.kertas+i.logam+i.kaca}</td><td>${i.residu}</td><td><b>${i.total}</b></td></tr>`).join('');
-  const html = `<html><head><meta charset="utf-8"/></head><body><table border="1"><tr><th colspan="7" style="background:#166534;color:#fff;">LAPORAN TWMS - ${state.settings.brandName}</th></tr><tr><th>ID</th><th>Tanggal</th><th>Sumber</th><th>Organik</th><th>Anorganik</th><th>Residu</th><th>Total</th></tr>${rows}</table></body></html>`;
+  const totOrg = verified.reduce((a, b) => a + b.organik, 0);
+  const totAnorg = verified.reduce((a, b) => a + b.plastik + b.kertas + b.logam + b.kaca, 0);
+  const totRes = verified.reduce((a, b) => a + b.residu, 0);
+  const totAll = totOrg + totAnorg + totRes;
+  const rows = verified.map(i => `<tr><td>${i.id}</td><td>${i.date}</td><td>${i.source}</td><td align="right">${i.organik}</td><td align="right">${i.plastik+i.kertas+i.logam+i.kaca}</td><td align="right">${i.residu}</td><td align="right"><b>${i.total}</b></td><td align="center">${i.status}</td></tr>`).join('');
+  const html = `<html><head><meta charset="utf-8"/></head><body><table border="1" cellspacing="0" cellpadding="5" style="font-family:Arial,sans-serif;font-size:12px;"><tr><th colspan="8" style="background:#166534;color:#fff;font-size:14px;">LAPORAN OPERASIONAL TWMS - ${state.settings.brandName} (${state.settings.facilityName})</th></tr><tr style="background:#eaf4ee;"><th>ID</th><th>Tanggal</th><th>Sumber</th><th>Organik (kg)</th><th>Anorganik (kg)</th><th>Residu (kg)</th><th>Total (kg)</th><th>Status</th></tr>${rows}<tr style="background:#f1f5f9;font-weight:bold;"><td colspan="3">TOTAL KESELURUHAN</td><td align="right">${totOrg}</td><td align="right">${totAnorg}</td><td align="right">${totRes}</td><td align="right">${totAll}</td><td></td></tr></table></body></html>`;
   const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Laporan-TWMS-Tallasa.xls'; a.click();
   toast('File Excel (.xls) berhasil diunduh');
+}
+function exportCsv() {
+  const verified = state.intakes.filter(i => ['VERIFIED','LOCKED'].includes(i.status));
+  const lines = ['ID,Tanggal,Sumber,Organik,Anorganik,Residu,Total,Status'];
+  verified.forEach(i => lines.push(`${i.id},${i.date},"${i.source}",${i.organik},${i.plastik+i.kertas+i.logam+i.kaca},${i.residu},${i.total},${i.status}`));
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Laporan-TWMS-Tallasa.csv'; a.click();
+  toast('File CSV berhasil diunduh');
 }
 function exportJsonBackup() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
