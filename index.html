@@ -286,6 +286,7 @@ const DEFAULT_STATE = {
     logoDataUrl: '',
     defaultLogoUrl: 'https://tallasacity.com/img/logo-lg.png'
   },
+  inorganicCategories: ['Plastik', 'Kertas', 'Logam', 'Kaca'],
   staff: [
     { id: 'STF-1', name: 'Budi Santoso', role: 'OPERATOR', shift: 'Pagi', nik: '7371010101900001', whatsapp: '081234567890', address: 'Jl. Perintis Kemerdekaan KM 12, Makassar', username: 'budi.ops', hasLogin: true },
     { id: 'STF-2', name: 'Rizky Pratama', role: 'OPERATOR', shift: 'Siang', nik: '7371010202950002', whatsapp: '082345678901', address: 'Komp. Tallasa City Blok A, Makassar', username: 'rizky.ops', hasLogin: true },
@@ -302,7 +303,7 @@ const DEFAULT_STATE = {
     { id: 'KMP-20261210-01', date: '2026-12-10', method: 'Kompos', location: 'Bak Kompos B2', inputKg: 300, outputKg: 0, status: 'PROSES', note: 'Pembalikan rutin hari ke-7' }
   ],
   stockOut: [
-    { id: 'OUT-20261206-01', date: '2026-12-06', category: 'Plastik', qty: 60, type: 'KELUAR', buyer: 'Bank Sampah Induk', note: 'Terjual' }
+    { id: 'OUT-20261206-01', date: '2026-12-06', category: 'Plastik', qty: 60, type: 'KELUAR', buyer: 'Bank Sampah Induk', note: 'Terjual', status: 'OPEN' }
   ],
   residueShipments: [
     { id: 'TPA-20261208-01', date: '2026-12-08', weightKg: 180, vehicle: 'DD 8123 XY', driver: 'Samsul', destination: 'TPA Tamangapa', status: 'SELESAI' }
@@ -969,30 +970,304 @@ function saveHarvest(id) {
 /* ==================== 4. STOK ANORGANIK ==================== */
 function renderAnorganik(mc) {
   const v = state.intakes.filter(i => ['VERIFIED','LOCKED'].includes(i.status));
-  const cats = [['Plastik', i => i.plastik], ['Kertas', i => i.kertas], ['Logam', i => i.logam], ['Kaca', i => i.kaca]];
+  const baseCats = {
+    'Plastik': { fn: i => i.plastik, txtCls: 'text-sky-800', bgCls: 'bg-sky-50 border-sky-200' },
+    'Kertas': { fn: i => i.kertas, txtCls: 'text-indigo-800', bgCls: 'bg-indigo-50 border-indigo-200' },
+    'Logam': { fn: i => i.logam, txtCls: 'text-slate-800', bgCls: 'bg-slate-100 border-slate-300' },
+    'Kaca': { fn: i => i.kaca, txtCls: 'text-teal-800', bgCls: 'bg-teal-50 border-teal-200' }
+  };
+  if (!Array.isArray(state.inorganicCategories) || !state.inorganicCategories.length) {
+    state.inorganicCategories = ['Plastik', 'Kertas', 'Logam', 'Kaca'];
+  }
+  const calcOut = (name) => state.stockOut.filter(s => s.category === name && s.type !== 'PENYESUAIAN_PLUS' && s.type !== 'PENYESUAIAN_MIN').reduce((a, b) => a + b.qty, 0);
+  const calcAdjPlus = (name) => state.stockOut.filter(s => s.category === name && s.type === 'PENYESUAIAN_PLUS').reduce((a, b) => a + b.qty, 0);
+  const calcAdjMin = (name) => state.stockOut.filter(s => s.category === name && s.type === 'PENYESUAIAN_MIN').reduce((a, b) => a + b.qty, 0);
+
   mc.innerHTML = `
     <div class="animate-in space-y-5">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        ${cats.map(([name, fn]) => {
-          const masuk = v.reduce((a, b) => a + fn(b), 0);
-          const keluar = state.stockOut.filter(s => s.category === name).reduce((a, b) => a + b.qty, 0);
-          return `<div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">${name}</div><div class="text-2xl font-extrabold text-sky-800 mt-1">${fmt(masuk - keluar)} kg</div><div class="text-[11px] text-slate-400 mt-1">Masuk: ${fmt(masuk)} | Keluar: ${fmt(keluar)}</div></div>`;
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        ${state.inorganicCategories.map(name => {
+          const meta = baseCats[name] || { fn: () => 0, txtCls: 'text-purple-800', bgCls: 'bg-purple-50 border-purple-200' };
+          const masuk = v.reduce((a, b) => a + meta.fn(b), 0);
+          const keluar = calcOut(name);
+          const adjPlus = calcAdjPlus(name);
+          const adjMin = calcAdjMin(name);
+          const akhir = masuk - keluar + adjPlus - adjMin;
+          return `<div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm card-elevated">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-slate-600 truncate">${name}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${meta.bgCls} ${meta.txtCls}">Stok Akhir</span>
+            </div>
+            <div class="text-2xl font-extrabold ${meta.txtCls} mt-1.5">${fmt(akhir)} kg</div>
+            <div class="text-[11px] text-slate-500 mt-1.5">Masuk: <b>${fmt(masuk)}</b> • Keluar: <b>${fmt(keluar)}</b></div>
+            ${(adjPlus > 0 || adjMin > 0) ? `<div class="text-[10px] text-amber-700 mt-0.5">Penyesuaian: +${fmt(adjPlus)} / -${fmt(adjMin)} kg</div>` : ''}
+          </div>`;
         }).join('')}
       </div>
-      ${canEdit() ? `<form onsubmit="addStockOut(event)" class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-5 gap-3">
-        <input type="date" id="so-date" value="${new Date().toISOString().slice(0,10)}" required class="px-3 py-2 rounded-xl border text-sm"/>
-        <select id="so-cat" class="px-3 py-2 rounded-xl border text-sm bg-white"><option>Plastik</option><option>Kertas</option><option>Logam</option><option>Kaca</option></select>
-        <input id="so-qty" type="number" min="1" placeholder="Qty (kg)" required class="px-3 py-2 rounded-xl border text-sm"/>
-        <input id="so-buyer" placeholder="Pengepul / Tujuan" required class="px-3 py-2 rounded-xl border text-sm"/>
-        <button type="submit" class="py-2 rounded-xl bg-sky-700 text-white font-bold text-sm">Catat Keluar</button>
-      </form>` : ''}
+
+      ${canEdit() ? `
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-bold text-slate-800">Catat Pengeluaran / Penyesuaian Stok Anorganik</h3>
+          ${canModifyOrDelete() ? `<button type="button" onclick="addInorganicCategoryModal()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition">+ Kategori Baru</button>` : ''}
+        </div>
+        <form onsubmit="addStockOut(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs font-semibold text-slate-700">
+          <label class="space-y-1">
+            <span>Tanggal Transaksi</span>
+            <input type="date" id="so-date" value="${new Date().toISOString().slice(0,10)}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
+          </label>
+          <label class="space-y-1">
+            <span>Jenis Transaksi</span>
+            <select id="so-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
+              <option value="KELUAR">Keluar / Terjual ke Pengepul</option>
+              <option value="PENYESUAIAN_PLUS">Penyesuaian Opname (+)</option>
+              <option value="PENYESUAIAN_MIN">Penyesuaian Opname (-)</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span>Pengepul / Tujuan / Alasan</span>
+            <input id="so-buyer" placeholder="Contoh: Bank Sampah Induk / Opname" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
+          </label>
+          <label class="space-y-1 sm:col-span-2 lg:col-span-3">
+            <span>Catatan Tambahan</span>
+            <input id="so-note" placeholder="Opsional (harga, kondisi, dll.)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
+          </label>
+
+          <!-- Multi-Item Daftar Jenis Anorganik -->
+          <div class="sm:col-span-2 lg:col-span-3 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700">Daftar Jenis Anorganik yang Dijual / Disesuaikan</span>
+              <button type="button" onclick="addStockOutRow()" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-[11px] font-bold transition">+ Tambah Jenis</button>
+            </div>
+            <div id="so-items-container" class="space-y-2">
+              <div class="so-item-row flex flex-wrap sm:flex-nowrap items-center gap-2">
+                <select class="so-item-cat flex-1 min-w-[140px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
+                  ${state.inorganicCategories.map(c => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+                <input type="number" min="1" placeholder="Berat (kg)" required oninput="updateStockOutTotal()" class="so-item-qty w-32 sm:w-40 px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white"/>
+                <button type="button" onclick="removeStockOutRow(this)" title="Hapus baris" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">✕</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200 text-xs">
+              <span class="text-slate-600 font-semibold">Total Berat Transaksi:</span>
+              <span id="so-total-preview" class="text-sm font-extrabold text-sky-800">0 kg</span>
+            </div>
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap gap-2 pt-1">
+            <button type="submit" class="flex-1 min-w-[160px] py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm">+ Simpan Transaksi Stok</button>
+            <button type="reset" onclick="resetStockOutForm()" class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 font-semibold text-sm">Batal / Reset</button>
+          </div>
+        </form>
+      </div>` : ''}
+
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <h4 class="text-sm font-bold text-slate-800 mb-3">Riwayat Pengeluaran & Penyesuaian Stok Anorganik</h4>
+        <table class="w-full text-xs">
+          <thead class="bg-slate-50 text-slate-600">
+            <tr>
+              <th class="p-2.5 text-left">ID / Tgl</th>
+              <th class="p-2.5 text-left">Jenis</th>
+              <th class="p-2.5 text-left">Kategori</th>
+              <th class="p-2.5 text-right">Qty (kg)</th>
+              <th class="p-2.5 text-left">Pengepul / Tujuan</th>
+              <th class="p-2.5 text-center">Status</th>
+              <th class="p-2.5 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${state.stockOut.map(s => {
+              const st = s.status || 'OPEN';
+              const badgeCls = s.type === 'PENYESUAIAN_PLUS'
+                ? 'bg-emerald-100 text-emerald-800'
+                : s.type === 'PENYESUAIAN_MIN'
+                ? 'bg-amber-100 text-amber-800'
+                : 'bg-sky-100 text-sky-800';
+              const typeLbl = s.type === 'PENYESUAIAN_PLUS' ? 'Opname (+)' : s.type === 'PENYESUAIAN_MIN' ? 'Opname (-)' : 'KELUAR';
+              return `<tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-bold">${s.id}<div class="text-slate-500 font-normal">${s.date}</div></td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${typeLbl}</span></td>
+                <td class="p-2.5 font-semibold text-slate-700">${s.category}</td>
+                <td class="p-2.5 text-right font-bold">${fmt(s.qty)} kg</td>
+                <td class="p-2.5">${s.buyer || '-'}<div class="text-[11px] text-slate-400">${s.note || ''}</div></td>
+                <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st==='LOCKED'?'bg-slate-200 text-slate-700':'bg-emerald-50 text-emerald-700'}">${st}</span></td>
+                <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
+                  <button onclick="viewStockOut('${s.id}')" title="Lihat" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>
+                  <button onclick="openThermalModal('stockOut','${s.id}')" title="Cetak Struk" class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800">🖨</button>
+                  ${canModifyOrDelete() && st !== 'LOCKED' ? `<button onclick="editStockOutModal('${s.id}')" title="Edit" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800">✏️</button>` : ''}
+                  ${canModifyOrDelete() && st !== 'LOCKED' ? `<button onclick="lockStockOut('${s.id}')" title="Verifikasi & Lock Data" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-semibold">Setujui & Lock</button>` : ''}
+                  ${currentRole === 'ADMIN' && st === 'LOCKED' ? `<button onclick="unlockStockOut('${s.id}')" title="Buka Lock (Admin)" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-semibold">🔓 Buka Lock</button>` : ''}
+                  ${canModifyOrDelete() && st !== 'LOCKED' ? `<button onclick="confirmDelete('stockOut','${s.id}')" title="Hapus" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}
+                </td>
+              </tr>`;
+            }).join('') || `<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada riwayat pengeluaran atau penyesuaian stok.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
     </div>`;
+}
+function addStockOutRow() {
+  const container = document.getElementById('so-items-container');
+  if (!container) return;
+  const row = document.createElement('div');
+  row.className = 'so-item-row flex flex-wrap sm:flex-nowrap items-center gap-2';
+  row.innerHTML = `
+    <select class="so-item-cat flex-1 min-w-[140px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
+      ${state.inorganicCategories.map(c => `<option value="${c}">${c}</option>`).join('')}
+    </select>
+    <input type="number" min="1" placeholder="Berat (kg)" required oninput="updateStockOutTotal()" class="so-item-qty w-32 sm:w-40 px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white"/>
+    <button type="button" onclick="removeStockOutRow(this)" title="Hapus baris" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">✕</button>`;
+  container.appendChild(row);
+  updateStockOutTotal();
+}
+function removeStockOutRow(btn) {
+  const container = document.getElementById('so-items-container');
+  if (!container) return;
+  if (container.querySelectorAll('.so-item-row').length <= 1) {
+    return toast('Minimal 1 jenis anorganik dalam transaksi');
+  }
+  btn.closest('.so-item-row').remove();
+  updateStockOutTotal();
+}
+function updateStockOutTotal() {
+  const total = [...document.querySelectorAll('.so-item-qty')].reduce((a, el) => a + (+el.value || 0), 0);
+  const preview = document.getElementById('so-total-preview');
+  if (preview) preview.textContent = `${fmt(total)} kg`;
+}
+function resetStockOutForm() {
+  setTimeout(() => {
+    const container = document.getElementById('so-items-container');
+    if (container) {
+      const rows = container.querySelectorAll('.so-item-row');
+      rows.forEach((r, idx) => { if (idx > 0) r.remove(); });
+    }
+    updateStockOutTotal();
+    toast('Form stok dibatalkan');
+  }, 0);
 }
 function addStockOut(e) {
   e.preventDefault();
-  const id = `OUT-${Date.now()}`;
-  state.stockOut.unshift({ id, date: document.getElementById('so-date').value, category: document.getElementById('so-cat').value, qty: +document.getElementById('so-qty').value, type: 'KELUAR', buyer: document.getElementById('so-buyer').value });
-  addAuditLog('STOCK_OUT', id); toast('Pengeluaran stok dicatat'); renderCurrentTab();
+  const date = document.getElementById('so-date').value;
+  const type = document.getElementById('so-type').value;
+  const buyer = document.getElementById('so-buyer').value.trim();
+  const note = document.getElementById('so-note').value.trim();
+  const rows = [...document.querySelectorAll('.so-item-row')];
+  const items = rows.map(r => ({
+    category: r.querySelector('.so-item-cat').value,
+    qty: +r.querySelector('.so-item-qty').value || 0
+  })).filter(it => it.qty > 0);
+  if (!items.length) return toast('Masukkan minimal 1 jenis anorganik dengan berat > 0 kg');
+
+  const batchId = `OUT-${date.replaceAll('-','')}-${String(state.stockOut.length+1).padStart(2,'0')}`;
+  items.forEach((it, idx) => {
+    const id = items.length > 1 ? `${batchId}-${idx+1}` : batchId;
+    state.stockOut.unshift({
+      id, date, category: it.category, qty: it.qty, type,
+      buyer, note: items.length > 1 ? `${note ? note + ' • ' : ''}Batch ${batchId}` : note,
+      status: 'OPEN'
+    });
+  });
+  const totalKg = items.reduce((a, b) => a + b.qty, 0);
+  addAuditLog('STOCK_OUT', `${batchId} (${type} ${items.length} jenis, total ${totalKg} kg)`);
+  saveState(); toast(`Tersimpan ${items.length} jenis (Total ${fmt(totalKg)} kg)`); renderCurrentTab();
+}
+function addInorganicCategoryModal() {
+  openModal(`
+    <h3 class="text-base font-bold text-slate-800">Tambah Kategori Anorganik Baru</h3>
+    <form onsubmit="saveInorganicCategory(event)" class="space-y-3 text-xs">
+      <label class="block font-semibold text-slate-700">Nama Kategori
+        <input id="new-anorg-cat" placeholder="Contoh: Kardus, Botol PET, Minyak Jelantah" required class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-sm font-normal"/>
+      </label>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 font-semibold">Batal</button>
+        <button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-800 text-white font-semibold">+ Tambah Kategori</button>
+      </div>
+    </form>`);
+}
+function saveInorganicCategory(e) {
+  e.preventDefault();
+  const name = document.getElementById('new-anorg-cat').value.trim();
+  if (!name) return;
+  if (!Array.isArray(state.inorganicCategories)) state.inorganicCategories = ['Plastik', 'Kertas', 'Logam', 'Kaca'];
+  if (state.inorganicCategories.some(c => c.toLowerCase() === name.toLowerCase())) {
+    return toast(`Kategori "${name}" sudah ada`);
+  }
+  state.inorganicCategories.push(name);
+  addAuditLog('ADD_ANORG_CATEGORY', `Tambah kategori anorganik: ${name}`);
+  saveState(); closeModal(); toast(`Kategori "${name}" ditambahkan`); renderCurrentTab();
+}
+function editStockOutModal(id) {
+  const s = state.stockOut.find(x => x.id === id);
+  if (!s || s.status === 'LOCKED') return;
+  openModal(`
+    <h3 class="text-base font-bold text-slate-800">Edit Stok Anorganik ${s.id}</h3>
+    <form onsubmit="saveEditStockOut(event,'${s.id}')" class="space-y-3 text-xs">
+      <div class="grid grid-cols-2 gap-2">
+        <label class="font-semibold">Tanggal<input id="eso-date" type="date" value="${s.date}" required class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
+        <label class="font-semibold">Jenis<select id="eso-type" class="w-full mt-1 px-2.5 py-2 border rounded-xl bg-white font-normal">
+          <option value="KELUAR" ${s.type==='KELUAR'?'selected':''}>KELUAR</option>
+          <option value="PENYESUAIAN_PLUS" ${s.type==='PENYESUAIAN_PLUS'?'selected':''}>Opname (+)</option>
+          <option value="PENYESUAIAN_MIN" ${s.type==='PENYESUAIAN_MIN'?'selected':''}>Opname (-)</option>
+        </select></label>
+        <label class="font-semibold">Kategori<select id="eso-cat" class="w-full mt-1 px-2.5 py-2 border rounded-xl bg-white font-normal">
+          ${state.inorganicCategories.map(c => `<option value="${c}" ${s.category===c?'selected':''}>${c}</option>`).join('')}
+        </select></label>
+        <label class="font-semibold">Qty (kg)<input id="eso-qty" type="number" min="1" value="${s.qty}" required class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
+      </div>
+      <label class="block font-semibold">Pengepul / Tujuan<input id="eso-buyer" value="${s.buyer||''}" required class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
+      <label class="block font-semibold">Catatan<input id="eso-note" value="${s.note||''}" class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 font-semibold">Batal</button>
+        <button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-800 text-white font-semibold">Simpan Perubahan</button>
+      </div>
+    </form>`);
+}
+function saveEditStockOut(e, id) {
+  e.preventDefault();
+  const s = state.stockOut.find(x => x.id === id);
+  if (!s || s.status === 'LOCKED') return;
+  s.date = document.getElementById('eso-date').value;
+  s.type = document.getElementById('eso-type').value;
+  s.category = document.getElementById('eso-cat').value;
+  s.qty = +document.getElementById('eso-qty').value || 0;
+  s.buyer = document.getElementById('eso-buyer').value.trim();
+  s.note = document.getElementById('eso-note').value.trim();
+  addAuditLog('EDIT_STOCK_OUT', id);
+  saveState(); closeModal(); toast(`Perubahan ${id} disimpan`); renderCurrentTab();
+}
+function lockStockOut(id) {
+  const s = state.stockOut.find(x => x.id === id);
+  if (s) {
+    s.status = 'LOCKED';
+    addAuditLog('VERIFY_LOCK_STOCK_OUT', `${id} diverifikasi & dikunci oleh ${currentRole}`);
+    saveState();
+    toast(`${id} diverifikasi & otomatis terkunci (LOCKED)`);
+    renderCurrentTab();
+  }
+}
+function unlockStockOut(id) {
+  if (currentRole !== 'ADMIN') return toast('Hanya Admin yang dapat membuka lock data');
+  const s = state.stockOut.find(x => x.id === id);
+  if (s && s.status === 'LOCKED') {
+    s.status = 'OPEN';
+    addAuditLog('UNLOCK_STOCK_OUT', `Admin membuka lock ${id}`);
+    saveState(); toast(`Lock ${id} dibuka oleh Admin`); renderCurrentTab();
+  }
+}
+function viewStockOut(id) {
+  const s = state.stockOut.find(x => x.id === id);
+  if (!s) return;
+  openModal(`
+    <h3 class="text-base font-bold text-slate-800">Detail Stok Anorganik ${s.id}</h3>
+    <div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+      <div>Tanggal: <b>${s.date}</b> • Status: <b>${s.status || 'OPEN'}</b></div>
+      <div>Jenis Transaksi: <b>${s.type}</b></div>
+      <div>Kategori: <b>${s.category}</b></div>
+      <div>Berat / Qty: <b>${fmt(s.qty)} kg</b></div>
+      <div>Pengepul / Tujuan: <b>${s.buyer || '-'}</b></div>
+      <div>Catatan: <b>${s.note || '-'}</b></div>
+    </div>
+    <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
 }
 
 /* ==================== 5. RESIDU & RITASI TPA ==================== */
@@ -1278,10 +1553,16 @@ function saveSettings() {
 
 /* ==================== THERMAL PRINT MODAL ==================== */
 function openThermalModal(type, id) {
-  const item = type === 'intake' ? state.intakes.find(x => x.id === id) : state.residueShipments.find(x => x.id === id);
+  const item = type === 'intake'
+    ? state.intakes.find(x => x.id === id)
+    : type === 'stockOut'
+    ? state.stockOut.find(x => x.id === id)
+    : state.residueShipments.find(x => x.id === id);
   if (!item) return;
   const text = type === 'intake'
     ? `${state.settings.brandName}\n${state.settings.facilityName}\n------------------------\nID: ${item.id}\nTGL: ${item.date}\nSUMBER: ${item.source}\nORG: ${item.organik} kg\nANORG: ${item.plastik+item.kertas+item.logam+item.kaca} kg\nRESIDU: ${item.residu} kg\nTOTAL: ${item.total} kg\nSTATUS: ${item.status}\n`
+    : type === 'stockOut'
+    ? `${state.settings.brandName}\nBUKTI PENGELUARAN / STOK\n------------------------\nID: ${item.id}\nTGL: ${item.date}\nJENIS: ${item.type}\nKATEGORI: ${item.category}\nBERAT: ${item.qty} kg\nTUJUAN: ${item.buyer || '-'}\nSTATUS: ${item.status || 'OPEN'}\n`
     : `${state.settings.brandName}\nSURAT JALAN RITASI TPA\n------------------------\nID: ${item.id}\nTGL: ${item.date}\nARMADA: ${item.vehicle}\nDRIVER: ${item.driver}\nBERAT: ${item.weightKg} kg\nTUJUAN: ${item.destination}\n`;
   openModal(`
     <h3 class="font-bold text-sm text-slate-800">Cetak Struk Thermal (58mm/80mm)</h3>
