@@ -1652,6 +1652,47 @@
       setTimeout(() => document.body.classList.remove('thermal-printing'), 400);
     }
 
+    function sendToRawBT(text) {
+      try {
+        const b64 = btoa(unescape(encodeURIComponent(text + '\n\n\n')));
+        window.location.href = 'rawbt:base64,' + b64;
+        showToast('Membuka aplikasi RawBT untuk mencetak...', 'info');
+      } catch (e) {
+        copyTextFallback(text);
+        showToast('Gagal membuka RawBT otomatis. Teks sudah disalin ke clipboard.', 'warning');
+      }
+    }
+
+    function openThermalIntakeModal(id) {
+      const item = state.intakes.find(i => i.id === id);
+      if (!item) return;
+      const rawText = buildThermalIntakeText(item);
+
+      openModal(`
+        <div class="flex items-center justify-between mb-3 no-print">
+          <h3 class="font-extrabold text-sm text-gray-900">Struk Bukti Timbang • ${item.id}</h3>
+          <div class="flex items-center gap-1.5">
+            <button onclick="setThermalWidth('58')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold bg-gray-100 hover:bg-gray-200">58mm</button>
+            <button onclick="setThermalWidth('80')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold bg-gray-100 hover:bg-gray-200">80mm</button>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-gray-100">✕</button>
+          </div>
+        </div>
+        <div id="thermal-preview" class="thermal-58 mx-auto bg-white border border-dashed border-gray-400 p-3 text-gray-900">
+          ${getThermalLogoHtml()}
+          <div class="whitespace-pre-wrap">${rawText}</div>
+        </div>
+        <p class="text-[10px] text-gray-500 mt-2 text-center no-print">
+          Tips HP Android (RP002N): Gunakan <b>Cetak Browser</b> (pilih RawBT / printer Bluetooth sistem) atau <b>Web Bluetooth</b> agar logo ikut tercetak.
+        </p>
+        <div class="grid grid-cols-2 gap-2 mt-3 no-print">
+          <button onclick="printThermalNow()" class="py-2.5 rounded-xl bg-tallasa-green text-white text-xs font-bold">🖨 Cetak Browser</button>
+          <button onclick='sendToRawBT(${JSON.stringify(rawText)})' class="py-2.5 rounded-xl bg-tallasa-orange text-white text-xs font-bold">⚡ Kirim ke RawBT</button>
+          <button onclick='printViaBluetooth(${JSON.stringify(rawText)})' class="py-2.5 rounded-xl bg-gray-900 text-white text-xs font-bold">🔵 Web Bluetooth</button>
+          <button onclick='copyTextFallback(${JSON.stringify(rawText)})' class="py-2.5 rounded-xl bg-tallasa-blue text-white text-xs font-bold">📋 Salin Teks</button>
+        </div>
+      `);
+    }
+
     function viewPhotoModal(id) {
       const item = state.intakes.find(i => i.id === id);
       if (!item || !item.photo) return;
