@@ -1565,6 +1565,105 @@ function confirmResetDemoData() { openModal(`<h3 class="text-base font-bold">Res
 function doResetDemoData() { state = structuredClone(DEFAULT_STATE); saveState(); applyBrandSettings(); closeModal(); renderCurrentTab(); toast('Data direset'); }
 function confirmDelete(collection, id) { openModal(`<h3 class="text-base font-bold">Hapus Data (${id})?</h3><div class="flex gap-2 pt-2"><button onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-xs">Batal</button><button onclick="doDeleteItem('${collection}','${id}')" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Hapus</button></div>`); }
 function doDeleteItem(collection, id) { if (Array.isArray(state[collection])) { state[collection] = state[collection].filter(item => item.id !== id); addAuditLog('DELETE', `${collection}: ${id}`); saveState(); } closeModal(); toast(`Data ${id} dihapus`); renderCurrentTab(); }
+let _btPrinterDevice = null;
+let _btPrinterChar = null;
+let _thermalPaperSize = '58';
+
+async function pairRpp02nPrinter() {
+  if (!navigator.bluetooth) {
+    return toast('Browser tidak mendukung Web Bluetooth. Gunakan Chrome di HP/Laptop.');
+  }
+  try {
+    toast('Mencari printer thermal RPP02N...');
+    const device = await navigator.bluetooth.requestDevice({
+      filters: [{ namePrefix: 'RPP' }, { namePrefix: 'BlueTooth' }, { namePrefix: 'POS' }, { namePrefix: 'MTP' }],
+      optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2']
+    }).catch(() => navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2']
+    }));
+    const server = await device.gatt.connect();
+    const services = await server.getPrimaryServices();
+    let writeChar = null;
+    for (const svc of services) {
+      const chars = await svc.getCharacteristics();
+      writeChar = chars.find(c => c.properties.write || c.properties.writeWithoutResponse);
+      if (writeChar) break;
+    }
+    if (!writeChar) throw new Error('Karakteristik tulis printer tidak ditemukan');
+    _btPrinterDevice = device;
+    _btPrinterChar = writeChar;
+    const statusEl = document.getElementById('bt-printer-status');
+    if (statusEl) {
+      statusEl.textContent = `Terhubung: ${device.name || 'RPP02N'} (${_thermalPaperSize}mm)`;
+      statusEl.className = 'text-[11px] font-bold text-emerald-700';
+    }
+    toast(`Printer ${device.name || 'RPP02N'} berhasil terhubung!`);
+  } catch (err) {
+    toast('Pairing dibatalkan / gagal. Anda tetap bisa cetak lewat dialog browser.');
+  }
+}
+
+async function printEscPosRpp02n(textContent) {
+  if (!_btPrinterChar) return false;
+  try {
+    const enc = new TextEncoder();
+    const init = new Uint8Array([0x1B, 0x40]); // ESC @ init
+    const body = enc.encode(textContent + '\n\n\n');
+    const data = new Uint8Array(init.length + body.length);
+    data.set(init, 0);
+    data.set(body, init.length);
+    const chunkSize = 100;
+    for (let i = 0; i < data.length; i += chunkSize) {
+      const chunk = data.slice(i, i + chunkSize);
+      if (_btPrinterChar.properties.writeWithoutResponse) {
+        await _btPrinterChar.writeValueWithoutResponse(chunk);
+      } else {
+        await _btPrinterChar.writeValue(chunk);
+      }
+    }
+    toast('Struk berhasil dikirim ke RPP02N!');
+    return true;
+  } catch (e) {
+    toast('Koneksi RPP02N terputus. Silakan cetak lewat browser.');
+    return false;
+  }
+}
+
+function setThermalPaperSize(size) {
+  _thermalPaperSize = size;
+  const area = document.getElementById('thermal-print-area');
+  if (area) {
+    area.style.maxWidth = size === '58' ? '220px' : '300px';
+  }
+}
+
+function handlePrintThermal(type, id) {
+  const rec = type === 'residue'
+    ? state.residueShipments.find(x => x.id === id)
+    : type === 'intake'
+    ? state.intakes.find(x => x.id === id)
+    : state.stockOut.find(x => x.id === id);
+  if (!rec) return window.print();
+
+  if (_btPrinterChar) {
+    const line = _thermalPaperSize === '58' ? '--------------------------------' : '------------------------------------------';
+    const title = type === 'residue' ? 'SURAT JALAN RITASI TPA' : type === 'intake' ? 'STRUK TIMBANG HARIAN' : 'STRUK PENJUALAN ANORGANIK';
+    let plain = `${state.settings.brandName}\n${state.settings.facilityName}\n${title}\n${line}\nID: ${rec.id}\nTgl: ${rec.date} | ${rec.status || 'OPEN'}\n`;
+    if (type === 'residue') {
+      plain += `Armada: ${rec.vehicle}\nDriver: ${rec.driver}\nTujuan: ${rec.destination}\nBerat: ${fmt(rec.weightKg)} kg\nBiaya: ${fmtRp(Number(rec.costRetribusi||0)+Number(rec.costBbm||0)+Number(rec.costSewa||0))}\n${line}\n[ STEMPEL VERIFIKASI SPV ]\n  DISETUJUI SUPERVISOR YPN\n  ${state.settings.facilityName}\n`;
+    } else if (type === 'intake') {
+      plain += `Sumber: ${rec.source}\nOrganik: ${fmt(rec.organik)} kg\nTotal: ${fmt(rec.total)} kg\n`;
+    } else {
+      plain += `Kat: ${rec.category}\nPengepul: ${rec.buyer || '-'}\nBerat: ${fmt(rec.qty)} kg\nTotal: ${fmtRp(rec.totalPrice || (Number(rec.qty)*Number(rec.unitPrice||0)))}\n`;
+    }
+    plain += `${line}\nTWMS Tallasa City`;
+    printEscPosRpp02n(plain).then(ok => { if (!ok) window.print(); });
+  } else {
+    window.print();
+  }
+}
+
 function openThermalModal(type, id) {
   const rec = type === 'residue'
     ? state.residueShipments.find(x => x.id === id)
@@ -1605,8 +1704,35 @@ function openThermalModal(type, id) {
       <div>Total: <b>${fmtRp(rec.totalPrice || (Number(rec.qty)*Number(rec.unitPrice||0)))}</b></div>
       <div>Pembayaran: <b>${rec.paymentStatus || 'LUNAS'}</b></div>`;
 
+  const spvStampHtml = type === 'residue' ? `
+    <div class="pt-2 pb-1 flex flex-col items-center justify-center">
+      <div class="border-2 border-emerald-800 text-emerald-900 rounded-full w-24 h-24 flex flex-col items-center justify-center -rotate-12 opacity-90 bg-emerald-50/40 select-none">
+        <span class="text-[7px] font-bold tracking-widest uppercase">TWMS • TPS 3R</span>
+        <span class="text-[10px] font-extrabold border-y border-emerald-800 px-1 my-0.5">DISETUJUI SPV</span>
+        <span class="text-[7px] font-bold uppercase">Supervisor YPN</span>
+        <span class="text-[6.5px] font-semibold mt-0.5">${rec.date}</span>
+      </div>
+      <div class="text-[9px] text-slate-600 mt-1">Tanda Sah Surat Jalan</div>
+    </div>` : '';
+
+  const btStatusText = _btPrinterDevice ? `Terhubung: ${_btPrinterDevice.name || 'RPP02N'} (${_thermalPaperSize}mm)` : 'Printer RPP02N belum di-pair';
+  const btStatusCls = _btPrinterDevice ? 'text-[11px] font-bold text-emerald-700' : 'text-[11px] font-semibold text-amber-700';
+
   openModal(`
-    <div id="thermal-print-area" class="font-mono text-xs text-slate-900 space-y-2 p-2">
+    <div class="no-print bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-slate-800">Setting Thermal RPP02N</span>
+        <select onchange="setThermalPaperSize(this.value)" class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold text-[11px]">
+          <option value="58" ${_thermalPaperSize==='58'?'selected':''}>Kertas 58mm</option>
+          <option value="80" ${_thermalPaperSize==='80'?'selected':''}>Kertas 80mm</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="bt-printer-status" class="${btStatusCls}">${btStatusText}</span>
+        <button type="button" onclick="pairRpp02nPrinter()" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px]">Pair Bluetooth</button>
+      </div>
+    </div>
+    <div id="thermal-print-area" style="max-width:${_thermalPaperSize==='58'?'220px':'300px'}" class="mx-auto font-mono text-xs text-slate-900 space-y-2 p-2 bg-white border border-dashed border-slate-300 rounded-lg">
       <div class="text-center space-y-1 border-b border-dashed border-slate-400 pb-2">
         <div class="flex justify-center">${getLogoHtml('h-10 max-w-[120px]', 'w-10 h-10')}</div>
         <div class="font-bold text-sm">${state.settings.brandName}</div>
@@ -1618,11 +1744,12 @@ function openThermalModal(type, id) {
         <div>Tgl: <b>${rec.date}</b> • Status: <b>${rec.status || 'OPEN'}</b></div>
         ${detailsHtml}
       </div>
+      ${spvStampHtml}
       <div class="text-center text-[10px] pt-1">Backup Operator • TWMS Tallasa City</div>
     </div>
     <div class="flex gap-2 no-print pt-2">
       <button onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-xs font-semibold">Tutup</button>
-      <button onclick="window.print()" class="flex-1 py-2 rounded-xl bg-sky-700 text-white text-xs font-bold">🖨 Cetak Struk</button>
+      <button onclick="handlePrintThermal('${type}','${id}')" class="flex-1 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">🖨 Cetak Struk</button>
     </div>`);
 }
 function exportCsv() { const verified = state.intakes.filter(i => ['VERIFIED','LOCKED'].includes(i.status)); const lines = ['ID,Tanggal,Sumber,Organik,Plastik,Kertas,Logam,Kaca,Residu,Total,Status']; verified.forEach(i => lines.push([i.id,i.date,`"${i.source}"`,i.organik,i.plastik,i.kertas,i.logam,i.kaca,i.residu,i.total,i.status].join(','))); const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `twms-laporan.csv`; a.click(); toast('CSV diunduh'); }
