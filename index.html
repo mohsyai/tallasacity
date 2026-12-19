@@ -56,21 +56,21 @@
       body * { visibility: hidden; }
       body.print-report #main-content,
       body.print-report #main-content * { visibility: visible; }
-      body.print-report #main-content {
-        position: absolute; left: 0; top: 0; width: 100%;
-        padding: 0 !important; margin: 0 !important;
-      }
-      body.print-report .no-print { display: none !important; }
-      #thermal-print-area, #thermal-print-area * { visibility: visible; }
-      #thermal-print-area {
-        position: absolute; left: 0; top: 0; width: 100%;
-        box-shadow: none !important; border: none !important;
-      }
       #thermal-print-area img {
         display: block !important;
+        filter: grayscale(100%) contrast(220%) brightness(92%) !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
+      #thermal-print-area svg {
+        filter: grayscale(100%) contrast(220%) !important;
+      }
+    }
+    /* Pratinjau & cetak hitam-putih khusus area struk thermal */
+    #thermal-print-area img,
+    #thermal-print-area svg {
+      filter: grayscale(100%) contrast(185%) brightness(96%);
+      transition: filter 0.2s ease;
     }
   </style>
 </head>
@@ -1609,10 +1609,13 @@ async function printEscPosRpp02n(textContent) {
   try {
     const enc = new TextEncoder();
     const init = new Uint8Array([0x1B, 0x40]); // ESC @ init
+    const rasterLogo = await buildEscPosRasterLogo(_thermalPaperSize === '58' ? 200 : 280);
     const body = enc.encode(textContent + '\n\n\n');
-    const data = new Uint8Array(init.length + body.length);
+    const totalLen = init.length + rasterLogo.length + body.length;
+    const data = new Uint8Array(totalLen);
     data.set(init, 0);
-    data.set(body, init.length);
+    data.set(rasterLogo, init.length);
+    data.set(body, init.length + rasterLogo.length);
     const chunkSize = 100;
     for (let i = 0; i < data.length; i += chunkSize) {
       const chunk = data.slice(i, i + chunkSize);
@@ -1622,12 +1625,87 @@ async function printEscPosRpp02n(textContent) {
         await _btPrinterChar.writeValue(chunk);
       }
     }
-    toast('Struk berhasil dikirim ke RPP02N!');
+    toast('Struk & logo hitam-putih berhasil dikirim ke RPP02N!');
     return true;
   } catch (e) {
     toast('Koneksi RPP02N terputus. Silakan cetak lewat browser.');
     return false;
   }
+}
+
+/**
+ * Mengonversi logo aplikasi menjadi bitmap monokrom 1-bit (GS v 0 raster)
+ * agar printer thermal ESC/POS (seperti RPP02N) mencetak logo hitam-putih.
+ */
+async function buildEscPosRasterLogo(maxWidthPx = 200) {
+  const src = state.settings.logoDataUrl || state.settings.defaultLogoUrl || '';
+  if (!src) return new Uint8Array(0);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const ratio = img.height / (img.width || 1);
+        const targetW = Math.min(maxWidthPx, Math.max(64, img.width || maxWidthPx));
+        // Lebar byte raster harus kelipatan 8 pixel
+        const widthBytes = Math.ceil(targetW / 8);
+        const widthPx = widthBytes * 8;
+        const heightPx = Math.max(24, Math.min(140, Math.round(widthPx * ratio)));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = widthPx;
+        canvas.height = heightPx;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, widthPx, heightPx);
+        ctx.drawImage(img, 0, 0, widthPx, heightPx);
+
+        const imgData = ctx.getImageData(0, 0, widthPx, heightPx).data;
+        const rasterBytes = new Uint8Array(widthBytes * heightPx);
+
+        for (let y = 0; y < heightPx; y++) {
+          for (let xByte = 0; xByte < widthBytes; xByte++) {
+            let byteVal = 0;
+            for (let bit = 0; bit < 8; bit++) {
+              const x = xByte * 8 + bit;
+              const idx = (y * widthPx + x) * 4;
+              const alpha = imgData[idx + 3] / 255;
+              const lum = (0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2]) * alpha + 255 * (1 - alpha);
+              // Threshold kontras tinggi untuk hasil thermal tajam
+              if (lum < 165) {
+                byteVal |= (1 << (7 - bit));
+              }
+            }
+            rasterBytes[y * widthBytes + xByte] = byteVal;
+          }
+        }
+
+        // Command ESC/POS: GS v 0 m xL xH yL yH d1...dk (m=0 normal)
+        const xL = widthBytes & 0xFF;
+        const xH = (widthBytes >> 8) & 0xFF;
+        const yL = heightPx & 0xFF;
+        const yH = (heightPx >> 8) & 0xFF;
+
+        const alignCenter = new Uint8Array([0x1B, 0x61, 0x01]);
+        const header = new Uint8Array([0x1D, 0x76, 0x30, 0x00, xL, xH, yL, yH]);
+        const alignLeft = new Uint8Array([0x1B, 0x61, 0x00]);
+        const feed = new Uint8Array([0x0A]);
+
+        const out = new Uint8Array(alignCenter.length + header.length + rasterBytes.length + alignLeft.length + feed.length);
+        let offset = 0;
+        out.set(alignCenter, offset); offset += alignCenter.length;
+        out.set(header, offset); offset += header.length;
+        out.set(rasterBytes, offset); offset += rasterBytes.length;
+        out.set(alignLeft, offset); offset += alignLeft.length;
+        out.set(feed, offset);
+        resolve(out);
+      } catch {
+        resolve(new Uint8Array(0));
+      }
+    };
+    img.onerror = () => resolve(new Uint8Array(0));
+    img.src = src;
+  });
 }
 
 function setThermalPaperSize(size) {
