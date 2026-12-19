@@ -54,7 +54,7 @@
     }
     @media print {
       @page {
-        margin: 4mm;
+        margin: 2mm;
         size: auto;
       }
       html, body {
@@ -89,24 +89,29 @@
         padding: 0 !important;
         margin: 0 !important;
       }
+      .no-print {
+        display: none !important;
+      }
       #thermal-print-area {
-        width: 100% !important;
+        width: var(--thermal-width, 58mm) !important;
         max-width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        border: none !important;
+        margin: 0 auto !important;
+        padding: 2mm !important;
+        border: 1px dashed #334155 !important;
         box-shadow: none !important;
         break-inside: avoid;
         page-break-inside: avoid;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       #thermal-print-area img {
         display: block !important;
-        filter: grayscale(100%) contrast(220%) brightness(92%) !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
       #thermal-print-area svg {
-        filter: grayscale(100%) contrast(220%) !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
     }
     /* Pratinjau & cetak hitam-putih khusus area struk thermal */
@@ -1838,6 +1843,13 @@ async function buildEscPosRasterLogo(maxWidthPx = 360) {
         const widthBytes = Math.ceil(targetW / 8);
         const widthPx = widthBytes * 8;
         const heightPx = Math.max(36, Math.min(180, Math.round(widthPx * ratio)));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = widthPx;
+        canvas.height = heightPx;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return resolve(new Uint8Array(0));
+
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, widthPx, heightPx);
         ctx.drawImage(img, 0, 0, widthPx, heightPx);
@@ -1894,8 +1906,10 @@ function setThermalPaperSize(size) {
   _thermalPaperSize = size;
   const area = document.getElementById('thermal-print-area');
   if (area) {
-    area.style.maxWidth = size === '58' ? '100%' : '100%';
-    area.style.width = size === '58' ? '58mm' : '80mm';
+    const w = size === '58' ? '58mm' : '80mm';
+    area.style.setProperty('--thermal-width', w);
+    area.style.width = w;
+    area.style.maxWidth = '100%';
   }
 }
 
@@ -1907,6 +1921,7 @@ function handlePrintThermal(type, id) {
     : state.stockOut.find(x => x.id === id);
   if (!rec) return window.print();
   const pc = getPrintConfig();
+  setThermalPaperSize(_thermalPaperSize || pc.paperSize || '58');
 
   if (_btPrinterChar) {
     const line = _thermalPaperSize === '58' ? '--------------------------------' : '------------------------------------------------';
