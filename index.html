@@ -92,8 +92,10 @@
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Data Terverifikasi
           </span>
           <button onclick="openLoginScreen()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
-            <span>Masuk Sistem</span>
-            <span>→</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3" />
+            </svg>
+            <span>LOGIN</span>
           </button>
         </div>
       </div>
@@ -135,7 +137,12 @@
       <!-- Filter Periode -->
       <section class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-base font-bold">📅</div>
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="17" rx="2" />
+              <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+          </div>
           <div>
             <div class="text-sm font-bold text-slate-800">Periode Laporan</div>
             <div id="public-period-label" class="text-[11px] text-slate-500">Menampilkan seluruh bulan terverifikasi</div>
@@ -156,22 +163,41 @@
       <!-- KPI Cards Publik -->
       <section id="public-kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></section>
 
-      <!-- Grafik & Tabel Bulanan -->
+      <!-- Grafik 3D & Tabel Bulanan -->
       <section class="grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-6">
-        <div class="lg:col-span-3 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-sm card-elevated">
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <div>
-              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Tren Timbulan Sampah</h3>
-              <p class="text-[11px] text-slate-500">Perbandingan Organik, Anorganik, dan Residu (kg)</p>
+        <div class="lg:col-span-3 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-sm card-elevated flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l4-8 5 4 5-6 4 10H3z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Tren Timbulan Sampah</h3>
+                <p class="text-[11px] text-slate-500">Visualisasi 3D Organik, Anorganik, dan Residu (kg)</p>
+              </div>
             </div>
             <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wide">kg / bulan</span>
           </div>
+          <div class="flex flex-wrap items-center gap-4 text-[11px] font-semibold text-slate-600 mb-3 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-600"></span> Organik</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-500"></span> Anorganik</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-500"></span> Residu TPA</span>
+          </div>
           <div class="h-64 sm:h-72 relative">
-            <canvas id="publicChart"></canvas>
+            <canvas id="publicChart3D" class="w-full h-full block"></canvas>
+            <div id="publicChartTooltip" class="hidden fixed z-50 pointer-events-none bg-slate-900/95 text-white text-xs rounded-xl px-3.5 py-2.5 shadow-xl border border-white/10 min-w-[165px]"></div>
           </div>
         </div>
         <div class="lg:col-span-2 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-sm card-elevated">
-          <div class="flex items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path stroke-linecap="round" d="M3 10h18M9 10v10" />
+              </svg>
+            </div>
             <div>
               <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Rekap per Bulan</h3>
               <p class="text-[11px] text-slate-500">Ringkasan angka terverifikasi</p>
@@ -221,7 +247,7 @@
           </select>
         </div>
         <button onclick="doLogin()" class="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-md transition">
-          Masuk ke Sistem
+          LOGIN
         </button>
         <button onclick="backToPublicHome()" class="w-full py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold text-xs transition">
           ← Kembali ke Beranda Publik
@@ -232,7 +258,6 @@
 
   <!-- ==================== APP SHELL (SETELAH LOGIN) ==================== -->
   <div id="app-shell" class="hidden min-h-screen flex bg-slate-50">
-    <!-- Sidebar Desktop -->
     <aside class="hidden lg:flex lg:flex-col w-64 shrink-0 bg-emerald-950 text-white sticky top-0 h-screen">
       <div class="p-4 border-b border-emerald-900 flex items-center gap-3">
         <div id="sidebar-logo-slot" class="shrink-0 bg-white rounded-xl p-1"></div>
@@ -251,7 +276,6 @@
       </div>
     </aside>
 
-    <!-- Drawer Mobile -->
     <div id="mobile-drawer" class="hidden fixed inset-0 z-50 lg:hidden">
       <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onclick="toggleMobileDrawer(false)"></div>
       <aside class="relative w-72 max-w-[85vw] h-full bg-emerald-950 text-white flex flex-col shadow-2xl">
@@ -269,7 +293,6 @@
       </aside>
     </div>
 
-    <!-- Main Column -->
     <div class="flex-1 min-w-0 flex flex-col">
       <header class="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
@@ -288,7 +311,6 @@
       <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6"></main>
     </div>
 
-    <!-- Bottom Navigation Bar (Khusus Mobile / Tablet) -->
     <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_20px_-4px_rgba(15,23,42,0.08)] bottom-nav-safe">
       <div id="mobile-bottom-nav-items" class="grid grid-cols-5 h-16 max-w-lg mx-auto"></div>
     </nav>
@@ -299,7 +321,6 @@
     <div id="modal-box" class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4"></div>
   </div>
 
-  <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-xl"></div>
 
 <script>
@@ -382,8 +403,8 @@ let state = loadState();
 let currentRole = 'ADMIN';
 let currentTab = 'dashboard';
 let isOffline = false;
-let _publicChart = null;
 let _dashChart = null;
+let _pubBarHits = [];
 
 function loadState() {
   try {
@@ -530,26 +551,10 @@ function renderNav() {
   const bn = document.getElementById('mobile-bottom-nav-items');
   if (bn) {
     const shortcuts = [
-      {
-        id: 'dashboard',
-        label: 'Home',
-        svg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5"/></svg>`
-      },
-      {
-        id: 'operasional',
-        label: 'Harian',
-        svg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>`
-      },
-      {
-        id: 'organik',
-        label: 'Organik',
-        svg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21c0-6 4-10 9-11-1 5-4 9-9 11zm0 0C12 15 8 11 3 10c1 5 4 9 9 11zm0 0V7"/></svg>`
-      },
-      {
-        id: 'residu',
-        label: 'Residu',
-        svg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="18" r="1.75"/><circle cx="17.5" cy="18" r="1.75"/></svg>`
-      }
+      { id: 'dashboard', label: 'Home', svg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5"/></svg>` },
+      { id: 'operasional', label: 'Harian', svg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>` },
+      { id: 'organik', label: 'Organik', svg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21c0-6 4-10 9-11-1 5-4 9-9 11zm0 0C12 15 8 11 3 10c1 5 4 9 9 11zm0 0V7"/></svg>` },
+      { id: 'residu', label: 'Residu', svg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="18" r="1.75"/><circle cx="17.5" cy="18" r="1.75"/></svg>` }
     ];
     bn.innerHTML = shortcuts.map(s => {
       const active = currentTab === s.id;
@@ -585,7 +590,7 @@ function renderCurrentTab() {
   if (currentTab === 'pengaturan') return renderPengaturan(mc);
 }
 
-/* ==================== BERANDA PUBLIK ==================== */
+/* ==================== BERANDA PUBLIK (GRAFIK 3D + IKON SVG) ==================== */
 function renderPublicPortal() {
   const yearSel = document.getElementById('pub-year');
   if (yearSel && !yearSel.options.length) {
@@ -616,16 +621,21 @@ function renderPublicPortal() {
   if (divBadge) divBadge.textContent = `${fmt(totOrg + totAnorg)} kg dipilah`;
   if (divBar) divBar.style.width = `${diversionPct}%`;
 
+  const iconScale = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-7-4l3-7 3 7H5zm11-7l3 7h-6l3-7zM4 7h16"/></svg>`;
+  const iconLeaf = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21c0-6 4-10 9-11-1 5-4 9-9 11zm0 0C12 15 8 11 3 10c1 5 4 9 9 11zm0 0V7"/></svg>`;
+  const iconRecycle = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>`;
+  const iconTruck = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="18" r="1.75"/><circle cx="17.5" cy="18" r="1.75"/></svg>`;
+
   document.getElementById('public-kpi-grid').innerHTML = [
-    ['Total Terverifikasi', `${fmt(totAll)} kg`, '⚖️', `${filtered.length} transaksi`, 'bg-emerald-900 text-white border-emerald-800', 'bg-white/15 text-white', 'text-emerald-200'],
-    ['Sampah Organik', `${fmt(totOrg)} kg`, '🌿', `${pct(totOrg)}% dari total`, 'bg-white text-slate-900 border-slate-200/90', 'bg-emerald-50 text-emerald-700', 'text-emerald-700'],
-    ['Anorganik Bernilai', `${fmt(totAnorg)} kg`, '♻️', `${pct(totAnorg)}% dari total`, 'bg-white text-slate-900 border-slate-200/90', 'bg-sky-50 text-sky-700', 'text-sky-700'],
-    ['Residu ke TPA', `${fmt(totRes)} kg`, '🚛', `${pct(totRes)}% dari total`, 'bg-white text-slate-900 border-slate-200/90', 'bg-amber-50 text-amber-700', 'text-amber-700'],
+    ['Total Terverifikasi', `${fmt(totAll)} kg`, iconScale, `${filtered.length} transaksi`, 'bg-emerald-900 text-white border-emerald-800', 'bg-white/15 text-white', 'text-emerald-200'],
+    ['Sampah Organik', `${fmt(totOrg)} kg`, iconLeaf, `${pct(totOrg)}% dari total`, 'bg-white text-slate-900 border-slate-200/90', 'bg-emerald-50 text-emerald-700', 'text-emerald-700'],
+    ['Anorganik Bernilai', `${fmt(totAnorg)} kg`, iconRecycle, `${pct(totAnorg)}% dari total`, 'bg-white text-slate-900 border-slate-200/90', 'bg-sky-50 text-sky-700', 'text-sky-700'],
+    ['Residu ke TPA', `${fmt(totRes)} kg`, iconTruck, `${pct(totRes)}% dari total`, 'bg-white text-slate-900 border-slate-200/90', 'bg-amber-50 text-amber-700', 'text-amber-700'],
   ].map(([l, v, icon, sub, cardCls, iconCls, subCls]) => `
     <div class="p-4 sm:p-5 rounded-3xl border shadow-sm card-elevated ${cardCls}">
       <div class="flex items-center justify-between gap-2">
         <div class="text-xs font-semibold opacity-80">${l}</div>
-        <div class="w-8 h-8 rounded-xl flex items-center justify-center text-sm ${iconCls}">${icon}</div>
+        <div class="w-8 h-8 rounded-xl flex items-center justify-center ${iconCls}">${icon}</div>
       </div>
       <div class="text-xl sm:text-2xl font-extrabold tracking-tight mt-2">${v}</div>
       <div class="text-[11px] font-semibold mt-1 ${subCls}">${sub}</div>
@@ -648,143 +658,147 @@ function renderPublicPortal() {
 
   document.getElementById('public-monthly-tfoot').innerHTML = `<tr><td class="p-2.5 rounded-bl-xl">TOTAL (${year})</td><td class="p-2.5 text-right">${fmt(mOrg.reduce((a,b)=>a+b,0))}</td><td class="p-2.5 text-right">${fmt(mAnorg.reduce((a,b)=>a+b,0))}</td><td class="p-2.5 text-right">${fmt(mRes.reduce((a,b)=>a+b,0))}</td><td class="p-2.5 text-right rounded-br-xl">${fmt(mOrg.reduce((a,b)=>a+b,0)+mAnorg.reduce((a,b)=>a+b,0)+mRes.reduce((a,b)=>a+b,0))}</td></tr>`;
 
-  const canvas = document.getElementById('publicChart');
-  if (canvas && typeof Chart !== 'undefined') {
-    if (_publicChart) _publicChart.destroy();
-    _publicChart = new Chart(canvas, {
-      type: 'bar',
-      data: {
-        labels: mNames,
-        datasets: [
-          { label: 'Organik', data: mOrg, backgroundColor: '#059669', borderRadius: 6 },
-          { label: 'Anorganik', data: mAnorg, backgroundColor: '#0284c7', borderRadius: 6 },
-          { label: 'Residu', data: mRes, backgroundColor: '#f59e0b', borderRadius: 6 }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } },
-        scales: {
-          x: { stacked: true, grid: { display: false } },
-          y: { stacked: true, grid: { color: 'rgba(148,163,184,0.18)' } }
-        }
+  const canvas = document.getElementById('publicChart3D');
+  if (canvas) {
+    drawPublic3DChart(canvas, mNames, mFull, year, mOrg, mAnorg, mRes);
+  }
+}
+
+function draw3DBoxPub(ctx, x, y, w, h, depth, frontColor, sideColor, topColor) {
+  if (h <= 0.5) return;
+  ctx.fillStyle = frontColor;
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = sideColor;
+  ctx.beginPath();
+  ctx.moveTo(x + w, y);
+  ctx.lineTo(x + w + depth, y - depth * 0.65);
+  ctx.lineTo(x + w + depth, y + h - depth * 0.65);
+  ctx.lineTo(x + w, y + h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = topColor;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + depth, y - depth * 0.65);
+  ctx.lineTo(x + w + depth, y - depth * 0.65);
+  ctx.lineTo(x + w, y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + w, y);
+  ctx.stroke();
+}
+
+function drawPublic3DChart(canvas, mNames, mFull, year, mOrg, mAnorg, mRes) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(300, rect.width) * dpr;
+  canvas.height = Math.max(220, rect.height) * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 46, padR = 18, padT = 28, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const totals = mNames.map((_, i) => mOrg[i] + mAnorg[i] + mRes[i]);
+  const maxVal = Math.max(100, ...totals) * 1.18;
+
+  ctx.font = '600 10px Inter, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i <= 4; i++) {
+    const val = (maxVal / 4) * i;
+    const y = padT + plotH - (plotH * i) / 4;
+    ctx.strokeStyle = i === 0 ? '#cbd5e1' : '#e2e8f0';
+    ctx.lineWidth = i === 0 ? 1.2 : 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(W - padR, y);
+    ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.fillText(fmt(Math.round(val)), padL - 7, y);
+  }
+
+  _pubBarHits = [];
+  const slotW = plotW / 12;
+  const barW = Math.min(30, Math.max(12, slotW * 0.56));
+  const depth = Math.min(9, Math.max(4, barW * 0.28));
+
+  mNames.forEach((m, idx) => {
+    const cx = padL + slotW * idx + slotW / 2;
+    const x = cx - barW / 2 - depth / 2;
+    const baseY = padT + plotH;
+
+    ctx.fillStyle = 'rgba(15,23,42,0.07)';
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY + 2, barW * 0.65, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    let curY = baseY;
+    const hOrg = (mOrg[idx] / maxVal) * plotH;
+    const hAnorg = (mAnorg[idx] / maxVal) * plotH;
+    const hRes = (mRes[idx] / maxVal) * plotH;
+
+    curY -= hOrg;
+    draw3DBoxPub(ctx, x, curY, barW, hOrg, depth, '#059669', '#047857', '#34d399');
+    curY -= hAnorg;
+    draw3DBoxPub(ctx, x, curY, barW, hAnorg, depth, '#0284c7', '#0369a1', '#38bdf8');
+    curY -= hRes;
+    draw3DBoxPub(ctx, x, curY, barW, hRes, depth, '#f59e0b', '#d97706', '#fbbf24');
+
+    const tot = totals[idx];
+    if (tot > 0) {
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.font = '700 9.5px Inter, sans-serif';
+      ctx.fillText(fmt(tot), x + barW / 2 + depth * 0.4, curY - depth * 0.65 - 10);
+      _pubBarHits.push({
+        x: x - 4, y: curY - depth, w: barW + depth + 8, h: baseY - curY + depth,
+        label: `${mFull[idx]} ${year}`, org: mOrg[idx], anorg: mAnorg[idx], res: mRes[idx], tot
+      });
+    }
+
+    ctx.fillStyle = '#475569';
+    ctx.textAlign = 'center';
+    ctx.font = '600 10px Inter, sans-serif';
+    ctx.fillText(m, cx, baseY + 16);
+  });
+
+  if (!canvas.dataset.bound) {
+    canvas.dataset.bound = '1';
+    const tip = document.getElementById('publicChartTooltip');
+    canvas.addEventListener('mousemove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      const hit = _pubBarHits.find(b => mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h);
+      if (hit && tip) {
+        tip.innerHTML = `
+          <div class="font-extrabold text-white mb-1 border-b border-white/15 pb-1">${hit.label}</div>
+          <div class="flex justify-between gap-4 text-[11px]"><span class="text-emerald-300">Organik</span><span class="font-bold">${fmt(hit.org)} kg</span></div>
+          <div class="flex justify-between gap-4 text-[11px]"><span class="text-sky-300">Anorganik</span><span class="font-bold">${fmt(hit.anorg)} kg</span></div>
+          <div class="flex justify-between gap-4 text-[11px]"><span class="text-amber-300">Residu</span><span class="font-bold">${fmt(hit.res)} kg</span></div>
+          <div class="flex justify-between gap-4 text-[11px] mt-1 pt-1 border-t border-white/15"><span class="text-slate-300">Total</span><span class="font-extrabold">${fmt(hit.tot)} kg</span></div>`;
+        tip.style.left = `${Math.min(window.innerWidth - 185, e.clientX + 14)}px`;
+        tip.style.top = `${Math.max(12, e.clientY - 12)}px`;
+        tip.classList.remove('hidden');
+        canvas.style.cursor = 'pointer';
+      } else if (tip) {
+        tip.classList.add('hidden');
+        canvas.style.cursor = 'default';
       }
+    });
+    canvas.addEventListener('mouseleave', () => tip && tip.classList.add('hidden'));
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('public-screen').classList.contains('hidden')) renderPublicPortal();
     });
   }
 }
 
 /* ==================== 1. DASHBOARD ==================== */
-function renderOwnerView(mc) {
-  const verified = state.intakes.filter(i => ['VERIFIED', 'LOCKED'].includes(i.status));
-  const totOrg = verified.reduce((a, b) => a + b.organik, 0);
-  const totAnorg = verified.reduce((a, b) => a + b.plastik + b.kertas + b.logam + b.kaca, 0);
-  const totRes = verified.reduce((a, b) => a + b.residu, 0);
-  const totAll = totOrg + totAnorg + totRes;
-  const diverted = totOrg + totAnorg;
-  const diversionPct = totAll ? Math.round((diverted / totAll) * 100) : 0;
-
-  const keluarTpa = state.residueShipments.filter(r => r.status === 'SELESAI').reduce((a, b) => a + b.weightKg, 0);
-  const pendingRes = Math.max(0, totRes - keluarTpa);
-  const totalOpexTpa = state.residueShipments.reduce((a, r) => a + (Number(r.costRetribusi||0) + Number(r.costBbm||0) + Number(r.costSewa||0)), 0);
-  const k3Open = state.issues.filter(i => i.status !== 'CLOSED').length;
-  const lockedCount = state.intakes.filter(i => i.status === 'LOCKED').length;
-  const compliancePct = state.intakes.length ? Math.round((verified.length / state.intakes.length) * 100) : 0;
-
-  const clusterMap = {};
-  verified.forEach(i => {
-    clusterMap[i.source] = (clusterMap[i.source] || 0) + Number(i.total || 0);
-  });
-  const clusterRows = Object.entries(clusterMap).sort((a, b) => b[1] - a[1]);
-
-  mc.innerHTML = `
-    <div class="animate-in space-y-5">
-      <!-- Hero ESG & Dampak Lingkungan -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-emerald-950 to-teal-900 text-white p-6 sm:p-8 shadow-lg">
-        <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-emerald-400/20 blur-3xl"></div>
-        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div class="space-y-2 max-w-2xl">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-wider text-emerald-200">
-              👑 Executive Summary • Owner View
-            </span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              ${diversionPct}% Sampah Kawasan Berhasil Dialihkan dari TPA
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed">
-              Sebanyak <b>${fmt(diverted)} kg</b> dari total <b>${fmt(totAll)} kg</b> sampah terverifikasi telah dipilah menjadi Organik &amp; Anorganik bernilai — memperkuat citra hijau Tallasa City.
-            </p>
-          </div>
-          <div class="shrink-0 bg-white/10 border border-white/15 backdrop-blur rounded-2xl p-5 min-w-[210px] text-center">
-            <div class="text-xs text-emerald-200 font-semibold">Indeks Pengalihan TPA</div>
-            <div class="text-4xl font-extrabold tracking-tight mt-1">${diversionPct}%</div>
-            <div class="w-full h-2.5 rounded-full bg-white/15 overflow-hidden mt-3">
-              <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300" style="width:${diversionPct}%"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4 Kartu Strategis Owner -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm card-elevated">
-          <div class="text-xs font-semibold text-slate-500">Biaya OPEX Ritasi TPA</div>
-          <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">${fmtRp(totalOpexTpa)}</div>
-          <div class="text-[11px] text-slate-500 mt-1">${state.residueShipments.length} ritasi tercatat</div>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm card-elevated">
-          <div class="text-xs font-semibold text-slate-500">Residu Pending di Container</div>
-          <div class="text-xl sm:text-2xl font-extrabold ${pendingRes > 100 ? 'text-rose-600' : 'text-amber-700'} mt-1">${fmt(pendingRes)} kg</div>
-          <div class="text-[11px] text-slate-500 mt-1">${pendingRes > 100 ? 'Perlu dijadwalkan angkut' : 'Kondisi aman & terkendali'}</div>
-        </div>
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm card-elevated">
-          <div class="text-xs font-semibold text-slate-500">Risiko Komplain / K3 Aktif</div>
-          <div class="text-xl sm:text-2xl font-extrabold ${k3Open > 0 ? 'text-rose-600' : 'text-emerald-700'} mt-1">${fmt(k3Open)} Tiket</div>
-          <div class="text-[11px] text-slate-500 mt-1">${k3Open > 0 ? 'Sedang ditindaklanjuti SPV' : 'Tidak ada kendala terbuka'}</div>
-        </div>
-        <div class="bg-emerald-800 text-white p-5 rounded-2xl shadow-sm card-elevated">
-          <div class="text-xs font-semibold opacity-80">Kepatuhan Data Verified</div>
-          <div class="text-xl sm:text-2xl font-extrabold mt-1">${compliancePct}%</div>
-          <div class="text-[11px] text-emerald-200 mt-1">${verified.length} verified • ${lockedCount} locked</div>
-        </div>
-      </div>
-
-      <!-- Kontribusi Cluster & Aksi Cepat -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-          <h3 class="text-sm font-extrabold text-slate-800">Kontribusi Timbulan per Cluster / Sumber</h3>
-          <div class="space-y-3">
-            ${clusterRows.map(([name, kg]) => {
-              const p = totAll ? Math.round((kg / totAll) * 100) : 0;
-              return `
-                <div class="space-y-1">
-                  <div class="flex justify-between text-xs font-semibold">
-                    <span class="text-slate-700">${name}</span>
-                    <span class="text-slate-900">${fmt(kg)} kg <span class="text-slate-400">(${p}%)</span></span>
-                  </div>
-                  <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <div class="h-full rounded-full bg-emerald-600" style="width:${p}%"></div>
-                  </div>
-                </div>`;
-            }).join('') || `<div class="text-xs text-slate-400 py-4 text-center">Belum ada data cluster terverifikasi.</div>`}
-          </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-          <h3 class="text-sm font-extrabold text-slate-800">Akses Cepat Laporan Owner</h3>
-          <button onclick="switchTab('laporan')" class="w-full p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-left text-xs font-bold text-emerald-900 transition">
-            📑 Buka Laporan &amp; Progress Kontrak →
-          </button>
-          <button onclick="switchTab('residu')" class="w-full p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left text-xs font-bold text-amber-900 transition">
-            🚛 Pantau Biaya Ritasi TPA →
-          </button>
-          <button onclick="switchTab('kendala')" class="w-full p-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-left text-xs font-bold text-rose-900 transition">
-            🦺 Cek Status Kendala &amp; K3 →
-          </button>
-        </div>
-      </div>
-    </div>`;
-}
-
 function renderDashboard(mc) {
   const verified = state.intakes.filter(i => ['VERIFIED', 'LOCKED'].includes(i.status));
   const totOrg = verified.reduce((a, b) => a + b.organik, 0);
@@ -853,7 +867,6 @@ function renderOwnerView(mc) {
   const k3Open = state.issues.filter(i => i.status !== 'CLOSED').length;
   const waitVer = state.intakes.filter(i => i.status === 'SUBMITTED').length;
 
-  // Hitung Ranking Cluster (semakin kecil % residu = semakin baik)
   const clusterMap = {};
   verified.forEach(i => {
     if (!clusterMap[i.source]) clusterMap[i.source] = { total: 0, residu: 0, dipilah: 0 };
@@ -884,7 +897,6 @@ function renderOwnerView(mc) {
 
   mc.innerHTML = `
     <div class="animate-in space-y-5">
-      <!-- Banner ESG Owner -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-900 text-white p-6 shadow-lg">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div class="space-y-1.5">
@@ -915,7 +927,6 @@ function renderOwnerView(mc) {
         </div>
       </div>
 
-      <!-- Status SLA & Ranking Cluster -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <h3 class="text-sm font-extrabold text-slate-800">Status SLA Mitra Pengelola (Lampu Lalu Lintas)</h3>
@@ -954,22 +965,14 @@ function renderOwnerView(mc) {
       </div>
     </div>`;
 }
-
 function copyOwnerBrief() {
   const txt = window._ownerSummaryText || '';
   if (!txt) return toast('Ringkasan belum tersedia');
   const ta = document.createElement('textarea');
-  ta.value = txt;
-  ta.style.position = 'fixed';
-  ta.style.opacity = '0';
-  document.body.appendChild(ta);
-  ta.select();
-  try {
-    document.execCommand('copy');
-    toast('Ringkasan Eksekutif disalin! Siap ditempel ke WhatsApp.');
-  } catch {
-    toast('Gagal menyalin ringkasan.');
-  }
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('Ringkasan Eksekutif disalin! Siap ditempel ke WhatsApp.'); }
+  catch { toast('Gagal menyalin ringkasan.'); }
   document.body.removeChild(ta);
 }
 
@@ -1010,42 +1013,12 @@ function renderAnorganik(mc) {
           ${canModifyOrDelete() ? `<button type="button" onclick="addInorganicCategoryModal()" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">+ Kategori Baru</button>` : ''}
         </div>
         <form onsubmit="addStockOut(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs font-semibold text-slate-700">
-          <label class="space-y-1">
-            <span>Tanggal</span>
-            <input type="date" id="so-date" value="${new Date().toISOString().slice(0,10)}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
-          </label>
-          <label class="space-y-1">
-            <span>Jenis Transaksi</span>
-            <select id="so-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
-              <option value="KELUAR">KELUAR / Terjual</option>
-              <option value="PENYESUAIAN_PLUS">Penyesuaian (+)</option>
-              <option value="PENYESUAIAN_MIN">Penyesuaian (-)</option>
-            </select>
-          </label>
-          <label class="space-y-1">
-            <span>Pengepul / Tujuan / Alasan</span>
-            <input id="so-buyer" list="master-buyers-list" placeholder="Pilih atau ketik pengepul..." required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
-            <datalist id="master-buyers-list">
-              ${(state.masterBuyers || []).map(b => `<option value="${b.name}"></option>`).join('')}
-            </datalist>
-          </label>
-          <label class="space-y-1 sm:col-span-2 lg:col-span-3">
-            <span>Catatan Tambahan</span>
-            <input id="so-note" placeholder="Opsional (kondisi barang, no. nota, dll.)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
-          </label>
-          <label class="space-y-1">
-            <span>Status Pembayaran</span>
-            <select id="so-pay-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
-              <option value="LUNAS">LUNAS (Kas Masuk)</option>
-              <option value="TEMPO">TEMPO / Belum Lunas</option>
-            </select>
-          </label>
-          <label class="space-y-1 sm:col-span-1 lg:col-span-2">
-            <span>Bukti Foto Nota / Timbangan Pengepul (Opsional)</span>
-            <input type="file" id="so-photo" accept="image/*" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-normal bg-slate-50"/>
-          </label>
-
-          <!-- Multi-Item Daftar Jenis Anorganik -->
+          <label class="space-y-1"><span>Tanggal</span><input type="date" id="so-date" value="${new Date().toISOString().slice(0,10)}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/></label>
+          <label class="space-y-1"><span>Jenis Transaksi</span><select id="so-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white"><option value="KELUAR">KELUAR / Terjual</option><option value="PENYESUAIAN_PLUS">Penyesuaian (+)</option><option value="PENYESUAIAN_MIN">Penyesuaian (-)</option></select></label>
+          <label class="space-y-1"><span>Pengepul / Tujuan / Alasan</span><input id="so-buyer" list="master-buyers-list" placeholder="Pilih atau ketik pengepul..." required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/><datalist id="master-buyers-list">${(state.masterBuyers || []).map(b => `<option value="${b.name}"></option>`).join('')}</datalist></label>
+          <label class="space-y-1 sm:col-span-2 lg:col-span-3"><span>Catatan Tambahan</span><input id="so-note" placeholder="Opsional (kondisi barang, no. nota, dll.)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/></label>
+          <label class="space-y-1"><span>Status Pembayaran</span><select id="so-pay-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white"><option value="LUNAS">LUNAS (Kas Masuk)</option><option value="TEMPO">TEMPO / Belum Lunas</option></select></label>
+          <label class="space-y-1 sm:col-span-1 lg:col-span-2"><span>Bukti Foto Nota / Timbangan Pengepul (Opsional)</span><input type="file" id="so-photo" accept="image/*" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-normal bg-slate-50"/></label>
           <div class="sm:col-span-2 lg:col-span-3 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-700">Daftar Jenis Anorganik yang Dijual / Disesuaikan</span>
@@ -1053,61 +1026,36 @@ function renderAnorganik(mc) {
             </div>
             <div id="so-items-container" class="space-y-2">
               <div class="so-item-row flex flex-wrap sm:flex-nowrap items-center gap-2">
-                <select class="so-item-cat flex-1 min-w-[130px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
-                  ${state.inorganicCategories.map(c => `<option value="${c}">${c}</option>`).join('')}
-                </select>
+                <select class="so-item-cat flex-1 min-w-[130px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">${state.inorganicCategories.map(c => `<option value="${c}">${c}</option>`).join('')}</select>
                 <input type="number" min="1" placeholder="Berat (kg)" required oninput="updateStockOutTotal()" class="so-item-qty w-28 sm:w-32 px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white"/>
                 <input type="number" min="0" placeholder="Harga/kg (Rp)" oninput="updateStockOutTotal()" class="so-item-price w-32 sm:w-36 px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white"/>
-                <button type="button" onclick="removeStockOutRow(this)" title="Hapus baris" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">✕</button>
+                <button type="button" onclick="removeStockOutRow(this)" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">✕</button>
               </div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs">
-              <div>
-                <span class="text-slate-600 font-semibold">Total Berat:</span>
-                <span id="so-total-preview" class="text-sm font-extrabold text-sky-800 ml-1">0 kg</span>
-              </div>
-              <div>
-                <span class="text-slate-600 font-semibold">Total Nilai:</span>
-                <span id="so-total-rp-preview" class="text-sm font-extrabold text-emerald-700 ml-1">Rp 0</span>
-              </div>
+              <div><span class="text-slate-600 font-semibold">Total Berat:</span> <span id="so-total-preview" class="text-sm font-extrabold text-sky-800 ml-1">0 kg</span></div>
+              <div><span class="text-slate-600 font-semibold">Total Nilai:</span> <span id="so-total-rp-preview" class="text-sm font-extrabold text-emerald-700 ml-1">Rp 0</span></div>
             </div>
           </div>
-
           <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap gap-2 pt-1">
             <button type="submit" class="flex-1 min-w-[160px] py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm">+ Simpan Transaksi Stok</button>
             <button type="reset" onclick="resetStockOutForm()" class="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 font-semibold text-sm">Batal / Reset</button>
           </div>
         </form>
       </div>` : ''}
-
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h4 class="text-sm font-bold text-slate-800">Riwayat Pengeluaran & Penyesuaian Stok Anorganik</h4>
           <input type="search" oninput="filterTableRows(this,'tbl-anorganik')" placeholder="🔍 Cari ID, kategori, pengepul, status..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sky-600 outline-none"/>
         </div>
         <table id="tbl-anorganik" class="w-full text-xs">
-          <thead class="bg-slate-50 text-slate-600">
-            <tr>
-              <th class="p-2.5 text-left">ID / Tgl</th>
-              <th class="p-2.5 text-left">Jenis</th>
-              <th class="p-2.5 text-left">Kategori</th>
-              <th class="p-2.5 text-right">Qty (kg)</th>
-              <th class="p-2.5 text-right">Nilai (Rp)</th>
-              <th class="p-2.5 text-left">Pengepul / Tujuan</th>
-              <th class="p-2.5 text-center">Status</th>
-              <th class="p-2.5 text-right">Aksi</th>
-            </tr>
-          </thead>
+          <thead class="bg-slate-50 text-slate-600"><tr><th class="p-2.5 text-left">ID / Tgl</th><th class="p-2.5 text-left">Jenis</th><th class="p-2.5 text-left">Kategori</th><th class="p-2.5 text-right">Qty (kg)</th><th class="p-2.5 text-right">Nilai (Rp)</th><th class="p-2.5 text-left">Pengepul / Tujuan</th><th class="p-2.5 text-center">Status</th><th class="p-2.5 text-right">Aksi</th></tr></thead>
           <tbody class="divide-y divide-slate-100">
             ${state.stockOut.map(s => {
               const st = s.status || 'OPEN';
               const valRp = Number(s.totalPrice) || (Number(s.qty) * Number(s.unitPrice || 0));
               const paySt = s.paymentStatus || (valRp > 0 ? 'LUNAS' : '-');
-              const badgeCls = s.type === 'PENYESUAIAN_PLUS'
-                ? 'bg-emerald-100 text-emerald-800'
-                : s.type === 'PENYESUAIAN_MIN'
-                ? 'bg-amber-100 text-amber-800'
-                : 'bg-sky-100 text-sky-800';
+              const badgeCls = s.type === 'PENYESUAIAN_PLUS' ? 'bg-emerald-100 text-emerald-800' : s.type === 'PENYESUAIAN_MIN' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800';
               const typeLbl = s.type === 'PENYESUAIAN_PLUS' ? 'Opname (+)' : s.type === 'PENYESUAIAN_MIN' ? 'Opname (-)' : 'KELUAR';
               return `<tr class="hover:bg-slate-50">
                 <td class="p-2.5 font-bold">${s.id}<div class="text-slate-500 font-normal">${s.date}</div></td>
@@ -1118,19 +1066,13 @@ function renderAnorganik(mc) {
                 <td class="p-2.5">${s.buyer || '-'}<div class="text-[11px] text-slate-400">${s.note || ''}</div></td>
                 <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${st==='LOCKED'?'bg-slate-200 text-slate-700':'bg-emerald-50 text-emerald-700'}">${st}</span></td>
                 <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
-                  <button onclick="viewStockOut('${s.id}')" title="Lihat" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>
-                  <button onclick="openThermalModal('stockOut','${s.id}')" title="Cetak Struk" class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800">🖨</button>
-                  ${canModifyOrDelete() && st !== 'LOCKED' ? `<button onclick="editStockOutModal('${s.id}')" title="Edit" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800">✏️</button>` : ''}
-                  ${canModifyOrDelete() && st !== 'LOCKED' ? (
-                    (s.type === 'KELUAR' && valRp > 0 && paySt !== 'LUNAS')
-                      ? `<span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Belum Lunas</span>
-                         <button onclick="markStockOutPaid('${s.id}')" title="Tandai Sudah Lunas" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-semibold">✓ Tandai Lunas</button>`
-                      : `<button onclick="lockStockOut('${s.id}')" title="Verifikasi & Lock Data" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-semibold">Setujui & Lock</button>`
-                  ) : ''}
-                  ${currentRole === 'ADMIN' && st === 'LOCKED' ? `<button onclick="unlockStockOut('${s.id}')" title="Buka Lock (Admin)" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-semibold">🔓 Buka Lock</button>` : ''}
-                  ${canModifyOrDelete() && st !== 'LOCKED' ? `<button onclick="confirmDelete('stockOut','${s.id}')" title="Hapus" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}
-                </td>
-              </tr>`;
+                  <button onclick="viewStockOut('${s.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>
+                  <button onclick="openThermalModal('stockOut','${s.id}')" class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800">🖨</button>
+                  ${canModifyOrDelete() && st !== 'LOCKED' ? `<button onclick="editStockOutModal('${s.id}')" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800">✏️</button>` : ''}
+                  ${canModifyOrDelete() && st !== 'LOCKED' ? ((s.type === 'KELUAR' && valRp > 0 && paySt !== 'LUNAS') ? `<button onclick="markStockOutPaid('${s.id}')" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-semibold">✓ Tandai Lunas</button>` : `<button onclick="lockStockOut('${s.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-semibold">Setujui & Lock</button>`) : ''}
+                  ${currentRole === 'ADMIN' && st === 'LOCKED' ? `<button onclick="unlockStockOut('${s.id}')" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-semibold">🔓 Buka Lock</button>` : ''}
+                  ${canModifyOrDelete() && st !== 'LOCKED' ? `<button onclick="confirmDelete('stockOut','${s.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}
+                </td></tr>`;
             }).join('') || `<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada riwayat pengeluaran atau penyesuaian stok.</td></tr>`}
           </tbody>
         </table>
@@ -1138,203 +1080,68 @@ function renderAnorganik(mc) {
     </div>`;
 }
 function addStockOutRow() {
-  const container = document.getElementById('so-items-container');
-  if (!container) return;
+  const container = document.getElementById('so-items-container'); if (!container) return;
   const row = document.createElement('div');
   row.className = 'so-item-row flex flex-wrap sm:flex-nowrap items-center gap-2';
-  row.innerHTML = `
-    <select class="so-item-cat flex-1 min-w-[130px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
-      ${state.inorganicCategories.map(c => `<option value="${c}">${c}</option>`).join('')}
-    </select>
-    <input type="number" min="1" placeholder="Berat (kg)" required oninput="updateStockOutTotal()" class="so-item-qty w-28 sm:w-32 px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white"/>
-    <input type="number" min="0" placeholder="Harga/kg (Rp)" oninput="updateStockOutTotal()" class="so-item-price w-32 sm:w-36 px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white"/>
-    <button type="button" onclick="removeStockOutRow(this)" title="Hapus baris" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">✕</button>`;
-  container.appendChild(row);
-  updateStockOutTotal();
+  row.innerHTML = `<select class="so-item-cat flex-1 min-w-[130px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">${state.inorganicCategories.map(c => `<option value="${c}">${c}</option>`).join('')}</select><input type="number" min="1" placeholder="Berat (kg)" required oninput="updateStockOutTotal()" class="so-item-qty w-28 sm:w-32 px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white"/><input type="number" min="0" placeholder="Harga/kg (Rp)" oninput="updateStockOutTotal()" class="so-item-price w-32 sm:w-36 px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white"/><button type="button" onclick="removeStockOutRow(this)" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">✕</button>`;
+  container.appendChild(row); updateStockOutTotal();
 }
 function removeStockOutRow(btn) {
-  const container = document.getElementById('so-items-container');
-  if (!container) return;
-  if (container.querySelectorAll('.so-item-row').length <= 1) {
-    return toast('Minimal 1 jenis anorganik dalam transaksi');
-  }
-  btn.closest('.so-item-row').remove();
-  updateStockOutTotal();
+  const container = document.getElementById('so-items-container'); if (!container) return;
+  if (container.querySelectorAll('.so-item-row').length <= 1) return toast('Minimal 1 jenis anorganik dalam transaksi');
+  btn.closest('.so-item-row').remove(); updateStockOutTotal();
 }
 function updateStockOutTotal() {
-  const rows = [...document.querySelectorAll('.so-item-row')];
-  let totalKg = 0;
-  let totalRp = 0;
-  rows.forEach(r => {
+  let totalKg = 0, totalRp = 0;
+  document.querySelectorAll('.so-item-row').forEach(r => {
     const q = +r.querySelector('.so-item-qty').value || 0;
-    const pEl = r.querySelector('.so-item-price');
-    const p = pEl ? (+pEl.value || 0) : 0;
-    totalKg += q;
-    totalRp += q * p;
+    const p = +(r.querySelector('.so-item-price')?.value || 0);
+    totalKg += q; totalRp += q * p;
   });
-  const preview = document.getElementById('so-total-preview');
-  const rpPreview = document.getElementById('so-total-rp-preview');
-  if (preview) preview.textContent = `${fmt(totalKg)} kg`;
-  if (rpPreview) rpPreview.textContent = fmtRp(totalRp);
+  const p = document.getElementById('so-total-preview'); if (p) p.textContent = `${fmt(totalKg)} kg`;
+  const rp = document.getElementById('so-total-rp-preview'); if (rp) rp.textContent = fmtRp(totalRp);
 }
-function resetStockOutForm() {
-  setTimeout(() => {
-    const container = document.getElementById('so-items-container');
-    if (container) {
-      const rows = container.querySelectorAll('.so-item-row');
-      rows.forEach((r, idx) => { if (idx > 0) r.remove(); });
-    }
-    updateStockOutTotal();
-    toast('Form stok dibatalkan');
-  }, 0);
-}
+function resetStockOutForm() { setTimeout(() => { const c = document.getElementById('so-items-container'); if (c) c.querySelectorAll('.so-item-row').forEach((r, i) => { if (i > 0) r.remove(); }); updateStockOutTotal(); toast('Form stok dibatalkan'); }, 0); }
 function addStockOut(e) {
   e.preventDefault();
-  const date = document.getElementById('so-date').value;
-  const type = document.getElementById('so-type').value;
-  const buyer = document.getElementById('so-buyer').value.trim();
-  const note = document.getElementById('so-note').value.trim();
-  const paymentStatus = (document.getElementById('so-pay-status') || {}).value || 'LUNAS';
-  const rows = [...document.querySelectorAll('.so-item-row')];
-  const items = rows.map(r => {
-    const qty = +r.querySelector('.so-item-qty').value || 0;
-    const priceEl = r.querySelector('.so-item-price');
-    const unitPrice = priceEl ? (+priceEl.value || 0) : 0;
-    return { category: r.querySelector('.so-item-cat').value, qty, unitPrice, totalPrice: qty * unitPrice };
-  }).filter(it => it.qty > 0);
+  const date = document.getElementById('so-date').value, type = document.getElementById('so-type').value, buyer = document.getElementById('so-buyer').value.trim(), note = document.getElementById('so-note').value.trim(), paymentStatus = (document.getElementById('so-pay-status') || {}).value || 'LUNAS';
+  const items = [...document.querySelectorAll('.so-item-row')].map(r => { const qty = +r.querySelector('.so-item-qty').value || 0; const unitPrice = +(r.querySelector('.so-item-price')?.value || 0); return { category: r.querySelector('.so-item-cat').value, qty, unitPrice, totalPrice: qty * unitPrice }; }).filter(it => it.qty > 0);
   if (!items.length) return toast('Masukkan minimal 1 jenis anorganik dengan berat > 0 kg');
-
   readImageAsDataUrl('so-photo', (photoDataUrl) => {
     const batchId = `OUT-${date.replaceAll('-','')}-${String(state.stockOut.length+1).padStart(2,'0')}`;
-    items.forEach((it, idx) => {
-      const id = items.length > 1 ? `${batchId}-${idx+1}` : batchId;
-      state.stockOut.unshift({
-        id, date, category: it.category, qty: it.qty, unitPrice: it.unitPrice, totalPrice: it.totalPrice,
-        paymentStatus, type, buyer,
-        note: items.length > 1 ? `${note ? note + ' • ' : ''}Batch ${batchId}` : note,
-        status: 'OPEN', photoDataUrl
-      });
-    });
-    const totalKg = items.reduce((a, b) => a + b.qty, 0);
-    const totalRp = items.reduce((a, b) => a + b.totalPrice, 0);
-    addAuditLog('STOCK_OUT', `${batchId} (${type} ${items.length} jenis, ${totalKg} kg, ${fmtRp(totalRp)})`);
-    saveState(); toast(`Tersimpan ${items.length} jenis (${fmt(totalKg)} kg • ${fmtRp(totalRp)})`); renderCurrentTab();
+    items.forEach((it, idx) => state.stockOut.unshift({ id: items.length > 1 ? `${batchId}-${idx+1}` : batchId, date, category: it.category, qty: it.qty, unitPrice: it.unitPrice, totalPrice: it.totalPrice, paymentStatus, type, buyer, note: items.length > 1 ? `${note ? note + ' • ' : ''}Batch ${batchId}` : note, status: 'OPEN', photoDataUrl }));
+    addAuditLog('STOCK_OUT', `${batchId} (${type})`); saveState(); toast(`Tersimpan ${items.length} jenis`); renderCurrentTab();
   });
 }
 function addInorganicCategoryModal() {
-  openModal(`
-    <h3 class="text-base font-bold text-slate-800">Tambah Kategori Anorganik Baru</h3>
-    <form onsubmit="saveInorganicCategory(event)" class="space-y-3 text-xs">
-      <label class="block font-semibold text-slate-700">Nama Kategori
-        <input id="new-anorg-cat" placeholder="Contoh: Kardus, Botol PET, Minyak Jelantah" required class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-sm font-normal"/>
-      </label>
-      <div class="flex gap-2">
-        <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 font-semibold">Batal</button>
-        <button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-800 text-white font-semibold">+ Tambah Kategori</button>
-      </div>
-    </form>`);
+  openModal(`<h3 class="text-base font-bold text-slate-800">Tambah Kategori Anorganik Baru</h3><form onsubmit="saveInorganicCategory(event)" class="space-y-3 text-xs"><label class="block font-semibold text-slate-700">Nama Kategori<input id="new-anorg-cat" required class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-sm font-normal"/></label><div class="flex gap-2"><button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 font-semibold">Batal</button><button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-800 text-white font-semibold">+ Tambah Kategori</button></div></form>`);
 }
 function saveInorganicCategory(e) {
-  e.preventDefault();
-  const name = document.getElementById('new-anorg-cat').value.trim();
-  if (!name) return;
-  if (!Array.isArray(state.inorganicCategories)) state.inorganicCategories = ['Plastik', 'Kertas', 'Logam', 'Kaca'];
-  if (state.inorganicCategories.some(c => c.toLowerCase() === name.toLowerCase())) {
-    return toast(`Kategori "${name}" sudah ada`);
-  }
-  state.inorganicCategories.push(name);
-  addAuditLog('ADD_ANORG_CATEGORY', `Tambah kategori anorganik: ${name}`);
-  saveState(); closeModal(); toast(`Kategori "${name}" ditambahkan`); renderCurrentTab();
+  e.preventDefault(); const name = document.getElementById('new-anorg-cat').value.trim(); if (!name) return;
+  if (!state.inorganicCategories.some(c => c.toLowerCase() === name.toLowerCase())) state.inorganicCategories.push(name);
+  addAuditLog('ADD_ANORG_CATEGORY', name); saveState(); closeModal(); toast(`Kategori "${name}" ditambahkan`); renderCurrentTab();
 }
 function editStockOutModal(id) {
-  const s = state.stockOut.find(x => x.id === id);
-  if (!s || s.status === 'LOCKED') return;
-  openModal(`
-    <h3 class="text-base font-bold text-slate-800">Edit Stok Anorganik ${s.id}</h3>
-    <form onsubmit="saveEditStockOut(event,'${s.id}')" class="space-y-3 text-xs">
-      <div class="grid grid-cols-2 gap-2">
-        <label class="font-semibold">Tanggal<input id="eso-date" type="date" value="${s.date}" required class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
-        <label class="font-semibold">Jenis<select id="eso-type" class="w-full mt-1 px-2.5 py-2 border rounded-xl bg-white font-normal">
-          <option value="KELUAR" ${s.type==='KELUAR'?'selected':''}>KELUAR</option>
-          <option value="PENYESUAIAN_PLUS" ${s.type==='PENYESUAIAN_PLUS'?'selected':''}>Opname (+)</option>
-          <option value="PENYESUAIAN_MIN" ${s.type==='PENYESUAIAN_MIN'?'selected':''}>Opname (-)</option>
-        </select></label>
-        <label class="font-semibold">Kategori<select id="eso-cat" class="w-full mt-1 px-2.5 py-2 border rounded-xl bg-white font-normal">
-          ${state.inorganicCategories.map(c => `<option value="${c}" ${s.category===c?'selected':''}>${c}</option>`).join('')}
-        </select></label>
-        <label class="font-semibold">Qty (kg)<input id="eso-qty" type="number" min="1" value="${s.qty}" required class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
-      </div>
-      <label class="block font-semibold">Pengepul / Tujuan<input id="eso-buyer" value="${s.buyer||''}" required class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
-      <label class="block font-semibold">Catatan<input id="eso-note" value="${s.note||''}" class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
-      <div class="flex gap-2">
-        <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 font-semibold">Batal</button>
-        <button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-800 text-white font-semibold">Simpan Perubahan</button>
-      </div>
-    </form>`);
+  const s = state.stockOut.find(x => x.id === id); if (!s || s.status === 'LOCKED') return;
+  openModal(`<h3 class="text-base font-bold text-slate-800">Edit Stok Anorganik ${s.id}</h3><form onsubmit="saveEditStockOut(event,'${s.id}')" class="space-y-3 text-xs"><div class="grid grid-cols-2 gap-2"><label class="font-semibold">Tanggal<input id="eso-date" type="date" value="${s.date}" required class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label><label class="font-semibold">Jenis<select id="eso-type" class="w-full mt-1 px-2.5 py-2 border rounded-xl bg-white font-normal"><option value="KELUAR" ${s.type==='KELUAR'?'selected':''}>KELUAR</option><option value="PENYESUAIAN_PLUS" ${s.type==='PENYESUAIAN_PLUS'?'selected':''}>Opname (+)</option><option value="PENYESUAIAN_MIN" ${s.type==='PENYESUAIAN_MIN'?'selected':''}>Opname (-)</option></select></label><label class="font-semibold">Kategori<select id="eso-cat" class="w-full mt-1 px-2.5 py-2 border rounded-xl bg-white font-normal">${state.inorganicCategories.map(c => `<option value="${c}" ${s.category===c?'selected':''}>${c}</option>`).join('')}</select></label><label class="font-semibold">Qty (kg)<input id="eso-qty" type="number" min="1" value="${s.qty}" required class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label></div><label class="block font-semibold">Pengepul / Tujuan<input id="eso-buyer" value="${s.buyer||''}" required class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label><label class="block font-semibold">Catatan<input id="eso-note" value="${s.note||''}" class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label><div class="flex gap-2"><button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 font-semibold">Batal</button><button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-800 text-white font-semibold">Simpan Perubahan</button></div></form>`);
 }
 function saveEditStockOut(e, id) {
-  e.preventDefault();
-  const s = state.stockOut.find(x => x.id === id);
-  if (!s || s.status === 'LOCKED') return;
-  s.date = document.getElementById('eso-date').value;
-  s.type = document.getElementById('eso-type').value;
-  s.category = document.getElementById('eso-cat').value;
-  s.qty = +document.getElementById('eso-qty').value || 0;
-  s.buyer = document.getElementById('eso-buyer').value.trim();
-  s.note = document.getElementById('eso-note').value.trim();
-  addAuditLog('EDIT_STOCK_OUT', id);
-  saveState(); closeModal(); toast(`Perubahan ${id} disimpan`); renderCurrentTab();
+  e.preventDefault(); const s = state.stockOut.find(x => x.id === id); if (!s || s.status === 'LOCKED') return;
+  s.date = document.getElementById('eso-date').value; s.type = document.getElementById('eso-type').value; s.category = document.getElementById('eso-cat').value; s.qty = +document.getElementById('eso-qty').value || 0; s.buyer = document.getElementById('eso-buyer').value.trim(); s.note = document.getElementById('eso-note').value.trim();
+  addAuditLog('EDIT_STOCK_OUT', id); saveState(); closeModal(); toast(`Perubahan ${id} disimpan`); renderCurrentTab();
 }
 function lockStockOut(id) {
-  const s = state.stockOut.find(x => x.id === id);
-  if (s) {
-    const valRp = Number(s.totalPrice) || (Number(s.qty) * Number(s.unitPrice || 0));
-    if (s.type === 'KELUAR' && valRp > 0 && (s.paymentStatus || 'LUNAS') !== 'LUNAS') {
-      return toast('Transaksi masih Belum Lunas! Tandai Lunas terlebih dahulu.');
-    }
-    s.status = 'LOCKED';
-    addAuditLog('VERIFY_LOCK_STOCK_OUT', `${id} diverifikasi & dikunci oleh ${currentRole}`);
-    saveState();
-    toast(`${id} diverifikasi & otomatis terkunci (LOCKED)`);
-    renderCurrentTab();
-  }
-}
-function markStockOutPaid(id) {
-  const s = state.stockOut.find(x => x.id === id);
-  if (!s) return;
-  s.paymentStatus = 'LUNAS';
-  addAuditLog('MARK_PAID_STOCK_OUT', `${id} ditandai LUNAS oleh ${currentRole}`);
-  saveState();
-  toast(`${id} ditandai LUNAS. Sekarang dapat disetujui & dikunci.`);
-  renderCurrentTab();
-}
-function unlockStockOut(id) {
-  if (currentRole !== 'ADMIN') return toast('Hanya Admin yang dapat membuka lock data');
-  const s = state.stockOut.find(x => x.id === id);
-  if (s && s.status === 'LOCKED') {
-    s.status = 'OPEN';
-    addAuditLog('UNLOCK_STOCK_OUT', `Admin membuka lock ${id}`);
-    saveState(); toast(`Lock ${id} dibuka oleh Admin`); renderCurrentTab();
-  }
-}
-function viewStockOut(id) {
-  const s = state.stockOut.find(x => x.id === id);
-  if (!s) return;
+  const s = state.stockOut.find(x => x.id === id); if (!s) return;
   const valRp = Number(s.totalPrice) || (Number(s.qty) * Number(s.unitPrice || 0));
-  openModal(`
-    <h3 class="text-base font-bold text-slate-800">Detail Stok Anorganik ${s.id}</h3>
-    <div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-      <div>Tanggal: <b>${s.date}</b> • Status: <b>${s.status || 'OPEN'}</b></div>
-      <div>Jenis Transaksi: <b>${s.type}</b></div>
-      <div>Kategori: <b>${s.category}</b></div>
-      <div>Berat / Qty: <b>${fmt(s.qty)} kg</b></div>
-      <div>Harga Satuan: <b>${fmtRp(s.unitPrice || 0)}/kg</b> • Total: <b>${fmtRp(valRp)}</b></div>
-      <div>Status Pembayaran: <b>${s.paymentStatus || 'LUNAS'}</b></div>
-      <div>Pengepul / Tujuan: <b>${s.buyer || '-'}</b></div>
-      <div>Catatan: <b>${s.note || '-'}</b></div>
-      ${s.photoDataUrl ? `<div class="pt-2"><div class="font-semibold mb-1">Bukti Foto Nota:</div><img src="${s.photoDataUrl}" alt="Foto Nota" class="max-h-56 w-auto rounded-xl border border-slate-300 object-contain bg-white"/></div>` : ''}
-    </div>
-    <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
+  if (s.type === 'KELUAR' && valRp > 0 && (s.paymentStatus || 'LUNAS') !== 'LUNAS') return toast('Transaksi masih Belum Lunas!');
+  s.status = 'LOCKED'; addAuditLog('VERIFY_LOCK_STOCK_OUT', id); saveState(); toast(`${id} dikunci (LOCKED)`); renderCurrentTab();
+}
+function markStockOutPaid(id) { const s = state.stockOut.find(x => x.id === id); if (!s) return; s.paymentStatus = 'LUNAS'; addAuditLog('MARK_PAID_STOCK_OUT', id); saveState(); toast(`${id} ditandai LUNAS.`); renderCurrentTab(); }
+function unlockStockOut(id) { if (currentRole !== 'ADMIN') return toast('Hanya Admin yang dapat membuka lock data'); const s = state.stockOut.find(x => x.id === id); if (s && s.status === 'LOCKED') { s.status = 'OPEN'; addAuditLog('UNLOCK_STOCK_OUT', id); saveState(); toast(`Lock ${id} dibuka`); renderCurrentTab(); } }
+function viewStockOut(id) {
+  const s = state.stockOut.find(x => x.id === id); if (!s) return;
+  const valRp = Number(s.totalPrice) || (Number(s.qty) * Number(s.unitPrice || 0));
+  openModal(`<h3 class="text-base font-bold text-slate-800">Detail Stok Anorganik ${s.id}</h3><div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200"><div>Tanggal: <b>${s.date}</b> • Status: <b>${s.status || 'OPEN'}</b></div><div>Jenis: <b>${s.type}</b> • Kategori: <b>${s.category}</b></div><div>Berat: <b>${fmt(s.qty)} kg</b> • Total: <b>${fmtRp(valRp)}</b> (${s.paymentStatus || 'LUNAS'})</div><div>Pengepul: <b>${s.buyer || '-'}</b></div><div>Catatan: <b>${s.note || '-'}</b></div></div><button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
 }
 
 /* ==================== 2. OPERASIONAL HARIAN ==================== */
@@ -1344,227 +1151,82 @@ function renderOperasional(mc) {
   const verifiedCount = rows.filter(i => i.status === 'VERIFIED').length;
   const lockedCount = rows.filter(i => i.status === 'LOCKED').length;
   const totalKg = rows.reduce((a, b) => a + Number(b.total || 0), 0);
-
   mc.innerHTML = `
     <div class="animate-in space-y-5">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white p-4 rounded-2xl border shadow-sm">
-          <div class="text-xs text-slate-500">Menunggu Verifikasi</div>
-          <div class="text-xl sm:text-2xl font-extrabold text-amber-700">${fmt(submittedCount)}</div>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border shadow-sm">
-          <div class="text-xs text-slate-500">Terverifikasi</div>
-          <div class="text-xl sm:text-2xl font-extrabold text-emerald-700">${fmt(verifiedCount)}</div>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border shadow-sm">
-          <div class="text-xs text-slate-500">Terkunci (Locked)</div>
-          <div class="text-xl sm:text-2xl font-extrabold text-slate-700">${fmt(lockedCount)}</div>
-        </div>
-        <div class="bg-emerald-800 text-white p-4 rounded-2xl shadow-sm">
-          <div class="text-xs opacity-80">Total Ditimbang</div>
-          <div class="text-xl sm:text-2xl font-extrabold">${fmt(totalKg)} kg</div>
-        </div>
+        <div class="bg-white p-4 rounded-2xl border shadow-sm"><div class="text-xs text-slate-500">Menunggu Verifikasi</div><div class="text-xl sm:text-2xl font-extrabold text-amber-700">${fmt(submittedCount)}</div></div>
+        <div class="bg-white p-4 rounded-2xl border shadow-sm"><div class="text-xs text-slate-500">Terverifikasi</div><div class="text-xl sm:text-2xl font-extrabold text-emerald-700">${fmt(verifiedCount)}</div></div>
+        <div class="bg-white p-4 rounded-2xl border shadow-sm"><div class="text-xs text-slate-500">Terkunci (Locked)</div><div class="text-xl sm:text-2xl font-extrabold text-slate-700">${fmt(lockedCount)}</div></div>
+        <div class="bg-emerald-800 text-white p-4 rounded-2xl shadow-sm"><div class="text-xs opacity-80">Total Ditimbang</div><div class="text-xl sm:text-2xl font-extrabold">${fmt(totalKg)} kg</div></div>
       </div>
-
       ${canEdit() ? `
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
         <h3 class="text-sm sm:text-base font-bold text-slate-800">Input Timbang Harian Baru</h3>
         <form onsubmit="addIntake(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-semibold text-slate-700">
-          <label class="space-y-1">
-            <span>Tanggal</span>
-            <input type="date" id="in-date" value="${new Date().toISOString().slice(0,10)}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
-          </label>
-          <label class="space-y-1">
-            <span>Sumber / Cluster</span>
-            <select id="in-source" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
-              ${((state.masterClusters && state.masterClusters.length) ? state.masterClusters.map(c => c.name) : (state.wasteSources || WASTE_SOURCES)).map(s => `<option value="${s}">${s}</option>`).join('')}
-            </select>
-          </label>
-          <label class="space-y-1">
-            <span>Organik (kg)</span>
-            <input type="number" id="in-org" min="0" value="0" required oninput="updateIntakeTotalPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
-          </label>
-          <label class="space-y-1">
-            <span>Plastik (kg)</span>
-            <input type="number" id="in-pls" min="0" value="0" oninput="updateIntakeTotalPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
-          </label>
-          <label class="space-y-1">
-            <span>Kertas (kg)</span>
-            <input type="number" id="in-krt" min="0" value="0" oninput="updateIntakeTotalPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
-          </label>
-          <label class="space-y-1">
-            <span>Logam (kg)</span>
-            <input type="number" id="in-lgm" min="0" value="0" oninput="updateIntakeTotalPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
-          </label>
-          <label class="space-y-1">
-            <span>Kaca (kg)</span>
-            <input type="number" id="in-kac" min="0" value="0" oninput="updateIntakeTotalPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
-          </label>
-          <label class="space-y-1">
-            <span>Residu (kg)</span>
-            <input type="number" id="in-res" min="0" value="0" oninput="updateIntakeTotalPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
-          </label>
-          <label class="space-y-1 sm:col-span-2">
-            <span>Catatan Operator</span>
-            <input id="in-note" placeholder="Opsional (kondisi sampah, cuaca, dll.)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
-          </label>
-          <div class="sm:col-span-2 space-y-1.5">
-            <span>Bukti Foto Timbangan (Kamera / Galeri)</span>
-            <div class="flex flex-wrap gap-2">
-              <label class="cursor-pointer px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition">
-                📷 Buka Kamera
-                <input type="file" id="in-photo-camera" accept="image/*" capture="environment" onchange="previewIntakePhoto(this)" class="hidden"/>
-              </label>
-              <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold transition">
-                🖼 Pilih dari Galeri
-                <input type="file" id="in-photo-file" accept="image/*" onchange="previewIntakePhoto(this)" class="hidden"/>
-              </label>
-            </div>
-            <img id="in-photo-preview" class="hidden max-h-32 rounded-xl border border-slate-300 object-contain mt-1 bg-white" alt="Pratinjau Foto"/>
-          </div>
+          <label class="space-y-1"><span>Tanggal</span><input type="date" id="in-date" value="${new Date().toISOString().slice(0,10)}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/></label>
+          <label class="space-y-1"><span>Sumber / Cluster</span><select id="in-source" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">${((state.masterClusters && state.masterClusters.length) ? state.masterClusters.map(c => c.name) : (state.wasteSources || WASTE_SOURCES)).map(s => `<option value="${s}">${s}</option>`).join('')}</select></label>
+          <label class="space-y-1"><span>Organik (kg)</span><input type="number" id="in-org" min="0" value="0" required oninput="updateIntakeTotalPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/></label>
+          <label class="space-y-1"><span>Plastik (kg)</span><input type="number" id="in-pls" min="0" value="0" oninput="updateIntakeTotalPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/></label>
+          <label class="space-y-1"><span>Kertas (kg)</span><input type="number" id="in-krt" min="0" value="0" oninput="updateIntakeTotalPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/></label>
+          <label class="space-y-1"><span>Logam (kg)</span><input type="number" id="in-lgm" min="0" value="0" oninput="updateIntakeTotalPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/></label>
+          <label class="space-y-1"><span>Kaca (kg)</span><input type="number" id="in-kac" min="0" value="0" oninput="updateIntakeTotalPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/></label>
+          <label class="space-y-1"><span>Residu (kg)</span><input type="number" id="in-res" min="0" value="0" oninput="updateIntakeTotalPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/></label>
+          <label class="space-y-1 sm:col-span-2"><span>Catatan Operator</span><input id="in-note" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/></label>
+          <div class="sm:col-span-2 space-y-1.5"><span>Bukti Foto Timbangan</span><div class="flex flex-wrap gap-2"><label class="cursor-pointer px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">📷 Buka Kamera<input type="file" accept="image/*" capture="environment" onchange="previewIntakePhoto(this)" class="hidden"/></label><label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold">🖼 Pilih dari Galeri<input type="file" accept="image/*" onchange="previewIntakePhoto(this)" class="hidden"/></label></div><img id="in-photo-preview" class="hidden max-h-32 rounded-xl border border-slate-300 object-contain mt-1 bg-white" alt="Pratinjau Foto"/></div>
           <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
             <div class="text-xs font-bold text-slate-700">Total Berat Otomatis: <span id="in-total-preview" class="text-base text-emerald-800">0 kg</span></div>
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm">+ Simpan & Kirim Verifikasi</button>
           </div>
         </form>
       </div>` : ''}
-
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h4 class="text-sm font-bold text-slate-800">Daftar Transaksi Harian</h4>
-          <input type="search" oninput="filterTableRows(this,'tbl-operasional')" placeholder="🔍 Cari ID, tgl, cluster, status..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none"/>
+          <input type="search" oninput="filterTableRows(this,'tbl-operasional')" placeholder="🔍 Cari ID, tgl, cluster, status..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs outline-none"/>
         </div>
         <table id="tbl-operasional" class="w-full text-xs">
-          <thead class="bg-slate-50 text-slate-600">
-            <tr>
-              <th class="p-2.5 text-left">ID / Tgl</th>
-              <th class="p-2.5 text-left">Sumber / Cluster</th>
-              <th class="p-2.5 text-right">Organik</th>
-              <th class="p-2.5 text-right">Anorganik</th>
-              <th class="p-2.5 text-right">Residu</th>
-              <th class="p-2.5 text-right">Total</th>
-              <th class="p-2.5 text-center">Status</th>
-              <th class="p-2.5 text-right">Aksi</th>
-            </tr>
-          </thead>
+          <thead class="bg-slate-50 text-slate-600"><tr><th class="p-2.5 text-left">ID / Tgl</th><th class="p-2.5 text-left">Sumber / Cluster</th><th class="p-2.5 text-right">Organik</th><th class="p-2.5 text-right">Anorganik</th><th class="p-2.5 text-right">Residu</th><th class="p-2.5 text-right">Total</th><th class="p-2.5 text-center">Status</th><th class="p-2.5 text-right">Aksi</th></tr></thead>
           <tbody class="divide-y divide-slate-100">
             ${rows.map(i => {
               const anorg = (i.plastik||0) + (i.kertas||0) + (i.logam||0) + (i.kaca||0);
-              const badge = i.status === 'LOCKED'
-                ? 'bg-slate-200 text-slate-700'
-                : i.status === 'VERIFIED'
-                ? 'bg-emerald-100 text-emerald-800'
-                : 'bg-amber-100 text-amber-800';
-              return `<tr class="hover:bg-slate-50">
-                <td class="p-2.5 font-bold">${i.id}<div class="text-slate-500 font-normal">${i.date}</div></td>
-                <td class="p-2.5 font-semibold text-slate-700">${i.source}<div class="text-[11px] font-normal text-slate-500">${i.operator || '-'}</div></td>
-                <td class="p-2.5 text-right text-emerald-700">${fmt(i.organik)}</td>
-                <td class="p-2.5 text-right text-sky-700">${fmt(anorg)}</td>
-                <td class="p-2.5 text-right text-amber-700">${fmt(i.residu)}</td>
-                <td class="p-2.5 text-right font-bold">${fmt(i.total)} kg</td>
-                <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${i.status}</span></td>
-                <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
-                  <button onclick="viewIntake('${i.id}')" title="Detail" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>
-                  ${canModifyOrDelete() && i.status === 'SUBMITTED' ? `<button onclick="verifyIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-semibold">Setujui</button>` : ''}
-                  ${canModifyOrDelete() && i.status === 'VERIFIED' ? `<button onclick="lockIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-slate-800 text-white font-semibold">Lock</button>` : ''}
-                  ${currentRole === 'ADMIN' && i.status === 'LOCKED' ? `<button onclick="unlockIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-semibold">🔓 Buka Lock</button>` : ''}
-                  ${canModifyOrDelete() && i.status !== 'LOCKED' ? `<button onclick="confirmDelete('intakes','${i.id}')" title="Hapus" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}
-                </td>
-              </tr>`;
+              const badge = i.status === 'LOCKED' ? 'bg-slate-200 text-slate-700' : i.status === 'VERIFIED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800';
+              return `<tr class="hover:bg-slate-50"><td class="p-2.5 font-bold">${i.id}<div class="text-slate-500 font-normal">${i.date}</div></td><td class="p-2.5 font-semibold text-slate-700">${i.source}<div class="text-[11px] font-normal text-slate-500">${i.operator || '-'}</div></td><td class="p-2.5 text-right text-emerald-700">${fmt(i.organik)}</td><td class="p-2.5 text-right text-sky-700">${fmt(anorg)}</td><td class="p-2.5 text-right text-amber-700">${fmt(i.residu)}</td><td class="p-2.5 text-right font-bold">${fmt(i.total)} kg</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${i.status}</span></td><td class="p-2.5 text-right space-x-1 whitespace-nowrap"><button onclick="viewIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>${canModifyOrDelete() && i.status === 'SUBMITTED' ? `<button onclick="verifyIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-semibold">Setujui</button>` : ''}${canModifyOrDelete() && i.status === 'VERIFIED' ? `<button onclick="lockIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-slate-800 text-white font-semibold">Lock</button>` : ''}${currentRole === 'ADMIN' && i.status === 'LOCKED' ? `<button onclick="unlockIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-semibold">🔓 Buka Lock</button>` : ''}${canModifyOrDelete() && i.status !== 'LOCKED' ? `<button onclick="confirmDelete('intakes','${i.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}</td></tr>`;
             }).join('') || `<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada transaksi harian.</td></tr>`}
           </tbody>
         </table>
       </div>
     </div>`;
 }
-
 let _pendingIntakePhoto = '';
 function previewIntakePhoto(input) {
   const file = input && input.files ? input.files[0] : null;
   const img = document.getElementById('in-photo-preview');
   if (!file) { _pendingIntakePhoto = ''; if (img) img.classList.add('hidden'); return; }
   const reader = new FileReader();
-  reader.onload = ev => {
-    _pendingIntakePhoto = ev.target.result || '';
-    if (img) { img.src = _pendingIntakePhoto; img.classList.remove('hidden'); }
-  };
+  reader.onload = ev => { _pendingIntakePhoto = ev.target.result || ''; if (img) { img.src = _pendingIntakePhoto; img.classList.remove('hidden'); } };
   reader.readAsDataURL(file);
 }
 function updateIntakeTotalPreview() {
   const val = id => +((document.getElementById(id) || {}).value || 0);
-  const total = val('in-org') + val('in-pls') + val('in-krt') + val('in-lgm') + val('in-kac') + val('in-res');
   const el = document.getElementById('in-total-preview');
-  if (el) el.textContent = `${fmt(total)} kg`;
+  if (el) el.textContent = `${fmt(val('in-org') + val('in-pls') + val('in-krt') + val('in-lgm') + val('in-kac') + val('in-res'))} kg`;
 }
 function addIntake(e) {
   e.preventDefault();
-  const date = document.getElementById('in-date').value;
-  const source = document.getElementById('in-source').value;
-  const organik = +document.getElementById('in-org').value || 0;
-  const plastik = +document.getElementById('in-pls').value || 0;
-  const kertas = +document.getElementById('in-krt').value || 0;
-  const logam = +document.getElementById('in-lgm').value || 0;
-  const kaca = +document.getElementById('in-kac').value || 0;
-  const residu = +document.getElementById('in-res').value || 0;
+  const date = document.getElementById('in-date').value, source = document.getElementById('in-source').value;
+  const organik = +document.getElementById('in-org').value || 0, plastik = +document.getElementById('in-pls').value || 0, kertas = +document.getElementById('in-krt').value || 0, logam = +document.getElementById('in-lgm').value || 0, kaca = +document.getElementById('in-kac').value || 0, residu = +document.getElementById('in-res').value || 0;
   const total = organik + plastik + kertas + logam + kaca + residu;
-  const note = document.getElementById('in-note').value.trim();
   const id = `IN-${date.replaceAll('-','')}-${String(state.intakes.length + 1).padStart(2, '0')}`;
-  state.intakes.unshift({
-    id, date, source, organik, plastik, kertas, logam, kaca, residu, total,
-    status: 'SUBMITTED', operator: currentRole, supervisor: '-', note,
-    correctionReason: '', photoDataUrl: _pendingIntakePhoto || ''
-  });
-  _pendingIntakePhoto = '';
-  addAuditLog('ADD_INTAKE', `${id} (${source}, ${total} kg)`);
-  saveState();
-  toast(`Transaksi ${id} tersimpan (Menunggu Verifikasi)`);
-  renderCurrentTab();
+  state.intakes.unshift({ id, date, source, organik, plastik, kertas, logam, kaca, residu, total, status: 'SUBMITTED', operator: currentRole, supervisor: '-', note: document.getElementById('in-note').value.trim(), photoDataUrl: _pendingIntakePhoto || '' });
+  _pendingIntakePhoto = ''; addAuditLog('ADD_INTAKE', `${id} (${source}, ${total} kg)`); saveState(); toast(`Transaksi ${id} tersimpan`); renderCurrentTab();
 }
 function viewIntake(id) {
-  const i = state.intakes.find(x => x.id === id);
-  if (!i) return;
-  openModal(`
-    <h3 class="text-base font-bold text-slate-800">Detail Transaksi ${i.id}</h3>
-    <div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-      <div>Tanggal: <b>${i.date}</b> • Status: <b>${i.status}</b></div>
-      <div>Sumber / Cluster: <b>${i.source}</b></div>
-      <div>Organik: <b>${fmt(i.organik)} kg</b> • Plastik: <b>${fmt(i.plastik)} kg</b> • Kertas: <b>${fmt(i.kertas)} kg</b></div>
-      <div>Logam: <b>${fmt(i.logam)} kg</b> • Kaca: <b>${fmt(i.kaca)} kg</b> • Residu: <b>${fmt(i.residu)} kg</b></div>
-      <div>Total Berat: <b>${fmt(i.total)} kg</b></div>
-      <div>Catatan: <b>${i.note || '-'}</b></div>
-      ${i.photoDataUrl ? `<div class="pt-2"><div class="font-semibold mb-1">Bukti Foto Timbangan:</div><img src="${i.photoDataUrl}" alt="Foto Timbangan" class="max-h-56 w-auto rounded-xl border border-slate-300 object-contain bg-white"/></div>` : ''}
-    </div>
-    <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
+  const i = state.intakes.find(x => x.id === id); if (!i) return;
+  openModal(`<h3 class="text-base font-bold text-slate-800">Detail Transaksi ${i.id}</h3><div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200"><div>Tanggal: <b>${i.date}</b> • Status: <b>${i.status}</b></div><div>Sumber: <b>${i.source}</b></div><div>Organik: <b>${fmt(i.organik)} kg</b> • Plastik: <b>${fmt(i.plastik)} kg</b> • Kertas: <b>${fmt(i.kertas)} kg</b></div><div>Logam: <b>${fmt(i.logam)} kg</b> • Kaca: <b>${fmt(i.kaca)} kg</b> • Residu: <b>${fmt(i.residu)} kg</b></div><div>Total Berat: <b>${fmt(i.total)} kg</b></div><div>Catatan: <b>${i.note || '-'}</b></div>${i.photoDataUrl ? `<img src="${i.photoDataUrl}" class="max-h-56 w-auto rounded-xl border mt-2"/>` : ''}</div><button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
 }
-function verifyIntake(id) {
-  const i = state.intakes.find(x => x.id === id);
-  if (!i) return;
-  i.status = 'VERIFIED';
-  i.supervisor = currentRole;
-  addAuditLog('VERIFY_INTAKE', id);
-  saveState();
-  toast(`${id} telah diverifikasi`);
-  renderCurrentTab();
-}
-function lockIntake(id) {
-  const i = state.intakes.find(x => x.id === id);
-  if (!i) return;
-  i.status = 'LOCKED';
-  addAuditLog('LOCK_INTAKE', id);
-  saveState();
-  toast(`${id} dikunci (LOCKED)`);
-  renderCurrentTab();
-}
-function unlockIntake(id) {
-  if (currentRole !== 'ADMIN') return toast('Hanya Admin yang dapat membuka lock data');
-  const i = state.intakes.find(x => x.id === id);
-  if (!i || i.status !== 'LOCKED') return;
-  i.status = 'VERIFIED';
-  addAuditLog('UNLOCK_INTAKE', `Admin membuka lock ${id}`);
-  saveState();
-  toast(`Lock ${id} dibuka oleh Admin`);
-  renderCurrentTab();
-}
+function verifyIntake(id) { const i = state.intakes.find(x => x.id === id); if (!i) return; i.status = 'VERIFIED'; i.supervisor = currentRole; addAuditLog('VERIFY_INTAKE', id); saveState(); toast(`${id} diverifikasi`); renderCurrentTab(); }
+function lockIntake(id) { const i = state.intakes.find(x => x.id === id); if (!i) return; i.status = 'LOCKED'; addAuditLog('LOCK_INTAKE', id); saveState(); toast(`${id} dikunci`); renderCurrentTab(); }
+function unlockIntake(id) { if (currentRole !== 'ADMIN') return toast('Hanya Admin yang dapat membuka lock data'); const i = state.intakes.find(x => x.id === id); if (!i || i.status !== 'LOCKED') return; i.status = 'VERIFIED'; addAuditLog('UNLOCK_INTAKE', id); saveState(); toast(`Lock ${id} dibuka`); renderCurrentTab(); }
 
 /* ==================== 3. PENGOLAHAN ORGANIK ==================== */
 function renderOrganik(mc) {
@@ -1572,145 +1234,31 @@ function renderOrganik(mc) {
   const totalOutput = state.organicBatches.reduce((a, b) => a + Number(b.outputKg || 0), 0);
   const inProgress = state.organicBatches.filter(b => b.status === 'PROSES').length;
   const doneCount = state.organicBatches.filter(b => b.status === 'SELESAI').length;
-
   mc.innerHTML = `
     <div class="animate-in space-y-5">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white p-4 rounded-2xl border shadow-sm">
-          <div class="text-xs text-slate-500">Total Input Organik</div>
-          <div class="text-xl sm:text-2xl font-extrabold text-emerald-700">${fmt(totalInput)} kg</div>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border shadow-sm">
-          <div class="text-xs text-slate-500">Total Hasil Panen</div>
-          <div class="text-xl sm:text-2xl font-extrabold text-sky-700">${fmt(totalOutput)} kg</div>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border shadow-sm">
-          <div class="text-xs text-slate-500">Batch Dalam Proses</div>
-          <div class="text-xl sm:text-2xl font-extrabold text-amber-700">${fmt(inProgress)}</div>
-        </div>
-        <div class="bg-emerald-800 text-white p-4 rounded-2xl shadow-sm">
-          <div class="text-xs opacity-80">Batch Selesai Panen</div>
-          <div class="text-xl sm:text-2xl font-extrabold">${fmt(doneCount)}</div>
-        </div>
+        <div class="bg-white p-4 rounded-2xl border shadow-sm"><div class="text-xs text-slate-500">Total Input Organik</div><div class="text-xl sm:text-2xl font-extrabold text-emerald-700">${fmt(totalInput)} kg</div></div>
+        <div class="bg-white p-4 rounded-2xl border shadow-sm"><div class="text-xs text-slate-500">Total Hasil Panen</div><div class="text-xl sm:text-2xl font-extrabold text-sky-700">${fmt(totalOutput)} kg</div></div>
+        <div class="bg-white p-4 rounded-2xl border shadow-sm"><div class="text-xs text-slate-500">Batch Dalam Proses</div><div class="text-xl sm:text-2xl font-extrabold text-amber-700">${fmt(inProgress)}</div></div>
+        <div class="bg-emerald-800 text-white p-4 rounded-2xl shadow-sm"><div class="text-xs opacity-80">Batch Selesai Panen</div><div class="text-xl sm:text-2xl font-extrabold">${fmt(doneCount)}</div></div>
       </div>
-
-      ${canEdit() ? `
-      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-        <h3 class="text-sm sm:text-base font-bold text-slate-800">Tambah Batch Pengolahan Organik (BSF / Kompos)</h3>
-        <form onsubmit="addOrganicBatch(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs font-semibold text-slate-700">
-          <label class="space-y-1">
-            <span>Tanggal Mulai</span>
-            <input type="date" id="org-date" value="${new Date().toISOString().slice(0,10)}" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
-          </label>
-          <label class="space-y-1">
-            <span>Metode</span>
-            <select id="org-method" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
-              <option value="BSF/Maggot">BSF/Maggot</option>
-              <option value="Kompos">Kompos</option>
-            </select>
-          </label>
-          <label class="space-y-1">
-            <span>Lokasi / Biopond</span>
-            <input id="org-loc" placeholder="Contoh: Biopond A1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
-          </label>
-          <label class="space-y-1">
-            <span>Berat Input (kg)</span>
-            <input id="org-input" type="number" min="1" placeholder="Contoh: 200" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
-          </label>
-          <label class="space-y-1">
-            <span>Catatan</span>
-            <input id="org-note" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
-          </label>
-          <button type="submit" class="sm:col-span-2 lg:col-span-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm">
-            + Mulai Batch Organik Baru
-          </button>
-        </form>
-      </div>` : ''}
-
+      ${canEdit() ? `<div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3"><h3 class="text-sm sm:text-base font-bold text-slate-800">Tambah Batch Pengolahan Organik (BSF / Kompos)</h3><form onsubmit="addOrganicBatch(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs font-semibold text-slate-700"><label class="space-y-1"><span>Tanggal Mulai</span><input type="date" id="org-date" value="${new Date().toISOString().slice(0,10)}" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label><label class="space-y-1"><span>Metode</span><select id="org-method" class="w-full px-3 py-2 rounded-xl border text-sm font-normal bg-white"><option value="BSF/Maggot">BSF/Maggot</option><option value="Kompos">Kompos</option></select></label><label class="space-y-1"><span>Lokasi / Biopond</span><input id="org-loc" placeholder="Biopond A1" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label><label class="space-y-1"><span>Berat Input (kg)</span><input id="org-input" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label><label class="space-y-1"><span>Catatan</span><input id="org-note" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label><button type="submit" class="sm:col-span-2 lg:col-span-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm">+ Mulai Batch Organik Baru</button></form></div>` : ''}
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h4 class="text-sm font-bold text-slate-800">Daftar Batch Maggot / Kompos</h4>
-          <input type="search" oninput="filterTableRows(this,'tbl-organik')" placeholder="🔍 Cari ID, metode, lokasi, status..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none"/>
-        </div>
-        <table id="tbl-organik" class="w-full text-xs">
-          <thead class="bg-slate-50 text-slate-600">
-            <tr>
-              <th class="p-2.5 text-left">Batch ID / Tgl</th>
-              <th class="p-2.5 text-left">Metode & Lokasi</th>
-              <th class="p-2.5 text-right">Input (kg)</th>
-              <th class="p-2.5 text-right">Panen (kg)</th>
-              <th class="p-2.5 text-center">Status</th>
-              <th class="p-2.5 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            ${state.organicBatches.map(b => `
-              <tr class="hover:bg-slate-50">
-                <td class="p-2.5 font-bold">${b.id}<div class="text-slate-500 font-normal">${b.date}</div></td>
-                <td class="p-2.5 font-semibold text-slate-700">${b.method}<div class="text-[11px] font-normal text-slate-500">${b.location}${b.note ? ' • ' + b.note : ''}</div></td>
-                <td class="p-2.5 text-right font-bold text-emerald-700">${fmt(b.inputKg)} kg</td>
-                <td class="p-2.5 text-right font-bold text-sky-700">${b.outputKg ? fmt(b.outputKg) + ' kg' : '-'}</td>
-                <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${b.status === 'SELESAI' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${b.status}</span></td>
-                <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
-                  ${canEdit() && b.status === 'PROSES' ? `<button onclick="harvestOrganicModal('${b.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-semibold">Timbang Produk</button>` : ''}
-                  ${canModifyOrDelete() ? `<button onclick="confirmDelete('organicBatches','${b.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}
-                </td>
-              </tr>`).join('') || `<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada batch pengolahan organik.</td></tr>`}
-          </tbody>
-        </table>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h4 class="text-sm font-bold text-slate-800">Daftar Batch Maggot / Kompos</h4><input type="search" oninput="filterTableRows(this,'tbl-organik')" placeholder="🔍 Cari ID, metode, lokasi..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border text-xs outline-none"/></div>
+        <table id="tbl-organik" class="w-full text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-2.5 text-left">Batch ID / Tgl</th><th class="p-2.5 text-left">Metode & Lokasi</th><th class="p-2.5 text-right">Input (kg)</th><th class="p-2.5 text-right">Panen (kg)</th><th class="p-2.5 text-center">Status</th><th class="p-2.5 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100">${state.organicBatches.map(b => `<tr class="hover:bg-slate-50"><td class="p-2.5 font-bold">${b.id}<div class="text-slate-500 font-normal">${b.date}</div></td><td class="p-2.5 font-semibold text-slate-700">${b.method}<div class="text-[11px] font-normal text-slate-500">${b.location}</div></td><td class="p-2.5 text-right font-bold text-emerald-700">${fmt(b.inputKg)} kg</td><td class="p-2.5 text-right font-bold text-sky-700">${b.outputKg ? fmt(b.outputKg) + ' kg' : '-'}</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${b.status === 'SELESAI' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${b.status}</span></td><td class="p-2.5 text-right space-x-1 whitespace-nowrap">${canEdit() && b.status === 'PROSES' ? `<button onclick="harvestOrganicModal('${b.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-semibold">Timbang Produk</button>` : ''}${canModifyOrDelete() ? `<button onclick="confirmDelete('organicBatches','${b.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada batch.</td></tr>`}</tbody></table>
       </div>
     </div>`;
 }
-
 function addOrganicBatch(e) {
-  e.preventDefault();
-  const date = document.getElementById('org-date').value;
-  const method = document.getElementById('org-method').value;
-  const location = document.getElementById('org-loc').value.trim();
-  const inputKg = +document.getElementById('org-input').value || 0;
-  const note = document.getElementById('org-note').value.trim();
-  const prefix = method === 'Kompos' ? 'KMP' : 'BSF';
-  const id = `${prefix}-${date.replaceAll('-','')}-${String(state.organicBatches.length + 1).padStart(2, '0')}`;
-  state.organicBatches.unshift({ id, date, method, location, inputKg, outputKg: 0, status: 'PROSES', note });
-  addAuditLog('ADD_ORGANIC_BATCH', `${id} (${method}, ${inputKg} kg)`);
-  saveState();
-  toast(`Batch ${id} berhasil dibuat`);
-  renderCurrentTab();
+  e.preventDefault(); const date = document.getElementById('org-date').value, method = document.getElementById('org-method').value, location = document.getElementById('org-loc').value.trim(), inputKg = +document.getElementById('org-input').value || 0, note = document.getElementById('org-note').value.trim();
+  const id = `${method === 'Kompos' ? 'KMP' : 'BSF'}-${date.replaceAll('-','')}-${String(state.organicBatches.length + 1).padStart(2, '0')}`;
+  state.organicBatches.unshift({ id, date, method, location, inputKg, outputKg: 0, status: 'PROSES', note }); addAuditLog('ADD_ORGANIC_BATCH', id); saveState(); toast(`Batch ${id} dibuat`); renderCurrentTab();
 }
-
 function harvestOrganicModal(id) {
-  const b = state.organicBatches.find(x => x.id === id);
-  if (!b) return;
-  openModal(`
-    <h3 class="text-base font-bold text-slate-800">Timbang Produk Panen (${b.id})</h3>
-    <p class="text-xs text-slate-500">Metode: <b>${b.method}</b> • Lokasi: <b>${b.location}</b> • Input: <b>${fmt(b.inputKg)} kg</b></p>
-    <form onsubmit="saveHarvestOrganic(event,'${b.id}')" class="space-y-3 text-xs">
-      <label class="block font-semibold text-slate-700">Berat Hasil Panen (kg)
-        <input id="hv-output" type="number" min="1" required placeholder="Contoh: 45" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-sm font-normal"/>
-      </label>
-      <label class="block font-semibold text-slate-700">Catatan Panen
-        <input id="hv-note" value="${b.note || ''}" placeholder="Opsional" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-sm font-normal"/>
-      </label>
-      <div class="flex gap-2">
-        <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 font-semibold">Batal</button>
-        <button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-800 text-white font-semibold">Simpan & Selesai</button>
-      </div>
-    </form>`);
+  const b = state.organicBatches.find(x => x.id === id); if (!b) return;
+  openModal(`<h3 class="text-base font-bold text-slate-800">Timbang Produk Panen (${b.id})</h3><form onsubmit="saveHarvestOrganic(event,'${b.id}')" class="space-y-3 text-xs"><label class="block font-semibold text-slate-700">Berat Hasil Panen (kg)<input id="hv-output" type="number" min="1" required class="w-full mt-1 px-3 py-2 border rounded-xl text-sm font-normal"/></label><label class="block font-semibold text-slate-700">Catatan Panen<input id="hv-note" value="${b.note || ''}" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm font-normal"/></label><div class="flex gap-2"><button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 font-semibold">Batal</button><button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-800 text-white font-semibold">Simpan & Selesai</button></div></form>`);
 }
-
-function saveHarvestOrganic(e, id) {
-  e.preventDefault();
-  const b = state.organicBatches.find(x => x.id === id);
-  if (!b) return;
-  b.outputKg = +document.getElementById('hv-output').value || 0;
-  b.note = document.getElementById('hv-note').value.trim();
-  b.status = 'SELESAI';
-  addAuditLog('HARVEST_ORGANIC', `${id} panen ${b.outputKg} kg`);
-  saveState();
-  closeModal();
-  toast(`Panen ${id} disimpan (${fmt(b.outputKg)} kg)`);
-  renderCurrentTab();
-}
+function saveHarvestOrganic(e, id) { e.preventDefault(); const b = state.organicBatches.find(x => x.id === id); if (!b) return; b.outputKg = +document.getElementById('hv-output').value || 0; b.note = document.getElementById('hv-note').value.trim(); b.status = 'SELESAI'; addAuditLog('HARVEST_ORGANIC', id); saveState(); closeModal(); toast(`Panen ${id} disimpan`); renderCurrentTab(); }
 
 /* ==================== 5. RESIDU & RITASI TPA ==================== */
 function renderResidu(mc) {
@@ -1725,134 +1273,59 @@ function renderResidu(mc) {
         <div class="bg-white p-4 rounded-2xl border shadow-sm"><div class="text-xs text-slate-500">Pending di Container</div><div class="text-xl sm:text-2xl font-extrabold text-rose-700">${fmt(Math.max(0, terbentuk - keluar))} kg</div></div>
         <div class="bg-slate-800 text-white p-4 rounded-2xl shadow-sm"><div class="text-xs opacity-80">Total Biaya Ritasi</div><div class="text-xl sm:text-2xl font-extrabold">${fmtRp(totalBiaya)}</div></div>
       </div>
-      ${canEdit() ? `<form onsubmit="addResidue(event)" class="bg-white p-4 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-semibold text-slate-700">
-        <label class="space-y-1"><span>Tanggal Ritasi</span><input type="date" id="rs-date" value="${new Date().toISOString().slice(0,10)}" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-        <label class="space-y-1"><span>Berat Residu (kg)</span><input id="rs-kg" type="number" min="1" placeholder="Berat (kg)" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-        <label class="space-y-1"><span>No. Polisi Armada</span><input id="rs-veh" list="master-veh-list" placeholder="Contoh: DD 8123 XY" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/><datalist id="master-veh-list">${(state.masterTpa||[]).map(t=>`<option value="${t.vehicle}">${t.destination} • ${t.driver}</option>`).join('')}</datalist></label>
-        <label class="space-y-1"><span>Nama Driver</span><input id="rs-drv" list="master-drv-list" placeholder="Nama Driver" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/><datalist id="master-drv-list">${(state.masterTpa||[]).map(t=>`<option value="${t.driver}"></option>`).join('')}</datalist></label>
-        <label class="space-y-1"><span>Biaya Retribusi TPA (Rp)</span><input id="rs-retribusi" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-        <label class="space-y-1"><span>Biaya BBM (Rp)</span><input id="rs-bbm" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-        <label class="space-y-1"><span>Sewa Armada (Rp)</span><input id="rs-sewa" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-        <label class="space-y-1"><span>Foto Armada / Surat Jalan</span><input type="file" id="rs-photo" accept="image/*" class="w-full px-3 py-2 rounded-xl border text-xs font-normal bg-slate-50"/></label>
-        <button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm">+ Catat Ritasi & Biaya TPA</button>
-      </form>` : ''}
-      <div class="bg-white p-4 rounded-2xl border shadow-sm overflow-x-auto">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h4 class="text-sm font-bold text-slate-800">Riwayat Ritasi Residu TPA</h4>
-          <input type="search" oninput="filterTableRows(this,'tbl-residu')" placeholder="🔍 Cari ID, tgl, nopol, driver, status..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-amber-600 outline-none"/>
-        </div>
-        <table id="tbl-residu" class="w-full text-xs">
-          <thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / Tgl</th><th class="p-2.5 text-left">Armada</th><th class="p-2.5 text-right">Berat</th><th class="p-2.5 text-right">Biaya (Rp)</th><th class="p-2.5 text-center">Status</th><th class="p-2.5 text-right">Aksi</th></tr></thead>
-          <tbody class="divide-y">
-            ${state.residueShipments.map(r => {
-              const costTot = Number(r.costRetribusi||0) + Number(r.costBbm||0) + Number(r.costSewa||0);
-              return `<tr>
-              <td class="p-2.5 font-bold">${r.id}<div class="font-normal text-slate-500">${r.date}</div></td>
-              <td class="p-2.5">${r.vehicle} • ${r.driver}</td>
-              <td class="p-2.5 text-right font-bold">${fmt(r.weightKg)} kg</td>
-              <td class="p-2.5 text-right font-semibold text-slate-700">${costTot > 0 ? fmtRp(costTot) : '-'}</td>
-              <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status==='SELESAI'?'bg-emerald-100 text-emerald-800':r.status==='DIANGKUT'?'bg-sky-100 text-sky-800':'bg-amber-100 text-amber-800'}">${r.status}</span></td>
-              <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
-                <button onclick="viewResidue('${r.id}')" title="Lihat Detail & Foto" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>
-                ${canModifyOrDelete() && r.status === 'MENUNGGU_APPROVAL' ? `<button onclick="approveResidue('${r.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white">Setujui</button>` : ''}
-                ${canModifyOrDelete() && r.status !== 'MENUNGGU_APPROVAL' ? `<button onclick="openThermalModal('residue','${r.id}')" class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800">🖨 Surat Jalan</button>` : ''}
-                ${canModifyOrDelete() && r.status === 'DIANGKUT' ? `<button onclick="completeResidue('${r.id}')" class="px-2 py-1 rounded-lg bg-slate-700 text-white">Selesai</button>` : ''}
-                ${canModifyOrDelete() ? `<button onclick="confirmDelete('residueShipments','${r.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}
-              </td></tr>`;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>
+      ${canEdit() ? `<form onsubmit="addResidue(event)" class="bg-white p-4 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-semibold text-slate-700"><label class="space-y-1"><span>Tanggal Ritasi</span><input type="date" id="rs-date" value="${new Date().toISOString().slice(0,10)}" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label><label class="space-y-1"><span>Berat Residu (kg)</span><input id="rs-kg" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label><label class="space-y-1"><span>No. Polisi Armada</span><input id="rs-veh" list="master-veh-list" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/><datalist id="master-veh-list">${(state.masterTpa||[]).map(t=>`<option value="${t.vehicle}">${t.destination} • ${t.driver}</option>`).join('')}</datalist></label><label class="space-y-1"><span>Nama Driver</span><input id="rs-drv" list="master-drv-list" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/><datalist id="master-drv-list">${(state.masterTpa||[]).map(t=>`<option value="${t.driver}"></option>`).join('')}</datalist></label><label class="space-y-1"><span>Retribusi TPA (Rp)</span><input id="rs-retribusi" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label><label class="space-y-1"><span>Biaya BBM (Rp)</span><input id="rs-bbm" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label><label class="space-y-1"><span>Sewa Armada (Rp)</span><input id="rs-sewa" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label><label class="space-y-1"><span>Foto Armada / Surat Jalan</span><input type="file" id="rs-photo" accept="image/*" class="w-full px-3 py-2 rounded-xl border text-xs font-normal bg-slate-50"/></label><button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm">+ Catat Ritasi & Biaya TPA</button></form>` : ''}
+      <div class="bg-white p-4 rounded-2xl border shadow-sm overflow-x-auto"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h4 class="text-sm font-bold text-slate-800">Riwayat Ritasi Residu TPA</h4><input type="search" oninput="filterTableRows(this,'tbl-residu')" placeholder="🔍 Cari ID, nopol, driver..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border text-xs outline-none"/></div><table id="tbl-residu" class="w-full text-xs"><thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / Tgl</th><th class="p-2.5 text-left">Armada</th><th class="p-2.5 text-right">Berat</th><th class="p-2.5 text-right">Biaya (Rp)</th><th class="p-2.5 text-center">Status</th><th class="p-2.5 text-right">Aksi</th></tr></thead><tbody class="divide-y">${state.residueShipments.map(r => { const costTot = Number(r.costRetribusi||0) + Number(r.costBbm||0) + Number(r.costSewa||0); return `<tr><td class="p-2.5 font-bold">${r.id}<div class="font-normal text-slate-500">${r.date}</div></td><td class="p-2.5">${r.vehicle} • ${r.driver}</td><td class="p-2.5 text-right font-bold">${fmt(r.weightKg)} kg</td><td class="p-2.5 text-right font-semibold">${costTot > 0 ? fmtRp(costTot) : '-'}</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status==='SELESAI'?'bg-emerald-100 text-emerald-800':r.status==='DIANGKUT'?'bg-sky-100 text-sky-800':'bg-amber-100 text-amber-800'}">${r.status}</span></td><td class="p-2.5 text-right space-x-1 whitespace-nowrap"><button onclick="viewResidue('${r.id}')" class="px-2 py-1 rounded-lg bg-slate-100">👁</button>${canModifyOrDelete() && r.status === 'MENUNGGU_APPROVAL' ? `<button onclick="approveResidue('${r.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white">Setujui</button>` : ''}${canModifyOrDelete() && r.status !== 'MENUNGGU_APPROVAL' ? `<button onclick="openThermalModal('residue','${r.id}')" class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800">🖨 Surat Jalan</button>` : ''}${canModifyOrDelete() && r.status === 'DIANGKUT' ? `<button onclick="completeResidue('${r.id}')" class="px-2 py-1 rounded-lg bg-slate-700 text-white">Selesai</button>` : ''}${canModifyOrDelete() ? `<button onclick="confirmDelete('residueShipments','${r.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>
     </div>`;
 }
 function addResidue(e) {
-  e.preventDefault();
-  const id = `TPA-${new Date().toISOString().slice(0,10).replaceAll('-','')}-${String(state.residueShipments.length+1).padStart(2,'0')}`;
-  const status = currentRole === 'OPERATOR' ? 'MENUNGGU_APPROVAL' : 'DIANGKUT';
-  const date = document.getElementById('rs-date').value;
-  const weightKg = +document.getElementById('rs-kg').value;
-  const vehicle = document.getElementById('rs-veh').value;
-  const driver = document.getElementById('rs-drv').value;
-  const costRetribusi = +document.getElementById('rs-retribusi').value || 0;
-  const costBbm = +document.getElementById('rs-bbm').value || 0;
-  const costSewa = +document.getElementById('rs-sewa').value || 0;
-
+  e.preventDefault(); const id = `TPA-${new Date().toISOString().slice(0,10).replaceAll('-','')}-${String(state.residueShipments.length+1).padStart(2,'0')}`; const status = currentRole === 'OPERATOR' ? 'MENUNGGU_APPROVAL' : 'DIANGKUT';
   readImageAsDataUrl('rs-photo', (photoDataUrl) => {
-    state.residueShipments.unshift({ id, date, weightKg, vehicle, driver, destination: 'TPA Tamangapa', status, costRetribusi, costBbm, costSewa, photoDataUrl });
-    addAuditLog('ADD_RESIDUE', `${id} (${status}, biaya ${fmtRp(costRetribusi+costBbm+costSewa)})`);
-    saveState(); toast(`Ritasi ${id} dicatat (${status})`); renderCurrentTab();
+    state.residueShipments.unshift({ id, date: document.getElementById('rs-date').value, weightKg: +document.getElementById('rs-kg').value, vehicle: document.getElementById('rs-veh').value, driver: document.getElementById('rs-drv').value, destination: 'TPA Tamangapa', status, costRetribusi: +document.getElementById('rs-retribusi').value || 0, costBbm: +document.getElementById('rs-bbm').value || 0, costSewa: +document.getElementById('rs-sewa').value || 0, photoDataUrl });
+    addAuditLog('ADD_RESIDUE', id); saveState(); toast(`Ritasi ${id} dicatat`); renderCurrentTab();
   });
 }
 function viewResidue(id) {
-  const r = state.residueShipments.find(x => x.id === id);
-  if (!r) return;
+  const r = state.residueShipments.find(x => x.id === id); if (!r) return;
   const costTot = Number(r.costRetribusi||0) + Number(r.costBbm||0) + Number(r.costSewa||0);
-  openModal(`
-    <h3 class="text-base font-bold text-slate-800">Detail Ritasi TPA ${r.id}</h3>
-    <div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-      <div>Tanggal: <b>${r.date}</b> • Status: <b>${r.status}</b></div>
-      <div>Armada: <b>${r.vehicle}</b> • Driver: <b>${r.driver}</b></div>
-      <div>Berat: <b>${fmt(r.weightKg)} kg</b> • Tujuan: <b>${r.destination}</b></div>
-      <div>Retribusi TPA: <b>${fmtRp(r.costRetribusi||0)}</b> • BBM: <b>${fmtRp(r.costBbm||0)}</b> • Sewa: <b>${fmtRp(r.costSewa||0)}</b></div>
-      <div>Total Biaya Operasional: <b>${fmtRp(costTot)}</b></div>
-      ${r.photoDataUrl ? `<div class="pt-2"><div class="font-semibold mb-1">Foto Armada / Surat Jalan:</div><img src="${r.photoDataUrl}" alt="Foto Ritasi" class="max-h-56 w-auto rounded-xl border border-slate-300 object-contain bg-white"/></div>` : ''}
-    </div>
-    <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
+  openModal(`<h3 class="text-base font-bold text-slate-800">Detail Ritasi TPA ${r.id}</h3><div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border"><div>Tanggal: <b>${r.date}</b> • Status: <b>${r.status}</b></div><div>Armada: <b>${r.vehicle}</b> • Driver: <b>${r.driver}</b></div><div>Berat: <b>${fmt(r.weightKg)} kg</b> • Tujuan: <b>${r.destination}</b></div><div>Total Biaya: <b>${fmtRp(costTot)}</b></div></div><button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
 }
-function approveResidue(id) {
-  const r = state.residueShipments.find(x => x.id === id);
-  if (r) { r.status = 'DIANGKUT'; addAuditLog('APPROVE_RESIDUE', id); saveState(); toast(`Surat jalan ${id} disetujui`); renderCurrentTab(); }
-}
-function completeResidue(id) {
-  const r = state.residueShipments.find(x => x.id === id);
-  if (r) { r.status = 'SELESAI'; addAuditLog('COMPLETE_RESIDUE', id); renderCurrentTab(); }
-}
+function approveResidue(id) { const r = state.residueShipments.find(x => x.id === id); if (r) { r.status = 'DIANGKUT'; addAuditLog('APPROVE_RESIDUE', id); saveState(); toast(`Disetujui`); renderCurrentTab(); } }
+function completeResidue(id) { const r = state.residueShipments.find(x => x.id === id); if (r) { r.status = 'SELESAI'; addAuditLog('COMPLETE_RESIDUE', id); saveState(); renderCurrentTab(); } }
 
 /* ==================== 6. KENDALA & K3 ==================== */
 function renderKendala(mc) {
-  mc.innerHTML = `
-    <div class="animate-in space-y-5">
-      ${canEdit() ? `<form onsubmit="addIssue(event)" class="bg-white p-4 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <select id="is-cat" class="px-3 py-2 rounded-xl border text-sm bg-white">${ISSUE_CATEGORIES.map(c => `<option>${c}</option>`).join('')}</select>
-        <input id="is-loc" placeholder="Lokasi" required class="px-3 py-2 rounded-xl border text-sm"/>
-        <input id="is-desc" placeholder="Deskripsi Temuan" required class="px-3 py-2 rounded-xl border text-sm"/>
-        <input id="is-pic" placeholder="PIC Tindak Lanjut" required class="px-3 py-2 rounded-xl border text-sm"/>
-        <button type="submit" class="py-2 rounded-xl bg-rose-600 text-white font-bold text-sm">+ Lapor K3</button>
-      </form>` : ''}
-      <div class="bg-white p-4 rounded-2xl border shadow-sm overflow-x-auto">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h4 class="text-sm font-bold text-slate-800">Daftar Tiket Kendala & K3</h4>
-          <input type="search" oninput="filterTableRows(this,'tbl-kendala')" placeholder="🔍 Cari tiket, kategori, lokasi, temuan..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-rose-600 outline-none"/>
-        </div>
-        <table id="tbl-kendala" class="w-full text-xs">
-          <thead class="bg-slate-50"><tr><th class="p-2.5 text-left">Tiket</th><th class="p-2.5 text-left">Kategori</th><th class="p-2.5 text-left">Temuan</th><th class="p-2.5 text-center">Status</th><th class="p-2.5 text-right">Aksi</th></tr></thead>
-          <tbody class="divide-y">
-            ${state.issues.map(i => `<tr>
-              <td class="p-2.5 font-bold">${i.id}<div class="font-normal text-slate-500">${i.date}</div></td>
-              <td class="p-2.5">${i.category} • ${i.location}</td>
-              <td class="p-2.5">${i.description}</td>
-              <td class="p-2.5 text-center">${i.status}</td>
-              <td class="p-2.5 text-right space-x-1">
-                ${i.status !== 'CLOSED' ? `<button onclick="advanceIssue('${i.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white">${i.status==='OPEN'?'Proses':'Tutup'}</button>` : ''}
-                ${canModifyOrDelete() ? `<button onclick="confirmDelete('issues','${i.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}
-              </td></tr>`).join('')}
-          </tbody>
-        </table>
-      </div>
-    </div>`;
+  mc.innerHTML = `<div class="animate-in space-y-5">${canEdit() ? `<form onsubmit="addIssue(event)" class="bg-white p-4 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"><select id="is-cat" class="px-3 py-2 rounded-xl border text-sm bg-white">${ISSUE_CATEGORIES.map(c => `<option>${c}</option>`).join('')}</select><input id="is-loc" placeholder="Lokasi" required class="px-3 py-2 rounded-xl border text-sm"/><input id="is-desc" placeholder="Deskripsi Temuan" required class="px-3 py-2 rounded-xl border text-sm"/><input id="is-pic" placeholder="PIC Tindak Lanjut" required class="px-3 py-2 rounded-xl border text-sm"/><button type="submit" class="py-2 rounded-xl bg-rose-600 text-white font-bold text-sm">+ Lapor K3</button></form>` : ''}<div class="bg-white p-4 rounded-2xl border shadow-sm overflow-x-auto"><table id="tbl-kendala" class="w-full text-xs"><thead class="bg-slate-50"><tr><th class="p-2.5 text-left">Tiket</th><th class="p-2.5 text-left">Kategori</th><th class="p-2.5 text-left">Temuan</th><th class="p-2.5 text-center">Status</th><th class="p-2.5 text-right">Aksi</th></tr></thead><tbody class="divide-y">${state.issues.map(i => `<tr><td class="p-2.5 font-bold">${i.id}<div class="font-normal text-slate-500">${i.date}</div></td><td class="p-2.5">${i.category} • ${i.location}</td><td class="p-2.5">${i.description}</td><td class="p-2.5 text-center">${i.status}</td><td class="p-2.5 text-right space-x-1">${i.status !== 'CLOSED' ? `<button onclick="advanceIssue('${i.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white">${i.status==='OPEN'?'Proses':'Tutup'}</button>` : ''}${canModifyOrDelete() ? `<button onclick="confirmDelete('issues','${i.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
-function addIssue(e) {
-  e.preventDefault();
-  const id = `K3-${Date.now().toString().slice(-6)}`;
-  state.issues.unshift({ id, date: new Date().toISOString().slice(0,10), category: document.getElementById('is-cat').value, location: document.getElementById('is-loc').value, description: document.getElementById('is-desc').value, pic: document.getElementById('is-pic').value, status: 'OPEN' });
-  addAuditLog('ADD_ISSUE', id); toast('Tiket K3 dilaporkan'); renderCurrentTab();
-}
-function advanceIssue(id) {
-  const i = state.issues.find(x => x.id === id);
-  if (i) { i.status = i.status === 'OPEN' ? 'IN PROGRESS' : 'CLOSED'; addAuditLog('UPDATE_ISSUE', `${id} -> ${i.status}`); renderCurrentTab(); }
-}
+function addIssue(e) { e.preventDefault(); const id = `K3-${Date.now().toString().slice(-6)}`; state.issues.unshift({ id, date: new Date().toISOString().slice(0,10), category: document.getElementById('is-cat').value, location: document.getElementById('is-loc').value, description: document.getElementById('is-desc').value, pic: document.getElementById('is-pic').value, status: 'OPEN' }); addAuditLog('ADD_ISSUE', id); saveState(); toast('Tiket K3 dilaporkan'); renderCurrentTab(); }
+function advanceIssue(id) { const i = state.issues.find(x => x.id === id); if (i) { i.status = i.status === 'OPEN' ? 'IN PROGRESS' : 'CLOSED'; addAuditLog('UPDATE_ISSUE', `${id} -> ${i.status}`); saveState(); renderCurrentTab(); } }
 
-/* ==================== 8. LAPORAN & EKSPOR EXCEL ==================== */
+/* ==================== 7. MASTER DATA (KHUSUS ADMIN) ==================== */
+let _masterTab = 'cluster';
+function setMasterTab(tab) { _masterTab = tab; renderCurrentTab(); }
+function renderMasterData(mc) {
+  const tabBtn = (id, label, icon) => `<button type="button" onclick="setMasterTab('${id}')" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${_masterTab === id ? 'bg-emerald-800 text-white shadow' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">${icon}<span>${label}</span></button>`;
+  const iconCluster = `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4"/></svg>`;
+  const iconBuyer = `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>`;
+  const iconTpa = `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="18" r="1.75"/><circle cx="17.5" cy="18" r="1.75"/></svg>`;
+  const iconStaff = `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`;
+  let contentHtml = '';
+  if (_masterTab === 'cluster') {
+    contentHtml = `<div class="bg-white p-4 sm:p-5 rounded-2xl border shadow-sm space-y-3"><h3 class="text-sm font-bold">Tambah Master Cluster</h3><form onsubmit="addMasterCluster(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"><input id="mc-name" required placeholder="Nama Cluster" class="px-3 py-2 rounded-xl border"/><input id="mc-pic" placeholder="PIC / Pengurus RT" class="px-3 py-2 rounded-xl border"/><input id="mc-wa" placeholder="No. WhatsApp" class="px-3 py-2 rounded-xl border"/><input id="mc-sch" placeholder="Jadwal Angkut" class="px-3 py-2 rounded-xl border"/><button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 rounded-xl bg-emerald-800 text-white font-bold">+ Simpan Cluster</button></form></div><div class="bg-white p-4 rounded-2xl border shadow-sm overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / Cluster</th><th class="p-2.5 text-left">PIC</th><th class="p-2.5 text-left">WhatsApp</th><th class="p-2.5 text-left">Jadwal</th><th class="p-2.5 text-right">Aksi</th></tr></thead><tbody class="divide-y">${state.masterClusters.map(c => `<tr><td class="p-2.5 font-bold">${c.name}<div class="font-normal text-slate-500">${c.id}</div></td><td class="p-2.5">${c.pic||'-'}</td><td class="p-2.5">${c.whatsapp||'-'}</td><td class="p-2.5">${c.schedule||'-'}</td><td class="p-2.5 text-right space-x-1"><button onclick="confirmDelete('masterClusters','${c.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button></td></tr>`).join('')}</tbody></table></div>`;
+  } else if (_masterTab === 'buyer') {
+    contentHtml = `<div class="bg-white p-4 sm:p-5 rounded-2xl border shadow-sm space-y-3"><h3 class="text-sm font-bold">Tambah Master Pembeli Anorganik</h3><form onsubmit="addMasterBuyer(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"><input id="mb-name" required placeholder="Nama Pembeli" class="px-3 py-2 rounded-xl border"/><input id="mb-wa" placeholder="No. WhatsApp" class="px-3 py-2 rounded-xl border"/><input id="mb-addr" placeholder="Alamat" class="px-3 py-2 rounded-xl border"/><button type="submit" class="sm:col-span-3 py-2.5 rounded-xl bg-sky-700 text-white font-bold">+ Simpan Pembeli</button></form></div><div class="bg-white p-4 rounded-2xl border shadow-sm overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / Nama</th><th class="p-2.5 text-left">WhatsApp</th><th class="p-2.5 text-left">Alamat</th><th class="p-2.5 text-right">Aksi</th></tr></thead><tbody class="divide-y">${state.masterBuyers.map(b => `<tr><td class="p-2.5 font-bold">${b.name}<div class="font-normal text-slate-500">${b.id}</div></td><td class="p-2.5">${b.whatsapp||'-'}</td><td class="p-2.5">${b.address||'-'}</td><td class="p-2.5 text-right"><button onclick="confirmDelete('masterBuyers','${b.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button></td></tr>`).join('')}</tbody></table></div>`;
+  } else if (_masterTab === 'tpa') {
+    contentHtml = `<div class="bg-white p-4 sm:p-5 rounded-2xl border shadow-sm space-y-3"><h3 class="text-sm font-bold">Tambah Master TPA & Armada</h3><form onsubmit="addMasterTpa(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs"><input id="mt-dest" required placeholder="TPA Tujuan" class="px-3 py-2 rounded-xl border"/><input id="mt-veh" required placeholder="No. Polisi" class="px-3 py-2 rounded-xl border"/><input id="mt-drv" required placeholder="Driver" class="px-3 py-2 rounded-xl border"/><input id="mt-ret" type="number" min="0" value="50000" class="px-3 py-2 rounded-xl border"/><button type="submit" class="sm:col-span-4 py-2.5 rounded-xl bg-amber-600 text-white font-bold">+ Simpan TPA & Armada</button></form></div><div class="bg-white p-4 rounded-2xl border shadow-sm overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / TPA</th><th class="p-2.5 text-left">Armada</th><th class="p-2.5 text-left">Driver</th><th class="p-2.5 text-right">Retribusi</th><th class="p-2.5 text-right">Aksi</th></tr></thead><tbody class="divide-y">${state.masterTpa.map(t => `<tr><td class="p-2.5 font-bold">${t.destination}<div class="font-normal text-slate-500">${t.id}</div></td><td class="p-2.5">${t.vehicle}</td><td class="p-2.5">${t.driver}</td><td class="p-2.5 text-right">${fmtRp(t.defaultRetribusi||0)}</td><td class="p-2.5 text-right"><button onclick="confirmDelete('masterTpa','${t.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button></td></tr>`).join('')}</tbody></table></div>`;
+  } else {
+    contentHtml = `<div class="bg-white p-4 sm:p-5 rounded-2xl border shadow-sm space-y-3"><h3 class="text-sm font-bold">Tambah Pengguna / Karyawan</h3><form onsubmit="addStaff(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"><input id="st-name" required placeholder="Nama Lengkap" class="px-3 py-2 rounded-xl border"/><input id="st-nik" placeholder="NIK" class="px-3 py-2 rounded-xl border"/><select id="st-role" class="px-3 py-2 rounded-xl border bg-white"><option>OPERATOR</option><option>SUPERVISOR</option><option>MANAGEMENT</option><option>ADMIN</option></select><select id="st-shift" class="px-3 py-2 rounded-xl border bg-white"><option>Pagi</option><option>Siang</option><option>Full</option></select><input id="st-wa" placeholder="WhatsApp" class="px-3 py-2 rounded-xl border"/><input id="st-user" placeholder="Username" class="px-3 py-2 rounded-xl border"/><input id="st-pass" placeholder="Password Login" class="px-3 py-2 rounded-xl border"/><select id="st-login" class="px-3 py-2 rounded-xl border bg-white"><option value="1">Aktif</option><option value="0">Nonaktif</option></select><input id="st-addr" placeholder="Alamat" class="sm:col-span-2 lg:col-span-4 px-3 py-2 rounded-xl border"/><button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 rounded-xl bg-emerald-800 text-white font-bold">+ Tambah Karyawan & Pengguna</button></form></div><div class="bg-white p-4 rounded-2xl border shadow-sm overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / Nama</th><th class="p-2.5 text-left">Role & Shift</th><th class="p-2.5 text-left">Username</th><th class="p-2.5 text-right">Aksi</th></tr></thead><tbody class="divide-y">${state.staff.map(s => `<tr><td class="p-2.5 font-bold">${s.name}<div class="text-slate-500 font-normal">${s.id}</div></td><td class="p-2.5">${s.role} • ${s.shift}</td><td class="p-2.5">@${s.username||'-'}</td><td class="p-2.5 text-right"><button onclick="confirmDelete('staff','${s.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button></td></tr>`).join('')}</tbody></table></div>`;
+  }
+  mc.innerHTML = `<div class="animate-in space-y-4"><div class="flex flex-wrap gap-2">${tabBtn('cluster','Cluster',iconCluster)}${tabBtn('buyer','Pembeli Anorganik',iconBuyer)}${tabBtn('tpa','TPA & Armada',iconTpa)}${tabBtn('staff','Karyawan & Pengguna',iconStaff)}</div>${contentHtml}</div>`;
+}
+function addMasterCluster(e) { e.preventDefault(); const name = document.getElementById('mc-name').value.trim(); state.masterClusters.push({ id: `CLS-${Date.now().toString().slice(-4)}`, name, pic: document.getElementById('mc-pic').value.trim(), whatsapp: document.getElementById('mc-wa').value.trim(), schedule: document.getElementById('mc-sch').value.trim() }); if (!state.wasteSources.includes(name)) state.wasteSources.push(name); saveState(); toast('Cluster ditambahkan'); renderCurrentTab(); }
+function addMasterBuyer(e) { e.preventDefault(); state.masterBuyers.push({ id: `BYR-${Date.now().toString().slice(-4)}`, name: document.getElementById('mb-name').value.trim(), whatsapp: document.getElementById('mb-wa').value.trim(), address: document.getElementById('mb-addr').value.trim() }); saveState(); toast('Pembeli ditambahkan'); renderCurrentTab(); }
+function addMasterTpa(e) { e.preventDefault(); state.masterTpa.push({ id: `TPA-${Date.now().toString().slice(-4)}`, destination: document.getElementById('mt-dest').value.trim(), vehicle: document.getElementById('mt-veh').value.trim(), driver: document.getElementById('mt-drv').value.trim(), defaultRetribusi: +document.getElementById('mt-ret').value || 0 }); saveState(); toast('Armada TPA ditambahkan'); renderCurrentTab(); }
+function addStaff(e) { e.preventDefault(); const name = document.getElementById('st-name').value.trim(); state.staff.push({ id: `STF-${Date.now().toString().slice(-4)}`, name, nik: document.getElementById('st-nik').value.trim(), role: document.getElementById('st-role').value, shift: document.getElementById('st-shift').value, whatsapp: document.getElementById('st-wa').value.trim(), username: document.getElementById('st-user').value.trim() || name.toLowerCase().replace(/\s+/g,'.'), password: document.getElementById('st-pass').value.trim() || '123456', hasLogin: document.getElementById('st-login').value === '1', address: document.getElementById('st-addr').value.trim() }); saveState(); toast('Karyawan ditambahkan'); renderCurrentTab(); }
+
+/* ==================== 8. LAPORAN & AUDIT & PENGATURAN ==================== */
 function renderLaporan(mc) {
   const verified = state.intakes.filter(i => ['VERIFIED','LOCKED'].includes(i.status));
   const totOrg = verified.reduce((a, b) => a + b.organik, 0);
@@ -1981,60 +1454,10 @@ function renderLaporan(mc) {
       </div>
     </div>`;
 }
-function printReport() {
-  document.body.classList.add('print-report');
-  window.print();
-  setTimeout(() => document.body.classList.remove('print-report'), 500);
-}
-/* ==================== 9. AUDIT LOG SISTEM (ADMIN ONLY) ==================== */
+function printReport() { document.body.classList.add('print-report'); window.print(); setTimeout(() => document.body.classList.remove('print-report'), 500); }
 function renderAuditLog(mc) {
-  mc.innerHTML = `
-    <div class="animate-in space-y-5">
-      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <span class="inline-flex px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 text-[10px] font-bold uppercase">Khusus Admin</span>
-            <h3 class="text-sm sm:text-base font-bold text-slate-800 mt-1">Riwayat Audit Log Sistem (${state.auditLogs.length} aktivitas)</h3>
-          </div>
-          <input type="search" oninput="filterTableRows(this,'tbl-audit')" placeholder="🔍 Cari waktu, role, aksi, detail..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-indigo-600 outline-none"/>
-        </div>
-        <table id="tbl-audit" class="w-full text-xs">
-          <thead class="bg-slate-50 text-slate-600">
-            <tr>
-              <th class="p-2.5 text-left">Waktu</th>
-              <th class="p-2.5 text-left">Role</th>
-              <th class="p-2.5 text-left">Aksi</th>
-              <th class="p-2.5 text-left">Detail Aktivitas</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            ${state.auditLogs.map(log => `
-              <tr class="hover:bg-slate-50">
-                <td class="p-2.5 font-mono text-slate-600 whitespace-nowrap">${log.time}</td>
-                <td class="p-2.5"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold text-[10px]">${log.role}</span></td>
-                <td class="p-2.5 font-bold text-emerald-800 whitespace-nowrap">${log.action}</td>
-                <td class="p-2.5 text-slate-700">${log.detail}</td>
-              </tr>`).join('')}
-          </tbody>
-        </table>
-      </div>
-    </div>`;
+  mc.innerHTML = `<div class="animate-in bg-white p-5 rounded-2xl border shadow-sm overflow-x-auto"><h3 class="text-sm font-bold mb-3">Audit Log Sistem (${state.auditLogs.length})</h3><table class="w-full text-xs"><thead class="bg-slate-50"><tr><th class="p-2.5 text-left">Waktu</th><th class="p-2.5 text-left">Role</th><th class="p-2.5 text-left">Aksi</th><th class="p-2.5 text-left">Detail</th></tr></thead><tbody class="divide-y">${state.auditLogs.map(l => `<tr><td class="p-2.5 font-mono">${l.time}</td><td class="p-2.5">${l.role}</td><td class="p-2.5 font-bold text-emerald-800">${l.action}</td><td class="p-2.5">${l.detail}</td></tr>`).join('')}</tbody></table></div>`;
 }
-function handleLogoUpload(e) {
-  const file = e.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => { state.settings.logoDataUrl = ev.target.result; saveState(); applyBrandSettings(); renderCurrentTab(); toast('Logo berhasil disimpan!'); };
-  reader.readAsDataURL(file);
-}
-function resetLogo() { state.settings.logoDataUrl = ''; saveState(); applyBrandSettings(); renderCurrentTab(); toast('Logo dikembalikan ke bawaan'); }
-function saveSettings() {
-  state.settings.brandName = document.getElementById('set-brand').value;
-  state.settings.facilityName = document.getElementById('set-fac').value;
-  state.settings.tagline = document.getElementById('set-tag').value;
-  saveState(); applyBrandSettings(); toast('Pengaturan tersimpan');
-}
-
-/* ==================== 10. PENGATURAN APLIKASI (ADMIN ONLY) ==================== */
 function renderPengaturan(mc) {
   const s = state.settings;
   mc.innerHTML = `
@@ -2044,8 +1467,8 @@ function renderPengaturan(mc) {
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
             <span class="inline-flex px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-bold uppercase">Khusus Admin</span>
-            <h3 class="text-base font-extrabold text-slate-800 mt-1">Identitas Aplikasi & Fasilitas</h3>
-            <p class="text-xs text-slate-500">Logo aplikasi menggunakan link resmi Tallasa City secara otomatis.</p>
+            <h3 class="text-base font-extrabold text-slate-800 mt-1">Identitas Aplikasi &amp; Fasilitas</h3>
+            <p class="text-xs text-slate-500">Ubah nama kawasan, fasilitas TPS 3R, tagline, dan logo aplikasi.</p>
           </div>
           <div class="p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0">
             ${getLogoHtml('h-12 max-w-[160px]', 'w-12 h-12')}
@@ -2065,18 +1488,23 @@ function renderPengaturan(mc) {
             <input id="set-tag" value="${s.tagline}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal focus:ring-2 focus:ring-emerald-600 outline-none"/>
           </label>
         </div>
-        <div class="pt-1">
+        <div class="flex flex-wrap items-center gap-2 pt-1">
           <button type="button" onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-            💾 Simpan Pengaturan
+            Simpan Pengaturan
           </button>
+          <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition">
+            Upload Logo Baru
+            <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden"/>
+          </label>
+          ${s.logoDataUrl ? `<button type="button" onclick="resetLogo()" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 text-xs font-bold transition">Reset Logo Bawaan</button>` : ''}
         </div>
       </div>
 
-      <!-- Manajemen Data & Cadangan Sistem -->
+      <!-- Cadangan Data & Pemulihan Sistem -->
       <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
         <div>
-          <h3 class="text-base font-extrabold text-slate-800">Cadangan Data & Pemulihan Sistem</h3>
-          <p class="text-xs text-slate-500">Kelola cadangan lokal aplikasi dalam format JSON.</p>
+          <h3 class="text-base font-extrabold text-slate-800">Cadangan Data &amp; Pemulihan Sistem</h3>
+          <p class="text-xs text-slate-500">Simpan cadangan lokal, pulihkan dari file JSON, atau kembalikan ke data contoh.</p>
         </div>
         <div class="flex flex-wrap gap-2.5">
           <button type="button" onclick="exportJsonBackup()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
@@ -2093,15 +1521,25 @@ function renderPengaturan(mc) {
       </div>
     </div>`;
 }
-
-function exportJsonBackup() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `twms-backup-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-  addAuditLog('BACKUP_JSON', 'Admin mengunduh backup data JSON');
-  toast('File backup JSON berhasil diunduh');
+function handleLogoUpload(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    state.settings.logoDataUrl = ev.target.result || '';
+    saveState();
+    applyBrandSettings();
+    renderCurrentTab();
+    toast('Logo berhasil diperbarui!');
+  };
+  reader.readAsDataURL(file);
+}
+function resetLogo() {
+  state.settings.logoDataUrl = '';
+  saveState();
+  applyBrandSettings();
+  renderCurrentTab();
+  toast('Logo dikembalikan ke bawaan');
 }
 function importJsonBackup(e) {
   const file = e.target.files && e.target.files[0];
@@ -2121,442 +1559,34 @@ function importJsonBackup(e) {
   };
   reader.readAsText(file);
 }
-function confirmResetDemoData() {
-  openModal(`
-    <h3 class="text-base font-bold text-slate-800">Reset ke Data Contoh?</h3>
-    <p class="text-xs text-slate-600">Seluruh data saat ini akan dikembalikan ke data awal contoh TWMS.</p>
-    <div class="flex gap-2 pt-2">
-      <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 text-xs font-semibold">Batal</button>
-      <button type="button" onclick="doResetDemoData()" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Ya, Reset Data</button>
-    </div>`);
-}
-function doResetDemoData() {
-  state = structuredClone(DEFAULT_STATE);
-  saveState();
-  applyBrandSettings();
-  closeModal();
-  renderCurrentTab();
-  toast('Data berhasil direset ke contoh awal');
-}
-function confirmDelete(collection, id) {
-  openModal(`
-    <h3 class="text-base font-bold text-slate-800">Hapus Data (${id})?</h3>
-    <p class="text-xs text-slate-600">Tindakan ini tidak dapat dibatalkan.</p>
-    <div class="flex gap-2 pt-2">
-      <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 text-xs font-semibold">Batal</button>
-      <button type="button" onclick="doDeleteItem('${collection}','${id}')" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Hapus</button>
-    </div>`);
-}
-function doDeleteItem(collection, id) {
-  if (Array.isArray(state[collection])) {
-    state[collection] = state[collection].filter(item => item.id !== id);
-    addAuditLog('DELETE', `${collection}: ${id}`);
-    saveState();
-  }
-  closeModal();
-  toast(`Data ${id} dihapus`);
-  renderCurrentTab();
-}
-
-/* ==================== 7. MASTER DATA (KHUSUS ADMIN) ==================== */
-let _masterTab = 'cluster';
-function setMasterTab(tab) {
-  _masterTab = tab;
-  renderCurrentTab();
-}
-function renderMasterData(mc) {
-  if (!Array.isArray(state.masterClusters)) state.masterClusters = [];
-  if (!Array.isArray(state.masterBuyers)) state.masterBuyers = [];
-  if (!Array.isArray(state.masterTpa)) state.masterTpa = [];
-  if (!Array.isArray(state.staff)) state.staff = [];
-
-  const tabBtn = (id, label, icon) => `
-    <button type="button" onclick="setMasterTab('${id}')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${_masterTab === id ? 'bg-emerald-800 text-white shadow' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
-      ${icon} ${label}
-    </button>`;
-
-  let contentHtml = '';
-  if (_masterTab === 'cluster') {
-    contentHtml = `
-      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-        <h3 class="text-sm sm:text-base font-bold text-slate-800">Tambah Master Cluster / Sumber Sampah</h3>
-        <form onsubmit="addMasterCluster(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-semibold text-slate-700">
-          <label class="space-y-1"><span>Nama Cluster</span><input id="mc-name" required placeholder="Contoh: Cluster Ebony" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <label class="space-y-1"><span>PIC / Pengurus RT</span><input id="mc-pic" placeholder="Nama PIC" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <label class="space-y-1"><span>No. WhatsApp</span><input id="mc-wa" placeholder="08..." class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <label class="space-y-1"><span>Jadwal Angkut</span><input id="mc-sch" placeholder="Setiap Hari (07:00)" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm">+ Simpan Cluster</button>
-        </form>
-      </div>
-      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-        <table class="w-full text-xs">
-          <thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / Cluster</th><th class="p-2.5 text-left">PIC</th><th class="p-2.5 text-left">WhatsApp</th><th class="p-2.5 text-left">Jadwal</th><th class="p-2.5 text-right">Aksi</th></tr></thead>
-          <tbody class="divide-y">
-            ${state.masterClusters.map(c => `<tr>
-              <td class="p-2.5 font-bold">${c.name}<div class="font-normal text-slate-500">${c.id}</div></td>
-              <td class="p-2.5">${c.pic || '-'}</td>
-              <td class="p-2.5">${c.whatsapp || '-'}</td>
-              <td class="p-2.5">${c.schedule || '-'}</td>
-              <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
-                <button onclick="viewMasterCluster('${c.id}')" title="Lihat Detail" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>
-                <button onclick="editMasterClusterModal('${c.id}')" title="Edit" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800">✏️</button>
-                <button onclick="confirmDelete('masterClusters','${c.id}')" title="Hapus" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>
-              </td>
-            </tr>`).join('') || `<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada data cluster.</td></tr>`}
-          </tbody>
-        </table>
-      </div>`;
-  } else if (_masterTab === 'buyer') {
-    contentHtml = `
-      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-        <h3 class="text-sm sm:text-base font-bold text-slate-800">Tambah Master Pembeli / Pengepul Anorganik</h3>
-        <form onsubmit="addMasterBuyer(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-semibold text-slate-700">
-          <label class="space-y-1"><span>Nama Pembeli / Pengepul</span><input id="mb-name" required placeholder="Contoh: Bank Sampah Induk" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <label class="space-y-1"><span>No. WhatsApp</span><input id="mb-wa" placeholder="08..." class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <label class="space-y-1"><span>Alamat / Keterangan</span><input id="mb-addr" placeholder="Makassar" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <button type="submit" class="sm:col-span-3 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm">+ Simpan Pembeli Anorganik</button>
-        </form>
-      </div>
-      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-        <table class="w-full text-xs">
-          <thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / Nama Pembeli</th><th class="p-2.5 text-left">WhatsApp</th><th class="p-2.5 text-left">Alamat</th><th class="p-2.5 text-right">Aksi</th></tr></thead>
-          <tbody class="divide-y">
-            ${state.masterBuyers.map(b => `<tr>
-              <td class="p-2.5 font-bold">${b.name}<div class="font-normal text-slate-500">${b.id}</div></td>
-              <td class="p-2.5">${b.whatsapp || '-'}</td>
-              <td class="p-2.5">${b.address || '-'}</td>
-              <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
-                <button onclick="viewMasterBuyer('${b.id}')" title="Lihat Detail" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>
-                <button onclick="editMasterBuyerModal('${b.id}')" title="Edit" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800">✏️</button>
-                <button onclick="confirmDelete('masterBuyers','${b.id}')" title="Hapus" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>
-              </td>
-            </tr>`).join('') || `<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada data pembeli.</td></tr>`}
-          </tbody>
-        </table>
-      </div>`;
-  } else if (_masterTab === 'tpa') {
-    contentHtml = `
-      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-        <h3 class="text-sm sm:text-base font-bold text-slate-800">Tambah Master TPA &amp; Armada</h3>
-        <form onsubmit="addMasterTpa(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-semibold text-slate-700">
-          <label class="space-y-1"><span>Nama TPA Tujuan</span><input id="mt-dest" required placeholder="TPA Tamangapa" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <label class="space-y-1"><span>No. Polisi Armada</span><input id="mt-veh" required placeholder="DD 8123 XY" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <label class="space-y-1"><span>Driver Default</span><input id="mt-drv" required placeholder="Nama Driver" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <label class="space-y-1"><span>Tarif Retribusi (Rp)</span><input id="mt-ret" type="number" min="0" value="50000" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm">+ Simpan TPA &amp; Armada</button>
-        </form>
-      </div>
-      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-        <table class="w-full text-xs">
-          <thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / TPA Tujuan</th><th class="p-2.5 text-left">No. Polisi</th><th class="p-2.5 text-left">Driver</th><th class="p-2.5 text-right">Retribusi Standar</th><th class="p-2.5 text-right">Aksi</th></tr></thead>
-          <tbody class="divide-y">
-            ${state.masterTpa.map(t => `<tr>
-              <td class="p-2.5 font-bold">${t.destination}<div class="font-normal text-slate-500">${t.id}</div></td>
-              <td class="p-2.5 font-semibold">${t.vehicle}</td>
-              <td class="p-2.5">${t.driver}</td>
-              <td class="p-2.5 text-right font-semibold">${fmtRp(t.defaultRetribusi || 0)}</td>
-              <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
-                <button onclick="viewMasterTpa('${t.id}')" title="Lihat Detail" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>
-                <button onclick="editMasterTpaModal('${t.id}')" title="Edit" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800">✏️</button>
-                <button onclick="confirmDelete('masterTpa','${t.id}')" title="Hapus" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>
-              </td>
-            </tr>`).join('') || `<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada data TPA &amp; Armada.</td></tr>`}
-          </tbody>
-        </table>
-      </div>`;
-  } else {
-    contentHtml = `
-      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-        <h3 class="text-sm sm:text-base font-bold text-slate-800">Tambah Pengguna / Karyawan Baru</h3>
-        <form onsubmit="addStaff(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-semibold text-slate-700">
-          <label class="space-y-1"><span>Nama Lengkap</span><input id="st-name" required placeholder="Nama lengkap" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <label class="space-y-1"><span>NIK / ID Karyawan</span><input id="st-nik" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <label class="space-y-1"><span>Role</span><select id="st-role" class="w-full px-3 py-2 rounded-xl border text-sm font-normal bg-white"><option>OPERATOR</option><option>SUPERVISOR</option><option>MANAGEMENT</option><option>ADMIN</option></select></label>
-          <label class="space-y-1"><span>Shift</span><select id="st-shift" class="w-full px-3 py-2 rounded-xl border text-sm font-normal bg-white"><option>Pagi</option><option>Siang</option><option>Full</option></select></label>
-          <label class="space-y-1"><span>WhatsApp</span><input id="st-wa" placeholder="08..." class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <label class="space-y-1"><span>Username Login</span><input id="st-user" placeholder="otomatis jika kosong" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <label class="space-y-1"><span>Password Login</span><input id="st-pass" type="text" placeholder="Wajib diisi jika login aktif" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <label class="space-y-1"><span>Akses Login</span><select id="st-login" class="w-full px-3 py-2 rounded-xl border text-sm font-normal bg-white"><option value="1">Aktif (Bisa Login)</option><option value="0">Nonaktif</option></select></label>
-          <label class="space-y-1 sm:col-span-2 lg:col-span-4"><span>Alamat</span><input id="st-addr" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm">+ Tambah Karyawan &amp; Pengguna</button>
-        </form>
-      </div>
-      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h4 class="text-sm font-bold text-slate-800">Daftar Pengguna &amp; Karyawan (${state.staff.length})</h4>
-          <input type="search" oninput="filterTableRows(this,'tbl-petugas')" placeholder="🔍 Cari nama, NIK, role, shift..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none"/>
-        </div>
-        <table id="tbl-petugas" class="w-full text-xs">
-          <thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / Nama</th><th class="p-2.5 text-left">Role &amp; Shift</th><th class="p-2.5 text-left">WhatsApp / Username</th><th class="p-2.5 text-center">Akses Login</th><th class="p-2.5 text-right">Aksi</th></tr></thead>
-          <tbody class="divide-y">
-            ${state.staff.map(s => `<tr>
-              <td class="p-2.5 font-bold">${s.name}<div class="text-slate-500 font-normal">${s.id}${s.nik ? ' • NIK: ' + s.nik : ''}</div></td>
-              <td class="p-2.5"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[10px]">${s.role}</span> • ${s.shift}</td>
-              <td class="p-2.5">${s.whatsapp || '-'}<div class="text-[11px] text-slate-500">@${s.username || '-'}</div></td>
-              <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.hasLogin !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${s.hasLogin !== false ? 'Aktif' : 'Nonaktif'}</span></td>
-              <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
-                <button onclick="viewStaff('${s.id}')" title="Lihat Detail" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>
-                <button onclick="editStaffModal('${s.id}')" title="Edit" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800">✏️</button>
-                <button onclick="confirmDelete('staff','${s.id}')" title="Hapus" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>
-              </td>
-            </tr>`).join('') || `<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada data karyawan.</td></tr>`}
-          </tbody>
-        </table>
-      </div>`;
-  }
-
-  mc.innerHTML = `
-    <div class="animate-in space-y-4">
-      <div class="flex flex-wrap gap-2">
-        ${tabBtn('cluster', 'Cluster', '🏘️')}
-        ${tabBtn('buyer', 'Pembeli Anorganik', '♻️')}
-        ${tabBtn('tpa', 'TPA & Armada', '🚛')}
-        ${tabBtn('staff', 'Karyawan & Pengguna', '👥')}
-      </div>
-      ${contentHtml}
-    </div>`;
-}
-
-function addMasterCluster(e) {
-  e.preventDefault();
-  const id = `CLS-${Date.now().toString().slice(-4)}`;
-  const name = document.getElementById('mc-name').value.trim();
-  const pic = document.getElementById('mc-pic').value.trim();
-  const whatsapp = document.getElementById('mc-wa').value.trim();
-  const schedule = document.getElementById('mc-sch').value.trim();
-  state.masterClusters.push({ id, name, pic, whatsapp, schedule });
-  if (!state.wasteSources.includes(name)) state.wasteSources.push(name);
-  addAuditLog('ADD_MASTER_CLUSTER', `${name} (${pic})`);
-  saveState(); toast(`Cluster "${name}" ditambahkan`); renderCurrentTab();
-}
-function viewMasterCluster(id) {
-  const c = state.masterClusters.find(x => x.id === id);
-  if (!c) return;
-  openModal(`
-    <h3 class="text-base font-bold text-slate-800">Detail Cluster ${c.id}</h3>
-    <div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-      <div>Nama Cluster: <b>${c.name}</b></div>
-      <div>PIC / Pengurus RT: <b>${c.pic || '-'}</b></div>
-      <div>No. WhatsApp: <b>${c.whatsapp || '-'}</b></div>
-      <div>Jadwal Angkut: <b>${c.schedule || '-'}</b></div>
-    </div>
-    <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
-}
-function editMasterClusterModal(id) {
-  const c = state.masterClusters.find(x => x.id === id);
-  if (!c) return;
-  openModal(`
-    <h3 class="text-base font-bold text-slate-800">Edit Cluster ${c.id}</h3>
-    <form onsubmit="saveEditMasterCluster(event,'${c.id}')" class="space-y-3 text-xs">
-      <label class="block font-semibold">Nama Cluster<input id="emc-name" value="${c.name}" required class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
-      <label class="block font-semibold">PIC / Pengurus RT<input id="emc-pic" value="${c.pic||''}" class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
-      <label class="block font-semibold">No. WhatsApp<input id="emc-wa" value="${c.whatsapp||''}" class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
-      <label class="block font-semibold">Jadwal Angkut<input id="emc-sch" value="${c.schedule||''}" class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
-      <div class="flex gap-2">
-        <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 font-semibold">Batal</button>
-        <button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-800 text-white font-semibold">Simpan</button>
-      </div>
-    </form>`);
-}
-function saveEditMasterCluster(e, id) {
-  e.preventDefault();
-  const c = state.masterClusters.find(x => x.id === id);
-  if (!c) return;
-  c.name = document.getElementById('emc-name').value.trim();
-  c.pic = document.getElementById('emc-pic').value.trim();
-  c.whatsapp = document.getElementById('emc-wa').value.trim();
-  c.schedule = document.getElementById('emc-sch').value.trim();
-  addAuditLog('EDIT_MASTER_CLUSTER', `${id} (${c.name})`);
-  saveState(); closeModal(); toast(`Cluster ${c.name} diperbarui`); renderCurrentTab();
-}
-
-function addMasterBuyer(e) {
-  e.preventDefault();
-  const id = `BYR-${Date.now().toString().slice(-4)}`;
-  const name = document.getElementById('mb-name').value.trim();
-  const whatsapp = document.getElementById('mb-wa').value.trim();
-  const address = document.getElementById('mb-addr').value.trim();
-  state.masterBuyers.push({ id, name, whatsapp, address });
-  addAuditLog('ADD_MASTER_BUYER', name);
-  saveState(); toast(`Pembeli "${name}" ditambahkan`); renderCurrentTab();
-}
-function viewMasterBuyer(id) {
-  const b = state.masterBuyers.find(x => x.id === id);
-  if (!b) return;
-  openModal(`
-    <h3 class="text-base font-bold text-slate-800">Detail Pembeli ${b.id}</h3>
-    <div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-      <div>Nama Pembeli / Pengepul: <b>${b.name}</b></div>
-      <div>No. WhatsApp: <b>${b.whatsapp || '-'}</b></div>
-      <div>Alamat / Keterangan: <b>${b.address || '-'}</b></div>
-    </div>
-    <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
-}
-function editMasterBuyerModal(id) {
-  const b = state.masterBuyers.find(x => x.id === id);
-  if (!b) return;
-  openModal(`
-    <h3 class="text-base font-bold text-slate-800">Edit Pembeli ${b.id}</h3>
-    <form onsubmit="saveEditMasterBuyer(event,'${b.id}')" class="space-y-3 text-xs">
-      <label class="block font-semibold">Nama Pembeli / Pengepul<input id="emb-name" value="${b.name}" required class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
-      <label class="block font-semibold">No. WhatsApp<input id="emb-wa" value="${b.whatsapp||''}" class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
-      <label class="block font-semibold">Alamat / Keterangan<input id="emb-addr" value="${b.address||''}" class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
-      <div class="flex gap-2">
-        <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 font-semibold">Batal</button>
-        <button type="submit" class="flex-1 py-2 rounded-xl bg-sky-700 text-white font-semibold">Simpan</button>
-      </div>
-    </form>`);
-}
-function saveEditMasterBuyer(e, id) {
-  e.preventDefault();
-  const b = state.masterBuyers.find(x => x.id === id);
-  if (!b) return;
-  b.name = document.getElementById('emb-name').value.trim();
-  b.whatsapp = document.getElementById('emb-wa').value.trim();
-  b.address = document.getElementById('emb-addr').value.trim();
-  addAuditLog('EDIT_MASTER_BUYER', `${id} (${b.name})`);
-  saveState(); closeModal(); toast(`Pembeli ${b.name} diperbarui`); renderCurrentTab();
-}
-
-function addMasterTpa(e) {
-  e.preventDefault();
-  const id = `TPA-${Date.now().toString().slice(-4)}`;
-  const destination = document.getElementById('mt-dest').value.trim();
-  const vehicle = document.getElementById('mt-veh').value.trim();
-  const driver = document.getElementById('mt-drv').value.trim();
-  const defaultRetribusi = +document.getElementById('mt-ret').value || 0;
-  state.masterTpa.push({ id, destination, vehicle, driver, defaultRetribusi });
-  addAuditLog('ADD_MASTER_TPA', `${destination} (${vehicle})`);
-  saveState(); toast(`Armada ${vehicle} ditambahkan`); renderCurrentTab();
-}
-function viewMasterTpa(id) {
-  const t = state.masterTpa.find(x => x.id === id);
-  if (!t) return;
-  openModal(`
-    <h3 class="text-base font-bold text-slate-800">Detail TPA & Armada ${t.id}</h3>
-    <div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-      <div>TPA Tujuan: <b>${t.destination}</b></div>
-      <div>No. Polisi Armada: <b>${t.vehicle}</b></div>
-      <div>Driver Default: <b>${t.driver}</b></div>
-      <div>Tarif Retribusi Standar: <b>${fmtRp(t.defaultRetribusi || 0)}</b></div>
-    </div>
-    <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
-}
-function editMasterTpaModal(id) {
-  const t = state.masterTpa.find(x => x.id === id);
-  if (!t) return;
-  openModal(`
-    <h3 class="text-base font-bold text-slate-800">Edit TPA & Armada ${t.id}</h3>
-    <form onsubmit="saveEditMasterTpa(event,'${t.id}')" class="space-y-3 text-xs">
-      <label class="block font-semibold">Nama TPA Tujuan<input id="emt-dest" value="${t.destination}" required class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
-      <label class="block font-semibold">No. Polisi Armada<input id="emt-veh" value="${t.vehicle}" required class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
-      <label class="block font-semibold">Driver Default<input id="emt-drv" value="${t.driver}" required class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
-      <label class="block font-semibold">Tarif Retribusi (Rp)<input id="emt-ret" type="number" min="0" value="${t.defaultRetribusi||0}" class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
-      <div class="flex gap-2">
-        <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 font-semibold">Batal</button>
-        <button type="submit" class="flex-1 py-2 rounded-xl bg-amber-600 text-white font-semibold">Simpan</button>
-      </div>
-    </form>`);
-}
-function saveEditMasterTpa(e, id) {
-  e.preventDefault();
-  const t = state.masterTpa.find(x => x.id === id);
-  if (!t) return;
-  t.destination = document.getElementById('emt-dest').value.trim();
-  t.vehicle = document.getElementById('emt-veh').value.trim();
-  t.driver = document.getElementById('emt-drv').value.trim();
-  t.defaultRetribusi = +document.getElementById('emt-ret').value || 0;
-  addAuditLog('EDIT_MASTER_TPA', `${id} (${t.vehicle})`);
-  saveState(); closeModal(); toast(`Armada ${t.vehicle} diperbarui`); renderCurrentTab();
-}
-
-function addStaff(e) {
-  e.preventDefault();
-  const id = `STF-${Date.now().toString().slice(-4)}`;
-  const name = document.getElementById('st-name').value.trim();
-  const nik = document.getElementById('st-nik').value.trim();
-  const role = document.getElementById('st-role').value;
-  const shift = document.getElementById('st-shift').value;
-  const whatsapp = document.getElementById('st-wa').value.trim();
-  const username = document.getElementById('st-user').value.trim() || name.toLowerCase().replace(/\s+/g, '.');
-  const password = document.getElementById('st-pass').value.trim() || '123456';
-  const hasLogin = document.getElementById('st-login').value === '1';
-  const address = document.getElementById('st-addr').value.trim();
-  state.staff.push({ id, name, nik, role, shift, whatsapp, address, username, password, hasLogin });
-  addAuditLog('ADD_STAFF', `${name} (${role})`);
-  saveState(); toast(`${name} ditambahkan (User: @${username})`); renderCurrentTab();
-}
-function viewStaff(id) {
-  const s = state.staff.find(x => x.id === id);
-  if (!s) return;
-  openModal(`
-    <h3 class="text-base font-bold text-slate-800">Detail Karyawan ${s.id}</h3>
-    <div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-      <div>Nama Lengkap: <b>${s.name}</b></div>
-      <div>NIK / ID Karyawan: <b>${s.nik || '-'}</b></div>
-      <div>Role: <b>${s.role}</b> • Shift: <b>${s.shift}</b></div>
-      <div>No. WhatsApp: <b>${s.whatsapp || '-'}</b></div>
-      <div>Username: <b>@${s.username || '-'}</b> • Password: <b>${s.password || '-'}</b></div>
-      <div>Akses Login: <b>${s.hasLogin !== false ? 'Aktif' : 'Nonaktif'}</b></div>
-      <div>Alamat: <b>${s.address || '-'}</b></div>
-    </div>
-    <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
-}
-function editStaffModal(id) {
-  const s = state.staff.find(x => x.id === id);
-  if (!s) return;
-  openModal(`
-    <h3 class="text-base font-bold text-slate-800">Edit Karyawan ${s.id}</h3>
-    <form onsubmit="saveEditStaff(event,'${s.id}')" class="space-y-2.5 text-xs">
-      <div class="grid grid-cols-2 gap-2">
-        <label class="font-semibold">Nama Lengkap<input id="est-name" value="${s.name}" required class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
-        <label class="font-semibold">NIK<input id="est-nik" value="${s.nik||''}" class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
-        <label class="font-semibold">Role<select id="est-role" class="w-full mt-1 px-2.5 py-2 border rounded-xl bg-white font-normal">
-          ${['OPERATOR','SUPERVISOR','MANAGEMENT','ADMIN'].map(r=>`<option ${s.role===r?'selected':''}>${r}</option>`).join('')}
-        </select></label>
-        <label class="font-semibold">Shift<select id="est-shift" class="w-full mt-1 px-2.5 py-2 border rounded-xl bg-white font-normal">
-          ${['Pagi','Siang','Full'].map(sh=>`<option ${s.shift===sh?'selected':''}>${sh}</option>`).join('')}
-        </select></label>
-        <label class="font-semibold">WhatsApp<input id="est-wa" value="${s.whatsapp||''}" class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
-        <label class="font-semibold">Username<input id="est-user" value="${s.username||''}" class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
-        <label class="font-semibold col-span-2">Password Login<input id="est-pass" type="text" value="${s.password||''}" placeholder="Masukkan password baru" class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
-      </div>
-      <label class="block font-semibold">Akses Login<select id="est-login" class="w-full mt-1 px-2.5 py-2 border rounded-xl bg-white font-normal">
-        <option value="1" ${s.hasLogin!==false?'selected':''}>Aktif (Bisa Login)</option>
-        <option value="0" ${s.hasLogin===false?'selected':''}>Nonaktif</option>
-      </select></label>
-      <label class="block font-semibold">Alamat<input id="est-addr" value="${s.address||''}" class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
-      <div class="flex gap-2 pt-1">
-        <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 font-semibold">Batal</button>
-        <button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-800 text-white font-semibold">Simpan</button>
-      </div>
-    </form>`);
-}
-function saveEditStaff(e, id) {
-  e.preventDefault();
-  const s = state.staff.find(x => x.id === id);
-  if (!s) return;
-  s.name = document.getElementById('est-name').value.trim();
-  s.nik = document.getElementById('est-nik').value.trim();
-  s.role = document.getElementById('est-role').value;
-  s.shift = document.getElementById('est-shift').value;
-  s.whatsapp = document.getElementById('est-wa').value.trim();
-  s.username = document.getElementById('est-user').value.trim();
-  s.password = document.getElementById('est-pass').value.trim();
-  s.hasLogin = document.getElementById('est-login').value === '1';
-  s.address = document.getElementById('est-addr').value.trim();
-  addAuditLog('EDIT_STAFF', `${id} (${s.name})`);
-  saveState(); closeModal(); toast(`Data ${s.name} diperbarui`); renderCurrentTab();
-}
-
-/* ==================== CETAK STRUK THERMAL & EKSPOR ==================== */
+function saveSettings() { state.settings.brandName = document.getElementById('set-brand').value; state.settings.facilityName = document.getElementById('set-fac').value; state.settings.tagline = document.getElementById('set-tag').value; saveState(); applyBrandSettings(); toast('Pengaturan tersimpan'); }
+function exportJsonBackup() { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `twms-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); toast('Backup JSON diunduh'); }
+function confirmResetDemoData() { openModal(`<h3 class="text-base font-bold">Reset ke Data Contoh?</h3><div class="flex gap-2 pt-2"><button onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-xs">Batal</button><button onclick="doResetDemoData()" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Ya, Reset</button></div>`); }
+function doResetDemoData() { state = structuredClone(DEFAULT_STATE); saveState(); applyBrandSettings(); closeModal(); renderCurrentTab(); toast('Data direset'); }
+function confirmDelete(collection, id) { openModal(`<h3 class="text-base font-bold">Hapus Data (${id})?</h3><div class="flex gap-2 pt-2"><button onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-xs">Batal</button><button onclick="doDeleteItem('${collection}','${id}')" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Hapus</button></div>`); }
+function doDeleteItem(collection, id) { if (Array.isArray(state[collection])) { state[collection] = state[collection].filter(item => item.id !== id); addAuditLog('DELETE', `${collection}: ${id}`); saveState(); } closeModal(); toast(`Data ${id} dihapus`); renderCurrentTab(); }
 function openThermalModal(type, id) {
-  const rec = type === 'residue' ? state.residueShipments.find(x => x.id === id) : state.stockOut.find(x => x.id === id);
+  const rec = type === 'residue'
+    ? state.residueShipments.find(x => x.id === id)
+    : state.stockOut.find(x => x.id === id);
   if (!rec) return toast('Data tidak ditemukan');
+
   const title = type === 'residue' ? 'SURAT JALAN RITASI TPA' : 'STRUK PENJUALAN ANORGANIK';
-  const bodyRows = type === 'residue'
-    ? `<div>Armada: <b>${rec.vehicle}</b></div><div>Driver: <b>${rec.driver}</b></div><div>Tujuan: <b>${rec.destination}</b></div><div>Berat: <b>${fmt(rec.weightKg)} kg</b></div>`
-    : `<div>Kategori: <b>${rec.category}</b></div><div>Pengepul: <b>${rec.buyer || '-'}</b></div><div>Berat: <b>${fmt(rec.qty)} kg</b></div><div>Total: <b>${fmtRp(rec.totalPrice || 0)}</b></div>`;
+  const detailsHtml = type === 'residue'
+    ? `
+      <div>Armada: <b>${rec.vehicle}</b></div>
+      <div>Driver: <b>${rec.driver}</b></div>
+      <div>Tujuan: <b>${rec.destination}</b></div>
+      <div>Berat: <b>${fmt(rec.weightKg)} kg</b></div>
+      <div>Total Biaya: <b>${fmtRp((Number(rec.costRetribusi||0)+Number(rec.costBbm||0)+Number(rec.costSewa||0)))}</b></div>`
+    : `
+      <div>Kategori: <b>${rec.category}</b></div>
+      <div>Pengepul: <b>${rec.buyer || '-'}</b></div>
+      <div>Berat: <b>${fmt(rec.qty)} kg</b></div>
+      <div>Harga/kg: <b>${fmtRp(rec.unitPrice || 0)}</b></div>
+      <div>Total: <b>${fmtRp(rec.totalPrice || (Number(rec.qty)*Number(rec.unitPrice||0)))}</b></div>
+      <div>Pembayaran: <b>${rec.paymentStatus || 'LUNAS'}</b></div>`;
+
   openModal(`
     <div id="thermal-print-area" class="font-mono text-xs text-slate-900 space-y-2 p-2">
       <div class="text-center space-y-1 border-b border-dashed border-slate-400 pb-2">
@@ -2565,10 +1595,10 @@ function openThermalModal(type, id) {
         <div>${state.settings.facilityName}</div>
         <div class="font-bold pt-1">${title}</div>
       </div>
-      <div class="space-y-1 border-b border-dashed border-slate-400 pb-2">
+      <div class="space-y-1 border-b border-dashed border-slate-400 pb-2 text-left">
         <div>ID: <b>${rec.id}</b></div>
         <div>Tgl: <b>${rec.date}</b> • Status: <b>${rec.status || 'OPEN'}</b></div>
-        ${bodyRows}
+        ${detailsHtml}
       </div>
       <div class="text-center text-[10px] pt-1">Terima kasih • TWMS Tallasa City</div>
     </div>
@@ -2577,24 +1607,9 @@ function openThermalModal(type, id) {
       <button onclick="window.print()" class="flex-1 py-2 rounded-xl bg-sky-700 text-white text-xs font-bold">🖨 Cetak Struk</button>
     </div>`);
 }
-function exportCsv() {
-  const verified = state.intakes.filter(i => ['VERIFIED', 'LOCKED'].includes(i.status));
-  const lines = ['ID,Tanggal,Sumber,Organik,Plastik,Kertas,Logam,Kaca,Residu,Total,Status'];
-  verified.forEach(i => lines.push([i.id, i.date, `"${i.source}"`, i.organik, i.plastik, i.kertas, i.logam, i.kaca, i.residu, i.total, i.status].join(',')));
-  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `twms-laporan-${new Date().toISOString().slice(0,10)}.csv`; a.click();
-  toast('File CSV berhasil diunduh');
-}
-function exportExcel() {
-  const verified = state.intakes.filter(i => ['VERIFIED', 'LOCKED'].includes(i.status));
-  const rows = verified.map(i => `<tr><td>${i.id}</td><td>${i.date}</td><td>${i.source}</td><td>${i.organik}</td><td>${i.plastik+i.kertas+i.logam+i.kaca}</td><td>${i.residu}</td><td>${i.total}</td><td>${i.status}</td></tr>`).join('');
-  const html = `<table border="1"><tr><th>ID</th><th>Tanggal</th><th>Sumber</th><th>Organik</th><th>Anorganik</th><th>Residu</th><th>Total</th><th>Status</th></tr>${rows}</table>`;
-  const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `twms-laporan-${new Date().toISOString().slice(0,10)}.xls`; a.click();
-  toast('File Excel (.xls) berhasil diunduh');
-}
+function exportCsv() { const verified = state.intakes.filter(i => ['VERIFIED','LOCKED'].includes(i.status)); const lines = ['ID,Tanggal,Sumber,Organik,Plastik,Kertas,Logam,Kaca,Residu,Total,Status']; verified.forEach(i => lines.push([i.id,i.date,`"${i.source}"`,i.organik,i.plastik,i.kertas,i.logam,i.kaca,i.residu,i.total,i.status].join(','))); const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `twms-laporan.csv`; a.click(); toast('CSV diunduh'); }
+function exportExcel() { const verified = state.intakes.filter(i => ['VERIFIED','LOCKED'].includes(i.status)); const rows = verified.map(i => `<tr><td>${i.id}</td><td>${i.date}</td><td>${i.source}</td><td>${i.organik}</td><td>${i.plastik+i.kertas+i.logam+i.kaca}</td><td>${i.residu}</td><td>${i.total}</td><td>${i.status}</td></tr>`).join(''); const blob = new Blob([`<table border="1"><tr><th>ID</th><th>Tanggal</th><th>Sumber</th><th>Organik</th><th>Anorganik</th><th>Residu</th><th>Total</th><th>Status</th></tr>${rows}</table>`], { type: 'application/vnd.ms-excel' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `twms-laporan.xls`; a.click(); toast('Excel diunduh'); }
 
-/* ==================== INIT ==================== */
 window.onload = () => {
   applyBrandSettings();
   renderPublicPortal();
