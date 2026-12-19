@@ -321,7 +321,7 @@ const NAV_ITEMS = [
   { id: 'anorganik', label: 'Stok Anorganik', icon: '♻️', roles: ['ADMIN','SUPERVISOR','OPERATOR','MANAGEMENT'] },
   { id: 'residu', label: 'Residu & Ritasi TPA', icon: '🚛', roles: ['ADMIN','SUPERVISOR','OPERATOR','MANAGEMENT'] },
   { id: 'kendala', label: 'Kendala & K3', icon: '🦺', roles: ['ADMIN','SUPERVISOR','OPERATOR','MANAGEMENT'] },
-  { id: 'petugas', label: 'Data Pengguna & Karyawan', icon: '👥', roles: ['ADMIN'] },
+  { id: 'master', label: 'Master Data', icon: '🗂️', roles: ['ADMIN'] },
   { id: 'laporan', label: 'Laporan & Kontrak', icon: '📑', roles: ['ADMIN','SUPERVISOR','MANAGEMENT'] },
   { id: 'audit', label: 'Audit Log Sistem', icon: '🛡️', roles: ['ADMIN'] },
   { id: 'pengaturan', label: 'Pengaturan Aplikasi', icon: '⚙️', roles: ['ADMIN'] },
@@ -339,6 +339,19 @@ const DEFAULT_STATE = {
     defaultLogoUrl: 'https://tallasacity.com/img/logo-lg.png'
   },
   wasteSources: [...WASTE_SOURCES],
+  masterClusters: WASTE_SOURCES.map((name, i) => ({
+    id: `CLS-${String(i+1).padStart(2,'0')}`,
+    name,
+    pic: i === 0 ? 'Bpk. Hendra (RT 01)' : '-',
+    whatsapp: '-',
+    schedule: 'Setiap Hari (07:00)'
+  })),
+  masterBuyers: [
+    { id: 'BYR-01', name: 'Bank Sampah Induk', whatsapp: '081244556677', address: 'Makassar' }
+  ],
+  masterTpa: [
+    { id: 'TPA-01', destination: 'TPA Tamangapa', vehicle: 'DD 8123 XY', driver: 'Budi', defaultRetribusi: 50000 }
+  ],
   inorganicCategories: ['Plastik', 'Kertas', 'Logam', 'Kaca'],
   intakes: [
     { id: 'IN-20261218-01', date: '2026-12-18', source: 'Cluster Akasia', organik: 140, plastik: 25, kertas: 15, logam: 5, kaca: 5, residu: 30, total: 220, status: 'VERIFIED', operator: 'OPERATOR', supervisor: 'SUPERVISOR', note: 'Timbangan pagi', photoDataUrl: '' },
@@ -357,8 +370,8 @@ const DEFAULT_STATE = {
     { id: 'K3-100201', date: '2026-12-17', category: 'APD', location: 'Area Pemilahan', description: 'Stok sarung tangan karet menipis', pic: 'Supervisor YPN', status: 'OPEN' }
   ],
   staff: [
-    { id: 'STF-0001', name: 'Andi Rahmat', role: 'OPERATOR', shift: 'Pagi', whatsapp: '081234567890', username: 'andi', hasLogin: true },
-    { id: 'STF-0002', name: 'Siti Aminah', role: 'SUPERVISOR', shift: 'Full', whatsapp: '081298765432', username: 'siti', hasLogin: true }
+    { id: 'STF-0001', name: 'Andi Rahmat', role: 'OPERATOR', shift: 'Pagi', whatsapp: '081234567890', username: 'andi', password: 'password123', hasLogin: true },
+    { id: 'STF-0002', name: 'Siti Aminah', role: 'SUPERVISOR', shift: 'Full', whatsapp: '081298765432', username: 'siti', password: 'password123', hasLogin: true }
   ],
   auditLogs: [
     { time: new Date().toLocaleString('id-ID'), role: 'SYSTEM', action: 'INIT', detail: 'Inisialisasi data awal TWMS' }
@@ -517,17 +530,40 @@ function renderNav() {
   const bn = document.getElementById('mobile-bottom-nav-items');
   if (bn) {
     const shortcuts = [
-      { id: 'dashboard', label: 'Home', icon: '📊' },
-      { id: 'operasional', label: 'Harian', icon: '⚖️' },
-      { id: 'organik', label: 'Organik', icon: '🪱' },
-      { id: 'residu', label: 'Residu', icon: '🚛' },
+      {
+        id: 'dashboard',
+        label: 'Home',
+        svg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5"/></svg>`
+      },
+      {
+        id: 'operasional',
+        label: 'Harian',
+        svg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>`
+      },
+      {
+        id: 'organik',
+        label: 'Organik',
+        svg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21c0-6 4-10 9-11-1 5-4 9-9 11zm0 0C12 15 8 11 3 10c1 5 4 9 9 11zm0 0V7"/></svg>`
+      },
+      {
+        id: 'residu',
+        label: 'Residu',
+        svg: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="18" r="1.75"/><circle cx="17.5" cy="18" r="1.75"/></svg>`
+      }
     ];
-    bn.innerHTML = shortcuts.map(s => `
-      <button onclick="switchTab('${s.id}')" class="flex flex-col items-center justify-center text-[10px] font-semibold ${currentTab === s.id ? 'text-emerald-800' : 'text-slate-500'}">
-        <span class="text-lg">${s.icon}</span><span>${s.label}</span>
-      </button>`).join('') + `
-      <button onclick="toggleMobileDrawer(true)" class="flex flex-col items-center justify-center text-[10px] font-semibold text-slate-500">
-        <span class="text-lg">☰</span><span>Menu</span>
+    bn.innerHTML = shortcuts.map(s => {
+      const active = currentTab === s.id;
+      return `
+      <button onclick="switchTab('${s.id}')" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${active ? 'text-emerald-800' : 'text-slate-400 hover:text-slate-600'}">
+        <span class="px-3 py-1 rounded-full transition ${active ? 'bg-emerald-100 text-emerald-800' : 'bg-transparent'}">${s.svg}</span>
+        <span>${s.label}</span>
+      </button>`;
+    }).join('') + `
+      <button onclick="toggleMobileDrawer(true)" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-400 hover:text-slate-600 transition">
+        <span class="px-3 py-1 rounded-full">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </span>
+        <span>Menu</span>
       </button>`;
   }
 }
@@ -543,7 +579,7 @@ function renderCurrentTab() {
   if (currentTab === 'anorganik') return renderAnorganik(mc);
   if (currentTab === 'residu') return renderResidu(mc);
   if (currentTab === 'kendala') return renderKendala(mc);
-  if (currentTab === 'petugas') return renderPetugas(mc);
+  if (currentTab === 'master') return renderMasterData(mc);
   if (currentTab === 'laporan') return renderLaporan(mc);
   if (currentTab === 'audit') return renderAuditLog(mc);
   if (currentTab === 'pengaturan') return renderPengaturan(mc);
@@ -988,7 +1024,10 @@ function renderAnorganik(mc) {
           </label>
           <label class="space-y-1">
             <span>Pengepul / Tujuan / Alasan</span>
-            <input id="so-buyer" placeholder="Contoh: Bank Sampah Induk / Opname" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
+            <input id="so-buyer" list="master-buyers-list" placeholder="Pilih atau ketik pengepul..." required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
+            <datalist id="master-buyers-list">
+              ${(state.masterBuyers || []).map(b => `<option value="${b.name}"></option>`).join('')}
+            </datalist>
           </label>
           <label class="space-y-1 sm:col-span-2 lg:col-span-3">
             <span>Catatan Tambahan</span>
@@ -1338,7 +1377,7 @@ function renderOperasional(mc) {
           <label class="space-y-1">
             <span>Sumber / Cluster</span>
             <select id="in-source" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
-              ${WASTE_SOURCES.map(s => `<option value="${s}">${s}</option>`).join('')}
+              ${((state.masterClusters && state.masterClusters.length) ? state.masterClusters.map(c => c.name) : (state.wasteSources || WASTE_SOURCES)).map(s => `<option value="${s}">${s}</option>`).join('')}
             </select>
           </label>
           <label class="space-y-1">
@@ -1689,8 +1728,8 @@ function renderResidu(mc) {
       ${canEdit() ? `<form onsubmit="addResidue(event)" class="bg-white p-4 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-semibold text-slate-700">
         <label class="space-y-1"><span>Tanggal Ritasi</span><input type="date" id="rs-date" value="${new Date().toISOString().slice(0,10)}" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
         <label class="space-y-1"><span>Berat Residu (kg)</span><input id="rs-kg" type="number" min="1" placeholder="Berat (kg)" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-        <label class="space-y-1"><span>No. Polisi Armada</span><input id="rs-veh" placeholder="Contoh: DD 8123 XY" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-        <label class="space-y-1"><span>Nama Driver</span><input id="rs-drv" placeholder="Nama Driver" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+        <label class="space-y-1"><span>No. Polisi Armada</span><input id="rs-veh" list="master-veh-list" placeholder="Contoh: DD 8123 XY" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/><datalist id="master-veh-list">${(state.masterTpa||[]).map(t=>`<option value="${t.vehicle}">${t.destination} • ${t.driver}</option>`).join('')}</datalist></label>
+        <label class="space-y-1"><span>Nama Driver</span><input id="rs-drv" list="master-drv-list" placeholder="Nama Driver" required class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/><datalist id="master-drv-list">${(state.masterTpa||[]).map(t=>`<option value="${t.driver}"></option>`).join('')}</datalist></label>
         <label class="space-y-1"><span>Biaya Retribusi TPA (Rp)</span><input id="rs-retribusi" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
         <label class="space-y-1"><span>Biaya BBM (Rp)</span><input id="rs-bbm" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
         <label class="space-y-1"><span>Sewa Armada (Rp)</span><input id="rs-sewa" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
@@ -2026,45 +2065,29 @@ function renderPengaturan(mc) {
             <input id="set-tag" value="${s.tagline}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal focus:ring-2 focus:ring-emerald-600 outline-none"/>
           </label>
         </div>
-        <button type="button" onclick="saveSettings()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm transition">
-          💾 Simpan Identitas
-        </button>
-      </div>
-
-      <!-- Manajemen Data & Cadangan -->
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-        <div>
-          <h3 class="text-base font-extrabold text-slate-800">Kelola Daftar Cluster / Sumber Sampah</h3>
-          <p class="text-xs text-slate-500">Tambahkan atau hapus cluster/rute baru agar langsung muncul di form Input Timbang Harian.</p>
-        </div>
-        <form onsubmit="addWasteSource(event)" class="flex flex-wrap gap-2">
-          <input id="new-cluster-name" placeholder="Contoh: Cluster Ebony, Area Ruko Utama" required class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none"/>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold transition">+ Tambah Cluster</button>
-        </form>
-        <div class="flex flex-wrap gap-2">
-          ${(state.wasteSources || WASTE_SOURCES).map((c, idx) => `
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
-              <span>${c}</span>
-              <button type="button" onclick="removeWasteSource(${idx})" title="Hapus ${c}" class="text-rose-500 hover:text-rose-700 font-bold leading-none">✕</button>
-            </span>`).join('')}
-        </div>
-      </div>
-
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-        <div>
-          <h3 class="text-base font-extrabold text-slate-800">Manajemen Data, Backup & Restore</h3>
-          <p class="text-xs text-slate-500">Kelola cadangan data lokal aplikasi untuk keperluan audit atau pemindahan perangkat.</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-bold">
-          <button type="button" onclick="exportJsonBackup()" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white transition">
-            ↓ Download Backup (.json)
+        <div class="pt-1">
+          <button type="button" onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            💾 Simpan Pengaturan
           </button>
-          <label class="cursor-pointer py-3 px-4 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-center transition">
-            ↑ Restore Backup (.json)
-            <input type="file" accept="application/json" onchange="restoreJsonBackup(event)" class="hidden"/>
+        </div>
+      </div>
+
+      <!-- Manajemen Data & Cadangan Sistem -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-800">Cadangan Data & Pemulihan Sistem</h3>
+          <p class="text-xs text-slate-500">Kelola cadangan lokal aplikasi dalam format JSON.</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" onclick="exportJsonBackup()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+            ↓ Backup Data (JSON)
+          </button>
+          <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition">
+            ↑ Restore Data (JSON)
+            <input type="file" accept="application/json,.json" onchange="importJsonBackup(event)" class="hidden"/>
           </label>
-          <button type="button" onclick="confirmResetAppData()" class="py-3 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
-            ⚠ Reset Data Contoh
+          <button type="button" onclick="confirmResetDemoData()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+            ↺ Reset ke Data Contoh
           </button>
         </div>
       </div>
@@ -2077,138 +2100,453 @@ function exportJsonBackup() {
   a.href = URL.createObjectURL(blob);
   a.download = `twms-backup-${new Date().toISOString().slice(0,10)}.json`;
   a.click();
-  URL.revokeObjectURL(a.href);
-  addAuditLog('BACKUP_JSON', 'Mengunduh backup data aplikasi');
+  addAuditLog('BACKUP_JSON', 'Admin mengunduh backup data JSON');
   toast('File backup JSON berhasil diunduh');
 }
-
-function restoreJsonBackup(e) {
+function importJsonBackup(e) {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = ev => {
     try {
       const parsed = JSON.parse(ev.target.result);
-      if (!parsed || !parsed.settings || !Array.isArray(parsed.intakes)) {
-        return toast('Format file backup JSON tidak valid');
-      }
       state = { ...structuredClone(DEFAULT_STATE), ...parsed };
       saveState();
       applyBrandSettings();
-      addAuditLog('RESTORE_JSON', `Restore dari file ${file.name}`);
-      toast('Data berhasil dipulihkan dari backup!');
       renderCurrentTab();
+      toast('Data berhasil dipulihkan dari backup JSON!');
     } catch {
-      toast('Gagal membaca file JSON');
+      toast('File JSON tidak valid.');
     }
   };
   reader.readAsText(file);
 }
-
-function confirmResetAppData() {
+function confirmResetDemoData() {
   openModal(`
-    <h3 class="font-bold text-sm text-rose-700">Reset Semua Data ke Default?</h3>
-    <p class="text-xs text-slate-600">Seluruh transaksi, stok, dan pengaturan lokal akan dikembalikan ke data contoh awal. Pastikan Anda sudah mengunduh <b>Backup JSON</b> terlebih dahulu.</p>
-    <div class="flex gap-2">
-      <button onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-xs font-semibold">Batal</button>
-      <button onclick="executeResetAppData()" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Ya, Reset Data</button>
+    <h3 class="text-base font-bold text-slate-800">Reset ke Data Contoh?</h3>
+    <p class="text-xs text-slate-600">Seluruh data saat ini akan dikembalikan ke data awal contoh TWMS.</p>
+    <div class="flex gap-2 pt-2">
+      <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 text-xs font-semibold">Batal</button>
+      <button type="button" onclick="doResetDemoData()" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Ya, Reset Data</button>
     </div>`);
 }
-
-function executeResetAppData() {
+function doResetDemoData() {
   state = structuredClone(DEFAULT_STATE);
   saveState();
   applyBrandSettings();
   closeModal();
-  toast('Data aplikasi dikembalikan ke default');
   renderCurrentTab();
+  toast('Data berhasil direset ke contoh awal');
 }
-
-function addWasteSource(e) {
-  e.preventDefault();
-  const input = document.getElementById('new-cluster-name');
-  const name = (input.value || '').trim();
-  if (!name) return;
-  if (!Array.isArray(state.wasteSources)) state.wasteSources = [...WASTE_SOURCES];
-  if (state.wasteSources.some(c => c.toLowerCase() === name.toLowerCase())) {
-    return toast(`Cluster "${name}" sudah ada`);
-  }
-  state.wasteSources.push(name);
-  addAuditLog('ADD_CLUSTER', `Tambah cluster: ${name}`);
-  saveState();
-  toast(`Cluster "${name}" berhasil ditambahkan`);
-  renderCurrentTab();
-}
-
-function removeWasteSource(idx) {
-  if (!Array.isArray(state.wasteSources)) state.wasteSources = [...WASTE_SOURCES];
-  if (state.wasteSources.length <= 1) return toast('Minimal harus tersisa 1 cluster');
-  const removed = state.wasteSources.splice(idx, 1)[0];
-  addAuditLog('REMOVE_CLUSTER', `Hapus cluster: ${removed}`);
-  saveState();
-  toast(`Cluster "${removed}" dihapus`);
-  renderCurrentTab();
-}
-
-/* ==================== DELETE CONFIRMATION ==================== */
 function confirmDelete(collection, id) {
   openModal(`
-    <h3 class="font-bold text-sm text-rose-700">Hapus Data?</h3>
-    <p class="text-xs text-slate-600">Anda yakin ingin menghapus <b>${id}</b>? Tindakan ini dicatat di Audit Log.</p>
-    <div class="flex gap-2">
-      <button onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-xs font-semibold">Batal</button>
-      <button onclick="executeDelete('${collection}','${id}')" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Ya, Hapus</button>
+    <h3 class="text-base font-bold text-slate-800">Hapus Data (${id})?</h3>
+    <p class="text-xs text-slate-600">Tindakan ini tidak dapat dibatalkan.</p>
+    <div class="flex gap-2 pt-2">
+      <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 text-xs font-semibold">Batal</button>
+      <button type="button" onclick="doDeleteItem('${collection}','${id}')" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Hapus</button>
     </div>`);
 }
-function executeDelete(collection, id) {
-  state[collection] = state[collection].filter(x => x.id !== id);
-  addAuditLog('DELETE', `${collection}: ${id}`);
-  closeModal(); toast(`${id} dihapus`); renderCurrentTab();
+function doDeleteItem(collection, id) {
+  if (Array.isArray(state[collection])) {
+    state[collection] = state[collection].filter(item => item.id !== id);
+    addAuditLog('DELETE', `${collection}: ${id}`);
+    saveState();
+  }
+  closeModal();
+  toast(`Data ${id} dihapus`);
+  renderCurrentTab();
 }
 
-/* ==================== 7. DATA PENGGUNA & KARYAWAN (ADMIN) ==================== */
-function renderPetugas(mc) {
-  mc.innerHTML = `
-    <div class="animate-in space-y-5">
+/* ==================== 7. MASTER DATA (KHUSUS ADMIN) ==================== */
+let _masterTab = 'cluster';
+function setMasterTab(tab) {
+  _masterTab = tab;
+  renderCurrentTab();
+}
+function renderMasterData(mc) {
+  if (!Array.isArray(state.masterClusters)) state.masterClusters = [];
+  if (!Array.isArray(state.masterBuyers)) state.masterBuyers = [];
+  if (!Array.isArray(state.masterTpa)) state.masterTpa = [];
+  if (!Array.isArray(state.staff)) state.staff = [];
+
+  const tabBtn = (id, label, icon) => `
+    <button type="button" onclick="setMasterTab('${id}')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${_masterTab === id ? 'bg-emerald-800 text-white shadow' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
+      ${icon} ${label}
+    </button>`;
+
+  let contentHtml = '';
+  if (_masterTab === 'cluster') {
+    contentHtml = `
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-sm sm:text-base font-bold text-slate-800">Tambah Master Cluster / Sumber Sampah</h3>
+        <form onsubmit="addMasterCluster(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-semibold text-slate-700">
+          <label class="space-y-1"><span>Nama Cluster</span><input id="mc-name" required placeholder="Contoh: Cluster Ebony" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+          <label class="space-y-1"><span>PIC / Pengurus RT</span><input id="mc-pic" placeholder="Nama PIC" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+          <label class="space-y-1"><span>No. WhatsApp</span><input id="mc-wa" placeholder="08..." class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+          <label class="space-y-1"><span>Jadwal Angkut</span><input id="mc-sch" placeholder="Setiap Hari (07:00)" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+          <button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm">+ Simpan Cluster</button>
+        </form>
+      </div>
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-xs">
+          <thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / Cluster</th><th class="p-2.5 text-left">PIC</th><th class="p-2.5 text-left">WhatsApp</th><th class="p-2.5 text-left">Jadwal</th><th class="p-2.5 text-right">Aksi</th></tr></thead>
+          <tbody class="divide-y">
+            ${state.masterClusters.map(c => `<tr>
+              <td class="p-2.5 font-bold">${c.name}<div class="font-normal text-slate-500">${c.id}</div></td>
+              <td class="p-2.5">${c.pic || '-'}</td>
+              <td class="p-2.5">${c.whatsapp || '-'}</td>
+              <td class="p-2.5">${c.schedule || '-'}</td>
+              <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
+                <button onclick="viewMasterCluster('${c.id}')" title="Lihat Detail" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>
+                <button onclick="editMasterClusterModal('${c.id}')" title="Edit" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800">✏️</button>
+                <button onclick="confirmDelete('masterClusters','${c.id}')" title="Hapus" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>
+              </td>
+            </tr>`).join('') || `<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada data cluster.</td></tr>`}
+          </tbody>
+        </table>
+      </div>`;
+  } else if (_masterTab === 'buyer') {
+    contentHtml = `
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-sm sm:text-base font-bold text-slate-800">Tambah Master Pembeli / Pengepul Anorganik</h3>
+        <form onsubmit="addMasterBuyer(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-semibold text-slate-700">
+          <label class="space-y-1"><span>Nama Pembeli / Pengepul</span><input id="mb-name" required placeholder="Contoh: Bank Sampah Induk" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+          <label class="space-y-1"><span>No. WhatsApp</span><input id="mb-wa" placeholder="08..." class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+          <label class="space-y-1"><span>Alamat / Keterangan</span><input id="mb-addr" placeholder="Makassar" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+          <button type="submit" class="sm:col-span-3 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm">+ Simpan Pembeli Anorganik</button>
+        </form>
+      </div>
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-xs">
+          <thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / Nama Pembeli</th><th class="p-2.5 text-left">WhatsApp</th><th class="p-2.5 text-left">Alamat</th><th class="p-2.5 text-right">Aksi</th></tr></thead>
+          <tbody class="divide-y">
+            ${state.masterBuyers.map(b => `<tr>
+              <td class="p-2.5 font-bold">${b.name}<div class="font-normal text-slate-500">${b.id}</div></td>
+              <td class="p-2.5">${b.whatsapp || '-'}</td>
+              <td class="p-2.5">${b.address || '-'}</td>
+              <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
+                <button onclick="viewMasterBuyer('${b.id}')" title="Lihat Detail" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>
+                <button onclick="editMasterBuyerModal('${b.id}')" title="Edit" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800">✏️</button>
+                <button onclick="confirmDelete('masterBuyers','${b.id}')" title="Hapus" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>
+              </td>
+            </tr>`).join('') || `<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada data pembeli.</td></tr>`}
+          </tbody>
+        </table>
+      </div>`;
+  } else if (_masterTab === 'tpa') {
+    contentHtml = `
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-sm sm:text-base font-bold text-slate-800">Tambah Master TPA &amp; Armada</h3>
+        <form onsubmit="addMasterTpa(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-semibold text-slate-700">
+          <label class="space-y-1"><span>Nama TPA Tujuan</span><input id="mt-dest" required placeholder="TPA Tamangapa" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+          <label class="space-y-1"><span>No. Polisi Armada</span><input id="mt-veh" required placeholder="DD 8123 XY" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+          <label class="space-y-1"><span>Driver Default</span><input id="mt-drv" required placeholder="Nama Driver" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+          <label class="space-y-1"><span>Tarif Retribusi (Rp)</span><input id="mt-ret" type="number" min="0" value="50000" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+          <button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm">+ Simpan TPA &amp; Armada</button>
+        </form>
+      </div>
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-xs">
+          <thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / TPA Tujuan</th><th class="p-2.5 text-left">No. Polisi</th><th class="p-2.5 text-left">Driver</th><th class="p-2.5 text-right">Retribusi Standar</th><th class="p-2.5 text-right">Aksi</th></tr></thead>
+          <tbody class="divide-y">
+            ${state.masterTpa.map(t => `<tr>
+              <td class="p-2.5 font-bold">${t.destination}<div class="font-normal text-slate-500">${t.id}</div></td>
+              <td class="p-2.5 font-semibold">${t.vehicle}</td>
+              <td class="p-2.5">${t.driver}</td>
+              <td class="p-2.5 text-right font-semibold">${fmtRp(t.defaultRetribusi || 0)}</td>
+              <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
+                <button onclick="viewMasterTpa('${t.id}')" title="Lihat Detail" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>
+                <button onclick="editMasterTpaModal('${t.id}')" title="Edit" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800">✏️</button>
+                <button onclick="confirmDelete('masterTpa','${t.id}')" title="Hapus" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>
+              </td>
+            </tr>`).join('') || `<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada data TPA &amp; Armada.</td></tr>`}
+          </tbody>
+        </table>
+      </div>`;
+  } else {
+    contentHtml = `
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
         <h3 class="text-sm sm:text-base font-bold text-slate-800">Tambah Pengguna / Karyawan Baru</h3>
         <form onsubmit="addStaff(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-semibold text-slate-700">
-          <label class="space-y-1"><span>Nama Lengkap</span><input id="st-name" required placeholder="Nama" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+          <label class="space-y-1"><span>Nama Lengkap</span><input id="st-name" required placeholder="Nama lengkap" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+          <label class="space-y-1"><span>NIK / ID Karyawan</span><input id="st-nik" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
           <label class="space-y-1"><span>Role</span><select id="st-role" class="w-full px-3 py-2 rounded-xl border text-sm font-normal bg-white"><option>OPERATOR</option><option>SUPERVISOR</option><option>MANAGEMENT</option><option>ADMIN</option></select></label>
           <label class="space-y-1"><span>Shift</span><select id="st-shift" class="w-full px-3 py-2 rounded-xl border text-sm font-normal bg-white"><option>Pagi</option><option>Siang</option><option>Full</option></select></label>
           <label class="space-y-1"><span>WhatsApp</span><input id="st-wa" placeholder="08..." class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
-          <button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm">+ Tambah Karyawan</button>
+          <label class="space-y-1"><span>Username Login</span><input id="st-user" placeholder="otomatis jika kosong" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+          <label class="space-y-1"><span>Password Login</span><input id="st-pass" type="text" placeholder="Wajib diisi jika login aktif" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+          <label class="space-y-1"><span>Akses Login</span><select id="st-login" class="w-full px-3 py-2 rounded-xl border text-sm font-normal bg-white"><option value="1">Aktif (Bisa Login)</option><option value="0">Nonaktif</option></select></label>
+          <label class="space-y-1 sm:col-span-2 lg:col-span-4"><span>Alamat</span><input id="st-addr" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border text-sm font-normal"/></label>
+          <button type="submit" class="sm:col-span-2 lg:col-span-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm">+ Tambah Karyawan &amp; Pengguna</button>
         </form>
       </div>
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h4 class="text-sm font-bold text-slate-800">Daftar Pengguna & Karyawan (${state.staff.length})</h4>
-          <input type="search" oninput="filterTableRows(this,'tbl-petugas')" placeholder="🔍 Cari nama, role, shift..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none"/>
+          <h4 class="text-sm font-bold text-slate-800">Daftar Pengguna &amp; Karyawan (${state.staff.length})</h4>
+          <input type="search" oninput="filterTableRows(this,'tbl-petugas')" placeholder="🔍 Cari nama, NIK, role, shift..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-600 outline-none"/>
         </div>
         <table id="tbl-petugas" class="w-full text-xs">
-          <thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / Nama</th><th class="p-2.5 text-left">Role & Shift</th><th class="p-2.5 text-left">WhatsApp</th><th class="p-2.5 text-right">Aksi</th></tr></thead>
+          <thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / Nama</th><th class="p-2.5 text-left">Role &amp; Shift</th><th class="p-2.5 text-left">WhatsApp / Username</th><th class="p-2.5 text-center">Akses Login</th><th class="p-2.5 text-right">Aksi</th></tr></thead>
           <tbody class="divide-y">
             ${state.staff.map(s => `<tr>
-              <td class="p-2.5 font-bold">${s.name}<div class="text-slate-500 font-normal">${s.id}</div></td>
+              <td class="p-2.5 font-bold">${s.name}<div class="text-slate-500 font-normal">${s.id}${s.nik ? ' • NIK: ' + s.nik : ''}</div></td>
               <td class="p-2.5"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[10px]">${s.role}</span> • ${s.shift}</td>
-              <td class="p-2.5">${s.whatsapp || '-'}</td>
-              <td class="p-2.5 text-right"><button onclick="confirmDelete('staff','${s.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button></td>
-            </tr>`).join('')}
+              <td class="p-2.5">${s.whatsapp || '-'}<div class="text-[11px] text-slate-500">@${s.username || '-'}</div></td>
+              <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.hasLogin !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${s.hasLogin !== false ? 'Aktif' : 'Nonaktif'}</span></td>
+              <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
+                <button onclick="viewStaff('${s.id}')" title="Lihat Detail" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>
+                <button onclick="editStaffModal('${s.id}')" title="Edit" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800">✏️</button>
+                <button onclick="confirmDelete('staff','${s.id}')" title="Hapus" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>
+              </td>
+            </tr>`).join('') || `<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada data karyawan.</td></tr>`}
           </tbody>
         </table>
+      </div>`;
+  }
+
+  mc.innerHTML = `
+    <div class="animate-in space-y-4">
+      <div class="flex flex-wrap gap-2">
+        ${tabBtn('cluster', 'Cluster', '🏘️')}
+        ${tabBtn('buyer', 'Pembeli Anorganik', '♻️')}
+        ${tabBtn('tpa', 'TPA & Armada', '🚛')}
+        ${tabBtn('staff', 'Karyawan & Pengguna', '👥')}
       </div>
+      ${contentHtml}
     </div>`;
 }
+
+function addMasterCluster(e) {
+  e.preventDefault();
+  const id = `CLS-${Date.now().toString().slice(-4)}`;
+  const name = document.getElementById('mc-name').value.trim();
+  const pic = document.getElementById('mc-pic').value.trim();
+  const whatsapp = document.getElementById('mc-wa').value.trim();
+  const schedule = document.getElementById('mc-sch').value.trim();
+  state.masterClusters.push({ id, name, pic, whatsapp, schedule });
+  if (!state.wasteSources.includes(name)) state.wasteSources.push(name);
+  addAuditLog('ADD_MASTER_CLUSTER', `${name} (${pic})`);
+  saveState(); toast(`Cluster "${name}" ditambahkan`); renderCurrentTab();
+}
+function viewMasterCluster(id) {
+  const c = state.masterClusters.find(x => x.id === id);
+  if (!c) return;
+  openModal(`
+    <h3 class="text-base font-bold text-slate-800">Detail Cluster ${c.id}</h3>
+    <div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+      <div>Nama Cluster: <b>${c.name}</b></div>
+      <div>PIC / Pengurus RT: <b>${c.pic || '-'}</b></div>
+      <div>No. WhatsApp: <b>${c.whatsapp || '-'}</b></div>
+      <div>Jadwal Angkut: <b>${c.schedule || '-'}</b></div>
+    </div>
+    <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
+}
+function editMasterClusterModal(id) {
+  const c = state.masterClusters.find(x => x.id === id);
+  if (!c) return;
+  openModal(`
+    <h3 class="text-base font-bold text-slate-800">Edit Cluster ${c.id}</h3>
+    <form onsubmit="saveEditMasterCluster(event,'${c.id}')" class="space-y-3 text-xs">
+      <label class="block font-semibold">Nama Cluster<input id="emc-name" value="${c.name}" required class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
+      <label class="block font-semibold">PIC / Pengurus RT<input id="emc-pic" value="${c.pic||''}" class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
+      <label class="block font-semibold">No. WhatsApp<input id="emc-wa" value="${c.whatsapp||''}" class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
+      <label class="block font-semibold">Jadwal Angkut<input id="emc-sch" value="${c.schedule||''}" class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 font-semibold">Batal</button>
+        <button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-800 text-white font-semibold">Simpan</button>
+      </div>
+    </form>`);
+}
+function saveEditMasterCluster(e, id) {
+  e.preventDefault();
+  const c = state.masterClusters.find(x => x.id === id);
+  if (!c) return;
+  c.name = document.getElementById('emc-name').value.trim();
+  c.pic = document.getElementById('emc-pic').value.trim();
+  c.whatsapp = document.getElementById('emc-wa').value.trim();
+  c.schedule = document.getElementById('emc-sch').value.trim();
+  addAuditLog('EDIT_MASTER_CLUSTER', `${id} (${c.name})`);
+  saveState(); closeModal(); toast(`Cluster ${c.name} diperbarui`); renderCurrentTab();
+}
+
+function addMasterBuyer(e) {
+  e.preventDefault();
+  const id = `BYR-${Date.now().toString().slice(-4)}`;
+  const name = document.getElementById('mb-name').value.trim();
+  const whatsapp = document.getElementById('mb-wa').value.trim();
+  const address = document.getElementById('mb-addr').value.trim();
+  state.masterBuyers.push({ id, name, whatsapp, address });
+  addAuditLog('ADD_MASTER_BUYER', name);
+  saveState(); toast(`Pembeli "${name}" ditambahkan`); renderCurrentTab();
+}
+function viewMasterBuyer(id) {
+  const b = state.masterBuyers.find(x => x.id === id);
+  if (!b) return;
+  openModal(`
+    <h3 class="text-base font-bold text-slate-800">Detail Pembeli ${b.id}</h3>
+    <div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+      <div>Nama Pembeli / Pengepul: <b>${b.name}</b></div>
+      <div>No. WhatsApp: <b>${b.whatsapp || '-'}</b></div>
+      <div>Alamat / Keterangan: <b>${b.address || '-'}</b></div>
+    </div>
+    <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
+}
+function editMasterBuyerModal(id) {
+  const b = state.masterBuyers.find(x => x.id === id);
+  if (!b) return;
+  openModal(`
+    <h3 class="text-base font-bold text-slate-800">Edit Pembeli ${b.id}</h3>
+    <form onsubmit="saveEditMasterBuyer(event,'${b.id}')" class="space-y-3 text-xs">
+      <label class="block font-semibold">Nama Pembeli / Pengepul<input id="emb-name" value="${b.name}" required class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
+      <label class="block font-semibold">No. WhatsApp<input id="emb-wa" value="${b.whatsapp||''}" class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
+      <label class="block font-semibold">Alamat / Keterangan<input id="emb-addr" value="${b.address||''}" class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 font-semibold">Batal</button>
+        <button type="submit" class="flex-1 py-2 rounded-xl bg-sky-700 text-white font-semibold">Simpan</button>
+      </div>
+    </form>`);
+}
+function saveEditMasterBuyer(e, id) {
+  e.preventDefault();
+  const b = state.masterBuyers.find(x => x.id === id);
+  if (!b) return;
+  b.name = document.getElementById('emb-name').value.trim();
+  b.whatsapp = document.getElementById('emb-wa').value.trim();
+  b.address = document.getElementById('emb-addr').value.trim();
+  addAuditLog('EDIT_MASTER_BUYER', `${id} (${b.name})`);
+  saveState(); closeModal(); toast(`Pembeli ${b.name} diperbarui`); renderCurrentTab();
+}
+
+function addMasterTpa(e) {
+  e.preventDefault();
+  const id = `TPA-${Date.now().toString().slice(-4)}`;
+  const destination = document.getElementById('mt-dest').value.trim();
+  const vehicle = document.getElementById('mt-veh').value.trim();
+  const driver = document.getElementById('mt-drv').value.trim();
+  const defaultRetribusi = +document.getElementById('mt-ret').value || 0;
+  state.masterTpa.push({ id, destination, vehicle, driver, defaultRetribusi });
+  addAuditLog('ADD_MASTER_TPA', `${destination} (${vehicle})`);
+  saveState(); toast(`Armada ${vehicle} ditambahkan`); renderCurrentTab();
+}
+function viewMasterTpa(id) {
+  const t = state.masterTpa.find(x => x.id === id);
+  if (!t) return;
+  openModal(`
+    <h3 class="text-base font-bold text-slate-800">Detail TPA & Armada ${t.id}</h3>
+    <div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+      <div>TPA Tujuan: <b>${t.destination}</b></div>
+      <div>No. Polisi Armada: <b>${t.vehicle}</b></div>
+      <div>Driver Default: <b>${t.driver}</b></div>
+      <div>Tarif Retribusi Standar: <b>${fmtRp(t.defaultRetribusi || 0)}</b></div>
+    </div>
+    <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
+}
+function editMasterTpaModal(id) {
+  const t = state.masterTpa.find(x => x.id === id);
+  if (!t) return;
+  openModal(`
+    <h3 class="text-base font-bold text-slate-800">Edit TPA & Armada ${t.id}</h3>
+    <form onsubmit="saveEditMasterTpa(event,'${t.id}')" class="space-y-3 text-xs">
+      <label class="block font-semibold">Nama TPA Tujuan<input id="emt-dest" value="${t.destination}" required class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
+      <label class="block font-semibold">No. Polisi Armada<input id="emt-veh" value="${t.vehicle}" required class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
+      <label class="block font-semibold">Driver Default<input id="emt-drv" value="${t.driver}" required class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
+      <label class="block font-semibold">Tarif Retribusi (Rp)<input id="emt-ret" type="number" min="0" value="${t.defaultRetribusi||0}" class="w-full mt-1 px-3 py-2 border rounded-xl font-normal"/></label>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 font-semibold">Batal</button>
+        <button type="submit" class="flex-1 py-2 rounded-xl bg-amber-600 text-white font-semibold">Simpan</button>
+      </div>
+    </form>`);
+}
+function saveEditMasterTpa(e, id) {
+  e.preventDefault();
+  const t = state.masterTpa.find(x => x.id === id);
+  if (!t) return;
+  t.destination = document.getElementById('emt-dest').value.trim();
+  t.vehicle = document.getElementById('emt-veh').value.trim();
+  t.driver = document.getElementById('emt-drv').value.trim();
+  t.defaultRetribusi = +document.getElementById('emt-ret').value || 0;
+  addAuditLog('EDIT_MASTER_TPA', `${id} (${t.vehicle})`);
+  saveState(); closeModal(); toast(`Armada ${t.vehicle} diperbarui`); renderCurrentTab();
+}
+
 function addStaff(e) {
   e.preventDefault();
   const id = `STF-${Date.now().toString().slice(-4)}`;
   const name = document.getElementById('st-name').value.trim();
+  const nik = document.getElementById('st-nik').value.trim();
   const role = document.getElementById('st-role').value;
   const shift = document.getElementById('st-shift').value;
   const whatsapp = document.getElementById('st-wa').value.trim();
-  state.staff.push({ id, name, role, shift, whatsapp, nik: '', address: '', username: name.toLowerCase().replace(/\s+/g, '.'), hasLogin: true });
+  const username = document.getElementById('st-user').value.trim() || name.toLowerCase().replace(/\s+/g, '.');
+  const password = document.getElementById('st-pass').value.trim() || '123456';
+  const hasLogin = document.getElementById('st-login').value === '1';
+  const address = document.getElementById('st-addr').value.trim();
+  state.staff.push({ id, name, nik, role, shift, whatsapp, address, username, password, hasLogin });
   addAuditLog('ADD_STAFF', `${name} (${role})`);
-  saveState(); toast(`${name} ditambahkan`); renderCurrentTab();
+  saveState(); toast(`${name} ditambahkan (User: @${username})`); renderCurrentTab();
+}
+function viewStaff(id) {
+  const s = state.staff.find(x => x.id === id);
+  if (!s) return;
+  openModal(`
+    <h3 class="text-base font-bold text-slate-800">Detail Karyawan ${s.id}</h3>
+    <div class="space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+      <div>Nama Lengkap: <b>${s.name}</b></div>
+      <div>NIK / ID Karyawan: <b>${s.nik || '-'}</b></div>
+      <div>Role: <b>${s.role}</b> • Shift: <b>${s.shift}</b></div>
+      <div>No. WhatsApp: <b>${s.whatsapp || '-'}</b></div>
+      <div>Username: <b>@${s.username || '-'}</b> • Password: <b>${s.password || '-'}</b></div>
+      <div>Akses Login: <b>${s.hasLogin !== false ? 'Aktif' : 'Nonaktif'}</b></div>
+      <div>Alamat: <b>${s.address || '-'}</b></div>
+    </div>
+    <button onclick="closeModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>`);
+}
+function editStaffModal(id) {
+  const s = state.staff.find(x => x.id === id);
+  if (!s) return;
+  openModal(`
+    <h3 class="text-base font-bold text-slate-800">Edit Karyawan ${s.id}</h3>
+    <form onsubmit="saveEditStaff(event,'${s.id}')" class="space-y-2.5 text-xs">
+      <div class="grid grid-cols-2 gap-2">
+        <label class="font-semibold">Nama Lengkap<input id="est-name" value="${s.name}" required class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
+        <label class="font-semibold">NIK<input id="est-nik" value="${s.nik||''}" class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
+        <label class="font-semibold">Role<select id="est-role" class="w-full mt-1 px-2.5 py-2 border rounded-xl bg-white font-normal">
+          ${['OPERATOR','SUPERVISOR','MANAGEMENT','ADMIN'].map(r=>`<option ${s.role===r?'selected':''}>${r}</option>`).join('')}
+        </select></label>
+        <label class="font-semibold">Shift<select id="est-shift" class="w-full mt-1 px-2.5 py-2 border rounded-xl bg-white font-normal">
+          ${['Pagi','Siang','Full'].map(sh=>`<option ${s.shift===sh?'selected':''}>${sh}</option>`).join('')}
+        </select></label>
+        <label class="font-semibold">WhatsApp<input id="est-wa" value="${s.whatsapp||''}" class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
+        <label class="font-semibold">Username<input id="est-user" value="${s.username||''}" class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
+        <label class="font-semibold col-span-2">Password Login<input id="est-pass" type="text" value="${s.password||''}" placeholder="Masukkan password baru" class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
+      </div>
+      <label class="block font-semibold">Akses Login<select id="est-login" class="w-full mt-1 px-2.5 py-2 border rounded-xl bg-white font-normal">
+        <option value="1" ${s.hasLogin!==false?'selected':''}>Aktif (Bisa Login)</option>
+        <option value="0" ${s.hasLogin===false?'selected':''}>Nonaktif</option>
+      </select></label>
+      <label class="block font-semibold">Alamat<input id="est-addr" value="${s.address||''}" class="w-full mt-1 px-2.5 py-2 border rounded-xl font-normal"/></label>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-slate-600 font-semibold">Batal</button>
+        <button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-800 text-white font-semibold">Simpan</button>
+      </div>
+    </form>`);
+}
+function saveEditStaff(e, id) {
+  e.preventDefault();
+  const s = state.staff.find(x => x.id === id);
+  if (!s) return;
+  s.name = document.getElementById('est-name').value.trim();
+  s.nik = document.getElementById('est-nik').value.trim();
+  s.role = document.getElementById('est-role').value;
+  s.shift = document.getElementById('est-shift').value;
+  s.whatsapp = document.getElementById('est-wa').value.trim();
+  s.username = document.getElementById('est-user').value.trim();
+  s.password = document.getElementById('est-pass').value.trim();
+  s.hasLogin = document.getElementById('est-login').value === '1';
+  s.address = document.getElementById('est-addr').value.trim();
+  addAuditLog('EDIT_STAFF', `${id} (${s.name})`);
+  saveState(); closeModal(); toast(`Data ${s.name} diperbarui`); renderCurrentTab();
 }
 
 /* ==================== CETAK STRUK THERMAL & EKSPOR ==================== */
