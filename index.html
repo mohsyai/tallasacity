@@ -314,17 +314,17 @@ const DEFAULT_SVG_LOGO = (cls = 'w-10 h-10') => `
   </svg>`;
 
 const NAV_ITEMS = [
-  { id: 'dashboard', label: 'Dashboard', icon: '📊', roles: ['ADMIN','SUPERVISOR','OPERATOR','MANAGEMENT'] },
-  { id: 'owner', label: 'Owner View (ESG)', icon: '👑', roles: ['ADMIN','MANAGEMENT'] },
-  { id: 'operasional', label: 'Operasional Harian', icon: '⚖️', roles: ['ADMIN','SUPERVISOR','OPERATOR'] },
-  { id: 'organik', label: 'Pengolahan Organik', icon: '🪱', roles: ['ADMIN','SUPERVISOR','OPERATOR'] },
-  { id: 'anorganik', label: 'Stok Anorganik', icon: '♻️', roles: ['ADMIN','SUPERVISOR','OPERATOR','MANAGEMENT'] },
-  { id: 'residu', label: 'Residu & Ritasi TPA', icon: '🚛', roles: ['ADMIN','SUPERVISOR','OPERATOR','MANAGEMENT'] },
-  { id: 'kendala', label: 'Kendala & K3', icon: '🦺', roles: ['ADMIN','SUPERVISOR','OPERATOR','MANAGEMENT'] },
-  { id: 'master', label: 'Master Data', icon: '🗂️', roles: ['ADMIN'] },
-  { id: 'laporan', label: 'Laporan & Kontrak', icon: '📑', roles: ['ADMIN','SUPERVISOR','MANAGEMENT'] },
-  { id: 'audit', label: 'Audit Log Sistem', icon: '🛡️', roles: ['ADMIN'] },
-  { id: 'pengaturan', label: 'Pengaturan Aplikasi', icon: '⚙️', roles: ['ADMIN'] },
+  { id: 'dashboard', label: 'Dashboard', icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5"/></svg>`, roles: ['ADMIN','SUPERVISOR','OPERATOR','MANAGEMENT'] },
+  { id: 'owner', label: 'Owner View (ESG)', icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l4-8 5 4 5-6 4 10H3z"/></svg>`, roles: ['ADMIN','MANAGEMENT'] },
+  { id: 'operasional', label: 'Operasional Harian', icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>`, roles: ['ADMIN','SUPERVISOR','OPERATOR'] },
+  { id: 'organik', label: 'Pengolahan Organik', icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21c0-6 4-10 9-11-1 5-4 9-9 11zm0 0C12 15 8 11 3 10c1 5 4 9 9 11zm0 0V7"/></svg>`, roles: ['ADMIN','SUPERVISOR','OPERATOR'] },
+  { id: 'anorganik', label: 'Stok Anorganik', icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>`, roles: ['ADMIN','SUPERVISOR','OPERATOR','MANAGEMENT'] },
+  { id: 'residu', label: 'Residu & Ritasi TPA', icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="18" r="1.75"/><circle cx="17.5" cy="18" r="1.75"/></svg>`, roles: ['ADMIN','SUPERVISOR','OPERATOR','MANAGEMENT'] },
+  { id: 'kendala', label: 'Kendala & K3', icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>`, roles: ['ADMIN','SUPERVISOR','OPERATOR','MANAGEMENT'] },
+  { id: 'master', label: 'Master Data', icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7c0-1.657 3.582-3 8-3s8 1.343 8 3-3.582 3-8 3-8-1.343-8-3zm0 5c0 1.657 3.582 3 8 3s8-1.343 8-3M4 7v10c0 1.657 3.582 3 8 3s8-1.343 8-3V7"/></svg>`, roles: ['ADMIN'] },
+  { id: 'laporan', label: 'Laporan & Kontrak', icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3h7l5 5v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zm7 0v5h5M9 13h6M9 17h4"/></svg>`, roles: ['ADMIN','SUPERVISOR','MANAGEMENT'] },
+  { id: 'audit', label: 'Audit Log Sistem', icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4zm-2 9l1.5 1.5L15 10"/></svg>`, roles: ['ADMIN'] },
+  { id: 'pengaturan', label: 'Pengaturan Aplikasi', icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317a1 1 0 011.35-.936l.74.37a1 1 0 00.894 0l.74-.37a1 1 0 011.35.936l.135.815a1 1 0 00.562.742l.74.37a1 1 0 01.447 1.342l-.37.74a1 1 0 000 .894l.37.74a1 1 0 01-.447 1.342l-.74.37a1 1 0 00-.562.742l-.135.815a1 1 0 01-1.35.936l-.74-.37a1 1 0 00-.894 0l-.74.37a1 1 0 01-1.35-.936l-.135-.815a1 1 0 00-.562-.742l-.74-.37a1 1 0 01-.447-1.342l.37-.74a1 1 0 000-.894l-.37-.74a1 1 0 01.447-1.342l.74-.37a1 1 0 00.562-.742l.135-.815z"/><circle cx="12" cy="12" r="3"/></svg>`, roles: ['ADMIN'] },
 ];
 
 const WASTE_SOURCES = ['Cluster Akasia', 'Cluster Alstonia', 'Cluster Flame', 'Cluster Mahoni', 'Area Komersial', 'Taman & Fasum'];
@@ -523,7 +523,7 @@ function renderNav() {
   const items = NAV_ITEMS.filter(n => n.roles.includes(currentRole));
   const html = items.map(n => `
     <button onclick="switchTab('${n.id}')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition ${currentTab === n.id ? 'bg-emerald-800 text-white shadow' : 'text-emerald-100 hover:bg-emerald-900/70'}">
-      <span class="text-base">${n.icon}</span><span class="truncate">${n.label}</span>
+      <span class="w-5 h-5 flex items-center justify-center ${currentTab === n.id ? 'text-emerald-200' : 'text-emerald-300/80'}">${n.icon}</span><span class="truncate">${n.label}</span>
     </button>`).join('');
   document.getElementById('desktop-nav').innerHTML = html;
   document.getElementById('mobile-nav').innerHTML = html;
