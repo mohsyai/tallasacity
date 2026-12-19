@@ -1190,7 +1190,7 @@ function renderOperasional(mc) {
             ${rows.map(i => {
               const anorg = (i.plastik||0) + (i.kertas||0) + (i.logam||0) + (i.kaca||0);
               const badge = i.status === 'LOCKED' ? 'bg-slate-200 text-slate-700' : i.status === 'VERIFIED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800';
-              return `<tr class="hover:bg-slate-50"><td class="p-2.5 font-bold">${i.id}<div class="text-slate-500 font-normal">${i.date}</div></td><td class="p-2.5 font-semibold text-slate-700">${i.source}<div class="text-[11px] font-normal text-slate-500">${i.operator || '-'}</div></td><td class="p-2.5 text-right text-emerald-700">${fmt(i.organik)}</td><td class="p-2.5 text-right text-sky-700">${fmt(anorg)}</td><td class="p-2.5 text-right text-amber-700">${fmt(i.residu)}</td><td class="p-2.5 text-right font-bold">${fmt(i.total)} kg</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${i.status}</span></td><td class="p-2.5 text-right space-x-1 whitespace-nowrap"><button onclick="viewIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button>${canModifyOrDelete() && i.status === 'SUBMITTED' ? `<button onclick="verifyIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-semibold">Setujui</button>` : ''}${canModifyOrDelete() && i.status === 'VERIFIED' ? `<button onclick="lockIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-slate-800 text-white font-semibold">Lock</button>` : ''}${currentRole === 'ADMIN' && i.status === 'LOCKED' ? `<button onclick="unlockIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-semibold">🔓 Buka Lock</button>` : ''}${canModifyOrDelete() && i.status !== 'LOCKED' ? `<button onclick="confirmDelete('intakes','${i.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}</td></tr>`;
+              return `<tr class="hover:bg-slate-50"><td class="p-2.5 font-bold">${i.id}<div class="text-slate-500 font-normal">${i.date}</div></td><td class="p-2.5 font-semibold text-slate-700">${i.source}<div class="text-[11px] font-normal text-slate-500">${i.operator || '-'}</div></td><td class="p-2.5 text-right text-emerald-700">${fmt(i.organik)}</td><td class="p-2.5 text-right text-sky-700">${fmt(anorg)}</td><td class="p-2.5 text-right text-amber-700">${fmt(i.residu)}</td><td class="p-2.5 text-right font-bold">${fmt(i.total)} kg</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${i.status}</span></td><td class="p-2.5 text-right space-x-1 whitespace-nowrap"><button onclick="viewIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200">👁</button><button onclick="openThermalModal('intake','${i.id}')" class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800" title="Cetak Struk Timbang">🖨</button>${canModifyOrDelete() && i.status === 'SUBMITTED' ? `<button onclick="verifyIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-semibold">Setujui</button>` : ''}${canModifyOrDelete() && i.status === 'VERIFIED' ? `<button onclick="lockIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-slate-800 text-white font-semibold">Lock</button>` : ''}${currentRole === 'ADMIN' && i.status === 'LOCKED' ? `<button onclick="unlockIntake('${i.id}')" class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-semibold">🔓 Buka Lock</button>` : ''}${canModifyOrDelete() && i.status !== 'LOCKED' ? `<button onclick="confirmDelete('intakes','${i.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}</td></tr>`;
             }).join('') || `<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada transaksi harian.</td></tr>`}
           </tbody>
         </table>
@@ -1246,7 +1246,7 @@ function renderOrganik(mc) {
       <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h4 class="text-sm font-bold text-slate-800">Daftar Batch Maggot / Kompos</h4><input type="search" oninput="filterTableRows(this,'tbl-organik')" placeholder="🔍 Cari ID, metode, lokasi..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border text-xs outline-none"/></div>
         <table id="tbl-organik" class="w-full text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-2.5 text-left">Batch ID / Tgl</th><th class="p-2.5 text-left">Metode & Lokasi</th><th class="p-2.5 text-right">Input (kg)</th><th class="p-2.5 text-right">Panen (kg)</th><th class="p-2.5 text-center">Status</th><th class="p-2.5 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100">${state.organicBatches.map(b => `<tr class="hover:bg-slate-50"><td class="p-2.5 font-bold">${b.id}<div class="text-slate-500 font-normal">${b.date}</div></td><td class="p-2.5 font-semibold text-slate-700">${b.method}<div class="text-[11px] font-normal text-slate-500">${b.location}</div></td><td class="p-2.5 text-right font-bold text-emerald-700">${fmt(b.inputKg)} kg</td><td class="p-2.5 text-right font-bold text-sky-700">${b.outputKg ? fmt(b.outputKg) + ' kg' : '-'}</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${b.status === 'SELESAI' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${b.status}</span></td><td class="p-2.5 text-right space-x-1 whitespace-nowrap">${canEdit() && b.status === 'PROSES' ? `<button onclick="harvestOrganicModal('${b.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white font-semibold">Timbang Produk</button>` : ''}${canModifyOrDelete() ? `<button onclick="confirmDelete('organicBatches','${b.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada batch.</td></tr>`}</tbody></table>
-      </div>
+      <div class="bg-white p-4 rounded-2xl border shadow-sm overflow-x-auto"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h4 class="text-sm font-bold text-slate-800">Riwayat Ritasi Residu TPA</h4><input type="search" oninput="filterTableRows(this,'tbl-residu')" placeholder="🔍 Cari ID, nopol, driver..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border text-xs outline-none"/></div><table id="tbl-residu" class="w-full text-xs"><thead class="bg-slate-50"><tr><th class="p-2.5 text-left">ID / Tgl</th><th class="p-2.5 text-left">Armada</th><th class="p-2.5 text-right">Berat</th><th class="p-2.5 text-right">Biaya (Rp)</th><th class="p-2.5 text-center">Status</th><th class="p-2.5 text-right">Aksi</th></tr></thead><tbody class="divide-y">${state.residueShipments.map(r => { const costTot = Number(r.costRetribusi||0) + Number(r.costBbm||0) + Number(r.costSewa||0); return `<tr><td class="p-2.5 font-bold">${r.id}<div class="font-normal text-slate-500">${r.date}</div></td><td class="p-2.5">${r.vehicle} • ${r.driver}</td><td class="p-2.5 text-right font-bold">${fmt(r.weightKg)} kg</td><td class="p-2.5 text-right font-semibold">${costTot > 0 ? fmtRp(costTot) : '-'}</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status==='SELESAI'?'bg-emerald-100 text-emerald-800':r.status==='DIANGKUT'?'bg-sky-100 text-sky-800':'bg-amber-100 text-amber-800'}">${r.status}</span></td><td class="p-2.5 text-right space-x-1 whitespace-nowrap"><button onclick="viewResidue('${r.id}')" class="px-2 py-1 rounded-lg bg-slate-100">👁</button>${(canEdit() || r.status !== 'MENUNGGU_APPROVAL') ? `<button onclick="openThermalModal('residue','${r.id}')" class="px-2 py-1 rounded-lg bg-sky-100 text-sky-800">🖨 Surat Jalan</button>` : ''}${canModifyOrDelete() && r.status === 'MENUNGGU_APPROVAL' ? `<button onclick="approveResidue('${r.id}')" class="px-2 py-1 rounded-lg bg-emerald-700 text-white">Setujui</button>` : ''}${canModifyOrDelete() && r.status === 'DIANGKUT' ? `<button onclick="completeResidue('${r.id}')" class="px-2 py-1 rounded-lg bg-slate-700 text-white">Selesai</button>` : ''}${canModifyOrDelete() ? `<button onclick="confirmDelete('residueShipments','${r.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700">🗑</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>
     </div>`;
 }
 function addOrganicBatch(e) {
@@ -1568,10 +1568,17 @@ function doDeleteItem(collection, id) { if (Array.isArray(state[collection])) { 
 function openThermalModal(type, id) {
   const rec = type === 'residue'
     ? state.residueShipments.find(x => x.id === id)
+    : type === 'intake'
+    ? state.intakes.find(x => x.id === id)
     : state.stockOut.find(x => x.id === id);
   if (!rec) return toast('Data tidak ditemukan');
 
-  const title = type === 'residue' ? 'SURAT JALAN RITASI TPA' : 'STRUK PENJUALAN ANORGANIK';
+  const title = type === 'residue'
+    ? 'SURAT JALAN RITASI TPA'
+    : type === 'intake'
+    ? 'STRUK TIMBANG HARIAN'
+    : 'STRUK PENJUALAN ANORGANIK';
+
   const detailsHtml = type === 'residue'
     ? `
       <div>Armada: <b>${rec.vehicle}</b></div>
@@ -1579,6 +1586,17 @@ function openThermalModal(type, id) {
       <div>Tujuan: <b>${rec.destination}</b></div>
       <div>Berat: <b>${fmt(rec.weightKg)} kg</b></div>
       <div>Total Biaya: <b>${fmtRp((Number(rec.costRetribusi||0)+Number(rec.costBbm||0)+Number(rec.costSewa||0)))}</b></div>`
+    : type === 'intake'
+    ? `
+      <div>Sumber: <b>${rec.source}</b></div>
+      <div>Organik: <b>${fmt(rec.organik)} kg</b></div>
+      <div>Plastik: <b>${fmt(rec.plastik)} kg</b></div>
+      <div>Kertas: <b>${fmt(rec.kertas)} kg</b></div>
+      <div>Logam: <b>${fmt(rec.logam)} kg</b></div>
+      <div>Kaca: <b>${fmt(rec.kaca)} kg</b></div>
+      <div>Residu: <b>${fmt(rec.residu)} kg</b></div>
+      <div>Total Berat: <b>${fmt(rec.total)} kg</b></div>
+      <div>Catatan: <b>${rec.note || '-'}</b></div>`
     : `
       <div>Kategori: <b>${rec.category}</b></div>
       <div>Pengepul: <b>${rec.buyer || '-'}</b></div>
@@ -1600,7 +1618,7 @@ function openThermalModal(type, id) {
         <div>Tgl: <b>${rec.date}</b> • Status: <b>${rec.status || 'OPEN'}</b></div>
         ${detailsHtml}
       </div>
-      <div class="text-center text-[10px] pt-1">Terima kasih • TWMS Tallasa City</div>
+      <div class="text-center text-[10px] pt-1">Backup Operator • TWMS Tallasa City</div>
     </div>
     <div class="flex gap-2 no-print pt-2">
       <button onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-xs font-semibold">Tutup</button>
