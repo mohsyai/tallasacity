@@ -400,7 +400,20 @@ const DEFAULT_STATE = {
     tagline: 'Heart of the East',
     facilityName: 'TPS 3R Mojong',
     logoDataUrl: '',
-    defaultLogoUrl: 'https://tallasacity.com/img/logo-lg.png'
+    defaultLogoUrl: 'https://tallasacity.com/img/logo-lg.png',
+    printConfig: {
+      paperSize: '58',
+      showLogo: true,
+      logoScale: 'md',
+      grayscaleMode: true,
+      showStampOnResidue: true,
+      stampText: 'DISETUJUI SPV',
+      stampSubtext: 'Supervisor YPN',
+      showQrCode: true,
+      headerNote: '',
+      footerNote: 'Backup Operator • TWMS Tallasa City',
+      printerName: ''
+    }
   },
   wasteSources: [...WASTE_SOURCES],
   masterClusters: WASTE_SOURCES.map((name, i) => ({
@@ -454,10 +467,25 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(DEFAULT_STATE);
     const parsed = JSON.parse(raw);
-    return { ...structuredClone(DEFAULT_STATE), ...parsed };
+    const merged = { ...structuredClone(DEFAULT_STATE), ...parsed };
+    merged.settings = {
+      ...structuredClone(DEFAULT_STATE.settings),
+      ...(parsed.settings || {}),
+      printConfig: {
+        ...structuredClone(DEFAULT_STATE.settings.printConfig),
+        ...((parsed.settings && parsed.settings.printConfig) || {})
+      }
+    };
+    return merged;
   } catch {
     return structuredClone(DEFAULT_STATE);
   }
+}
+function getPrintConfig() {
+  if (!state.settings.printConfig) {
+    state.settings.printConfig = structuredClone(DEFAULT_STATE.settings.printConfig);
+  }
+  return state.settings.printConfig;
 }
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
@@ -1503,6 +1531,7 @@ function renderAuditLog(mc) {
 }
 function renderPengaturan(mc) {
   const s = state.settings;
+  const pc = getPrintConfig();
   mc.innerHTML = `
     <div class="animate-in space-y-5">
       <!-- Identitas Brand & Fasilitas -->
@@ -1540,6 +1569,82 @@ function renderPengaturan(mc) {
             <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden"/>
           </label>
           ${s.logoDataUrl ? `<button type="button" onclick="resetLogo()" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 text-xs font-bold transition">Reset Logo Bawaan</button>` : ''}
+        </div>
+      </div>
+
+      <!-- Pengaturan Terpusat Hasil Cetak (Diikuti Operator & Supervisor) -->
+      <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-flex px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold uppercase">Sinkron Otomatis ke Operator &amp; Supervisor</span>
+            <h3 class="text-base font-extrabold text-slate-800 mt-1">Pengaturan Hasil Cetak (Struk &amp; Surat Jalan)</h3>
+            <p class="text-xs text-slate-500">Atur ukuran kertas, logo cetak, stempel verifikasi, kode verifikasi/QR, dan catatan kaki. Role lain cukup klik cetak.</p>
+          </div>
+          <button type="button" onclick="previewAdminPrintSample()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+            👁 Pratinjau Hasil Cetak
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-semibold text-slate-700">
+          <label class="block space-y-1">
+            <span>Ukuran Kertas Default</span>
+            <select id="prt-paper" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
+              <option value="58" ${pc.paperSize==='58'?'selected':''}>Thermal 58mm</option>
+              <option value="80" ${pc.paperSize==='80'?'selected':''}>Thermal 80mm</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span>Ukuran Logo di Struk</span>
+            <select id="prt-logo-scale" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal bg-white">
+              <option value="sm" ${pc.logoScale==='sm'?'selected':''}>Kecil (h-7)</option>
+              <option value="md" ${pc.logoScale==='md'?'selected':''}>Sedang (h-10)</option>
+              <option value="lg" ${pc.logoScale==='lg'?'selected':''}>Besar (h-14)</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span>Teks Stempel SPV</span>
+            <input id="prt-stamp-txt" value="${pc.stampText || 'DISETUJUI SPV'}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
+          </label>
+          <label class="block space-y-1">
+            <span>Subteks Stempel</span>
+            <input id="prt-stamp-sub" value="${pc.stampSubtext || 'Supervisor YPN'}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
+          </label>
+          <label class="block space-y-1 sm:col-span-2">
+            <span>Catatan Header Struk (Opsional)</span>
+            <input id="prt-header" value="${pc.headerNote || ''}" placeholder="Contoh: Kawasan Bebas Sampah Terverifikasi" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
+          </label>
+          <label class="block space-y-1 sm:col-span-2">
+            <span>Catatan Footer Struk</span>
+            <input id="prt-footer" value="${pc.footerNote || 'Backup Operator • TWMS Tallasa City'}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-normal"/>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs font-semibold text-slate-700 pt-1">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="prt-show-logo" ${pc.showLogo ? 'checked' : ''} class="rounded text-emerald-700"/>
+            <span>Tampilkan Logo</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="prt-grayscale" ${pc.grayscaleMode ? 'checked' : ''} class="rounded text-emerald-700"/>
+            <span>Mode Hitam-Putih (B/W)</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="prt-stamp" ${pc.showStampOnResidue ? 'checked' : ''} class="rounded text-emerald-700"/>
+            <span>Stempel Surat Jalan TPA</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="prt-qr" ${pc.showQrCode ? 'checked' : ''} class="rounded text-emerald-700"/>
+            <span>Kode Verifikasi / Barcode</span>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="button" onclick="savePrintSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            Simpan Setting Cetak
+          </button>
+          <button type="button" onclick="resetPrintSettings()" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 text-xs font-bold transition">
+            Reset Default Cetak
+          </button>
         </div>
       </div>
 
@@ -1603,7 +1708,37 @@ function importJsonBackup(e) {
   reader.readAsText(file);
 }
 function saveSettings() { state.settings.brandName = document.getElementById('set-brand').value; state.settings.facilityName = document.getElementById('set-fac').value; state.settings.tagline = document.getElementById('set-tag').value; saveState(); applyBrandSettings(); toast('Pengaturan tersimpan'); }
-function exportJsonBackup() { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `twms-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); toast('Backup JSON diunduh'); }
+function savePrintSettings() {
+  const pc = getPrintConfig();
+  pc.paperSize = document.getElementById('prt-paper').value;
+  pc.logoScale = document.getElementById('prt-logo-scale').value;
+  pc.stampText = document.getElementById('prt-stamp-txt').value.trim() || 'DISETUJUI SPV';
+  pc.stampSubtext = document.getElementById('prt-stamp-sub').value.trim() || 'Supervisor YPN';
+  pc.headerNote = document.getElementById('prt-header').value.trim();
+  pc.footerNote = document.getElementById('prt-footer').value.trim() || 'Backup Operator • TWMS Tallasa City';
+  pc.showLogo = !!document.getElementById('prt-show-logo').checked;
+  pc.grayscaleMode = !!document.getElementById('prt-grayscale').checked;
+  pc.showStampOnResidue = !!document.getElementById('prt-stamp').checked;
+  pc.showQrCode = !!document.getElementById('prt-qr').checked;
+  _thermalPaperSize = pc.paperSize;
+  addAuditLog('SAVE_PRINT_CONFIG', `${pc.paperSize}mm, logo=${pc.showLogo}, stamp=${pc.showStampOnResidue}`);
+  saveState();
+  toast('Pengaturan hasil cetak disimpan! Operator & Supervisor otomatis mengikuti.');
+}
+function resetPrintSettings() {
+  state.settings.printConfig = structuredClone(DEFAULT_STATE.settings.printConfig);
+  _thermalPaperSize = state.settings.printConfig.paperSize;
+  addAuditLog('RESET_PRINT_CONFIG', 'Kembali ke default');
+  saveState();
+  renderCurrentTab();
+  toast('Setting cetak dikembalikan ke default');
+}
+function previewAdminPrintSample() {
+  const sample = state.residueShipments[0] || state.intakes[0] || state.stockOut[0];
+  if (!sample) return toast('Belum ada data contoh untuk pratinjau');
+  const type = state.residueShipments[0] ? 'residue' : state.intakes[0] ? 'intake' : 'stockOut';
+  openThermalModal(type, sample.id);
+}
 function confirmResetDemoData() { openModal(`<h3 class="text-base font-bold">Reset ke Data Contoh?</h3><div class="flex gap-2 pt-2"><button onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-xs">Batal</button><button onclick="doResetDemoData()" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Ya, Reset</button></div>`); }
 function doResetDemoData() { state = structuredClone(DEFAULT_STATE); saveState(); applyBrandSettings(); closeModal(); renderCurrentTab(); toast('Data direset'); }
 function confirmDelete(collection, id) { openModal(`<h3 class="text-base font-bold">Hapus Data (${id})?</h3><div class="flex gap-2 pt-2"><button onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-xs">Batal</button><button onclick="doDeleteItem('${collection}','${id}')" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Hapus</button></div>`); }
@@ -1650,10 +1785,14 @@ async function pairRpp02nPrinter() {
 async function printEscPosRpp02n(textContent) {
   if (!_btPrinterChar) return false;
   try {
+    const pc = getPrintConfig();
     const enc = new TextEncoder();
     const init = new Uint8Array([0x1B, 0x40]); // ESC @ init
     const feedBefore = new Uint8Array([0x1B, 0x64, 0x02]); // ESC d 2 (feed 2 baris agar tidak terpotong)
-    const rasterLogo = await buildEscPosRasterLogo(_thermalPaperSize === '58' ? 360 : 520);
+    const logoWidth = pc.showLogo
+      ? (_thermalPaperSize === '58' ? (pc.logoScale === 'lg' ? 340 : pc.logoScale === 'sm' ? 200 : 280) : (pc.logoScale === 'lg' ? 500 : pc.logoScale === 'sm' ? 280 : 400))
+      : 0;
+    const rasterLogo = logoWidth > 0 ? await buildEscPosRasterLogo(logoWidth) : new Uint8Array(0);
     const body = enc.encode(textContent + '\n\n\n\n\n');
     const cutOrFeed = new Uint8Array([0x1B, 0x64, 0x04]); // ESC d 4
     const totalLen = init.length + feedBefore.length + rasterLogo.length + body.length + cutOrFeed.length;
@@ -1767,19 +1906,26 @@ function handlePrintThermal(type, id) {
     ? state.intakes.find(x => x.id === id)
     : state.stockOut.find(x => x.id === id);
   if (!rec) return window.print();
+  const pc = getPrintConfig();
 
   if (_btPrinterChar) {
     const line = _thermalPaperSize === '58' ? '--------------------------------' : '------------------------------------------------';
     const title = type === 'residue' ? 'SURAT JALAN RITASI TPA' : type === 'intake' ? 'STRUK TIMBANG HARIAN' : 'STRUK PENJUALAN ANORGANIK';
-    let plain = `${state.settings.brandName}\n${state.settings.facilityName}\n${title}\n${line}\nID: ${rec.id}\nTgl: ${rec.date} | ${rec.status || 'OPEN'}\n`;
+    let plain = `${state.settings.brandName}\n${state.settings.facilityName}\n${pc.headerNote ? pc.headerNote + '\n' : ''}${title}\n${line}\nID: ${rec.id}\nTgl: ${rec.date} | ${rec.status || 'OPEN'}\n`;
     if (type === 'residue') {
-      plain += `Armada: ${rec.vehicle}\nDriver: ${rec.driver}\nTujuan: ${rec.destination}\nBerat: ${fmt(rec.weightKg)} kg\nBiaya: ${fmtRp(Number(rec.costRetribusi||0)+Number(rec.costBbm||0)+Number(rec.costSewa||0))}\n${line}\n[ STEMPEL VERIFIKASI SPV ]\n  DISETUJUI SUPERVISOR YPN\n  ${state.settings.facilityName}\n`;
+      plain += `Armada: ${rec.vehicle}\nDriver: ${rec.driver}\nTujuan: ${rec.destination}\nBerat: ${fmt(rec.weightKg)} kg\nBiaya: ${fmtRp(Number(rec.costRetribusi||0)+Number(rec.costBbm||0)+Number(rec.costSewa||0))}\n`;
+      if (pc.showStampOnResidue) {
+        plain += `${line}\n[ STEMPEL VERIFIKASI SPV ]\n  ${pc.stampText || 'DISETUJUI SPV'}\n  ${pc.stampSubtext || 'Supervisor YPN'}\n`;
+      }
     } else if (type === 'intake') {
       plain += `Sumber: ${rec.source}\nOrganik: ${fmt(rec.organik)} kg\nTotal: ${fmt(rec.total)} kg\n`;
     } else {
       plain += `Kat: ${rec.category}\nPengepul: ${rec.buyer || '-'}\nBerat: ${fmt(rec.qty)} kg\nTotal: ${fmtRp(rec.totalPrice || (Number(rec.qty)*Number(rec.unitPrice||0)))}\n`;
     }
-    plain += `${line}\nTWMS Tallasa City`;
+    if (pc.showQrCode) {
+      plain += `${line}\nVERIF-HASH: ${rec.id}-${rec.date.replaceAll('-','')}\n`;
+    }
+    plain += `${line}\n${pc.footerNote || 'Backup Operator • TWMS Tallasa City'}`;
     printEscPosRpp02n(plain).then(ok => { if (!ok) window.print(); });
   } else {
     window.print();
@@ -1793,6 +1939,9 @@ function openThermalModal(type, id) {
     ? state.intakes.find(x => x.id === id)
     : state.stockOut.find(x => x.id === id);
   if (!rec) return toast('Data tidak ditemukan');
+
+  const pc = getPrintConfig();
+  _thermalPaperSize = pc.paperSize || '58';
 
   const title = type === 'residue'
     ? 'SURAT JALAN RITASI TPA'
@@ -1826,24 +1975,34 @@ function openThermalModal(type, id) {
       <div>Total: <b>${fmtRp(rec.totalPrice || (Number(rec.qty)*Number(rec.unitPrice||0)))}</b></div>
       <div>Pembayaran: <b>${rec.paymentStatus || 'LUNAS'}</b></div>`;
 
-  const spvStampHtml = type === 'residue' ? `
+  const spvStampHtml = (type === 'residue' && pc.showStampOnResidue) ? `
     <div class="pt-2 pb-1 flex flex-col items-center justify-center">
       <div class="border-2 border-emerald-800 text-emerald-900 rounded-full w-24 h-24 flex flex-col items-center justify-center -rotate-12 opacity-90 bg-emerald-50/40 select-none">
         <span class="text-[7px] font-bold tracking-widest uppercase">TWMS • TPS 3R</span>
-        <span class="text-[10px] font-extrabold border-y border-emerald-800 px-1 my-0.5">DISETUJUI SPV</span>
-        <span class="text-[7px] font-bold uppercase">Supervisor YPN</span>
+        <span class="text-[9.5px] font-extrabold border-y border-emerald-800 px-1 my-0.5 text-center leading-tight">${pc.stampText || 'DISETUJUI SPV'}</span>
+        <span class="text-[7px] font-bold uppercase">${pc.stampSubtext || 'Supervisor YPN'}</span>
         <span class="text-[6.5px] font-semibold mt-0.5">${rec.date}</span>
       </div>
       <div class="text-[9px] text-slate-600 mt-1">Tanda Sah Surat Jalan</div>
     </div>` : '';
 
+  const logoCls = pc.logoScale === 'lg' ? 'h-14 max-w-[160px]' : pc.logoScale === 'sm' ? 'h-7 max-w-[90px]' : 'h-10 max-w-[120px]';
+  const logoBlock = pc.showLogo ? `<div class="flex justify-center">${getLogoHtml(logoCls, 'w-10 h-10')}</div>` : '';
+  const filterStyle = pc.grayscaleMode ? 'filter:grayscale(100%) contrast(185%) brightness(96%);' : '';
+  const verifyCodeHtml = pc.showQrCode
+    ? `<div class="pt-1 border-t border-dashed border-slate-300 text-center space-y-0.5">
+         <div class="inline-block px-2 py-0.5 border border-slate-800 text-[9px] font-bold tracking-wider">REF: ${rec.id}-${rec.date.replaceAll('-','')}</div>
+       </div>`
+    : '';
+
   const btStatusText = _btPrinterDevice ? `Terhubung: ${_btPrinterDevice.name || 'RPP02N'} (${_thermalPaperSize}mm)` : 'Printer RPP02N belum di-pair';
   const btStatusCls = _btPrinterDevice ? 'text-[11px] font-bold text-emerald-700' : 'text-[11px] font-semibold text-amber-700';
 
-  openModal(`
-    <div class="no-print bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-xs">
+  const isAdmin = currentRole === 'ADMIN';
+  const printerBarHtml = isAdmin
+    ? `
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="font-bold text-slate-800">Setting Thermal RPP02N</span>
+        <span class="font-bold text-slate-800">Setting Thermal RPP02N (Admin)</span>
         <select onchange="setThermalPaperSize(this.value)" class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold text-[11px]">
           <option value="58" ${_thermalPaperSize==='58'?'selected':''}>Kertas 58mm</option>
           <option value="80" ${_thermalPaperSize==='80'?'selected':''}>Kertas 80mm</option>
@@ -1852,13 +2011,23 @@ function openThermalModal(type, id) {
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span id="bt-printer-status" class="${btStatusCls}">${btStatusText}</span>
         <button type="button" onclick="pairRpp02nPrinter()" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px]">Pair Bluetooth</button>
-      </div>
+      </div>`
+    : `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-slate-700">Format Cetak Mengikuti Admin (${_thermalPaperSize}mm • ${pc.grayscaleMode ? 'B/W' : 'Warna'})</span>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Siap Cetak</span>
+      </div>`;
+
+  openModal(`
+    <div class="no-print bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-xs">
+      ${printerBarHtml}
     </div>
-    <div id="thermal-print-area" style="width:${_thermalPaperSize==='58'?'58mm':'80mm'};max-width:100%" class="mx-auto font-mono text-xs text-slate-900 space-y-2 p-2 bg-white border border-dashed border-slate-300 rounded-lg">
+    <div id="thermal-print-area" style="width:${_thermalPaperSize==='58'?'58mm':'80mm'};max-width:100%;${filterStyle}" class="mx-auto font-mono text-xs text-slate-900 space-y-2 p-2 bg-white border border-dashed border-slate-300 rounded-lg">
       <div class="text-center space-y-1 border-b border-dashed border-slate-400 pb-2">
-        <div class="flex justify-center">${getLogoHtml('h-10 max-w-[120px]', 'w-10 h-10')}</div>
+        ${logoBlock}
         <div class="font-bold text-sm">${state.settings.brandName}</div>
         <div>${state.settings.facilityName}</div>
+        ${pc.headerNote ? `<div class="text-[9.5px] italic text-slate-600">${pc.headerNote}</div>` : ''}
         <div class="font-bold pt-1">${title}</div>
       </div>
       <div class="space-y-1 border-b border-dashed border-slate-400 pb-2 text-left">
@@ -1867,7 +2036,8 @@ function openThermalModal(type, id) {
         ${detailsHtml}
       </div>
       ${spvStampHtml}
-      <div class="text-center text-[10px] pt-1">Backup Operator • TWMS Tallasa City</div>
+      ${verifyCodeHtml}
+      <div class="text-center text-[10px] pt-1">${pc.footerNote || 'Backup Operator • TWMS Tallasa City'}</div>
     </div>
     <div class="flex gap-2 no-print pt-2">
       <button onclick="closeModal()" class="flex-1 py-2 rounded-xl border text-xs font-semibold">Tutup</button>
